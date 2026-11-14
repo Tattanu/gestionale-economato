@@ -6,7 +6,8 @@
 
 Usate invece la **segnalazione privata di GitHub**: nella scheda **Security** del progetto scegliete
 **«Report a vulnerability»** ([collegamento diretto](https://github.com/Tattanu/gestionale-economato/security/advisories/new)).
-La segnalazione la vedono solo i responsabili del progetto.
+La segnalazione la vedono solo i responsabili del progetto. Se non potete usarla, scrivete a
+**gestionale.economato@gmail.com** con l'oggetto «Sicurezza».
 
 Scrivete, per quanto possibile:
 - che cosa si riesce a fare che non si dovrebbe (es. un economo che legge i dati di un'altra struttura);
@@ -33,4 +34,4 @@ Il progetto è in sviluppo: le correzioni si fanno solo sull'ultima versione del
 
 **English**: please do **not** open public issues for security problems. Use GitHub's private
 [«Report a vulnerability»](https://github.com/Tattanu/gestionale-economato/security/advisories/new) form in the
-**Security** tab, with steps to reproduce using made-up data. Only the latest `main` is supported.
+**Security** tab (or email **gestionale.economato@gmail.com**, subject «Security»), with steps to reproduce using made-up data. Only the latest `main` is supported.

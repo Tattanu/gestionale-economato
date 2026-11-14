@@ -48,7 +48,7 @@ social ufficiale o partecipando come rappresentante a un evento online o di pers
 ## Applicazione
 
 Comportamenti offensivi, molesti o comunque inaccettabili possono essere segnalati ai responsabili della comunità
-in privato con il modulo **«Report a vulnerability»** della scheda **Security** del progetto (https://github.com/Tattanu/gestionale-economato/security/advisories/new), scrivendo nel titolo «Codice di condotta». Tutte le segnalazioni saranno esaminate con rapidità ed equità.
+all'indirizzo **gestionale.economato@gmail.com**. Tutte le segnalazioni saranno esaminate con rapidità ed equità.
 
 Tutti i responsabili della comunità sono tenuti a rispettare la riservatezza e la sicurezza di chi segnala un episodio.
 
