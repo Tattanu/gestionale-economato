@@ -18,6 +18,11 @@ dist-ssr
 !.env.example
 # Dati reali dell'azienda (listini, fatture vere o ricavate da listini veri): solo sul PC
 dati-reali/
+# Note e strumenti personali di chi sviluppa (allineati su OneDrive da privato/postazione.mjs)
+CLAUDE.local.md
+privato/
+/riprendi.cmd
+/chiudi.cmd
 supabase/.temp
 .powersync-tmp-*
 supabase/.branches
