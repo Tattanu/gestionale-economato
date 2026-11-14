@@ -1,0 +1,57 @@
+name: 💡 Proposta di una funzione
+description: Una funzione che manca o una regola del vostro lavoro che il programma non conosce ancora.
+title: "[Proposta] "
+labels: ["proposta", "da valutare"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Le regole migliori nascono dai casi concreti: raccontateci come lavorate.
+        Prima di scrivere date un'occhiata alla [roadmap](https://github.com/Tattanu/gestionale-economato/blob/main/docs/ROADMAP.md)
+        e al [registro delle decisioni](https://github.com/Tattanu/gestionale-economato/blob/main/docs/DECISIONI.md): forse è già in programma o è già stata decisa.
+  - type: textarea
+    id: caso
+    attributes:
+      label: Il caso concreto
+      description: Che cosa succede nel vostro lavoro? Chi lo fa, quando, con quali documenti?
+      placeholder: "Es. il fornitore del pane consegna ogni mattina con un DDT e manda una sola fattura a fine mese."
+    validations:
+      required: true
+  - type: textarea
+    id: oggi
+    attributes:
+      label: Come lo gestite oggi?
+      placeholder: "Es. con un foglio Excel a parte, oppure il programma non lo permette."
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Che cosa dovrebbe fare il programma?
+      placeholder: "Es. abbinare in automatico i DDT del mese alla fattura riepilogativa."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Magazzino e documenti
+        - Fatture, DDT e note di credito
+        - Listini e prezzi
+        - Budget, presenze e costo pasto
+        - Report ed esportazioni
+        - Inventari e resi
+        - Allergeni e ricette
+        - Utenti, ruoli e strutture
+        - Lingua e traduzioni
+        - Altro
+  - type: dropdown
+    id: ruolo
+    attributes:
+      label: Il vostro ruolo nel lavoro
+      options:
+        - Economo
+        - Magazziniere
+        - Food & beverage manager / chef
+        - Direzione / controllo di gestione
+        - Programmatore
+        - Altro

@@ -1,0 +1,147 @@
+import { CAPITOLI, testoSezione } from '../aiuto/manuale';
+import { AIUTI, GUIDA_PAGINE } from '../aiuto/testi';
+
+// Ricerca nella barra in alto (richiesta del 20/10/2026): tutto quello che si può fare (funzioni e pagine,
+// secondo il ruolo) e le spiegazioni della Guida. I dati (articoli, fatture, documenti…) si cercano a parte nel
+// database del dispositivo. Funzioni pure, provate con i test.
+
+export type GruppoRicerca = 'Funzioni' | 'Pagine' | 'Manuale' | 'Come si fa';
+
+export interface VoceRicerca {
+  chiave: string;
+  gruppo: GruppoRicerca;
+  titolo: string;
+  descrizione: string;
+  link: string;
+  /** parole in più con cui la si trova (sinonimi, modi di dire) */
+  parole?: string;
+}
+
+export interface Permessi {
+  ruolo: string | null;
+  /** amministratore ed economo */
+  gestisceStruttura: boolean;
+  /** amministratore */
+  gestisceAnagrafica: boolean;
+  /** amministratore, economo, magazziniere */
+  lavoraFatture: boolean;
+  scrivePresenze: boolean;
+}
+
+/** Funzioni e pagine che il ruolo può usare. */
+export function funzioni(p: Permessi): VoceRicerca[] {
+  const movimenta = p.gestisceStruttura || p.ruolo === 'magazziniere';
+  const voci: (VoceRicerca & { se?: boolean })[] = [
+    // --- funzioni (azioni) ---
+    { chiave: 'f-spostamento', gruppo: 'Funzioni', titolo: 'Nuovo spostamento', descrizione: 'Merce dal magazzino centrale a un reparto', link: '/magazzino/nuovo/spostamento', parole: 'uscita trasferimento reparto cucina bar consegna', se: movimenta },
+    { chiave: 'f-scarico', gruppo: 'Funzioni', titolo: 'Scarico materiale di consumo', descrizione: 'Uscita diretta sul budget materiale di consumo', link: '/magazzino/nuovo/scarico_consumo', parole: 'pulizia detersivi uscita', se: movimenta },
+    { chiave: 'f-ddt', gruppo: 'Funzioni', titolo: 'Carico da DDT', descrizione: 'Merce arrivata con il documento di trasporto, prima della fattura', link: '/magazzino/nuovo/carico_ddt', parole: 'bolla documento di trasporto arrivo merce entrata consegna fornitore', se: movimenta },
+    { chiave: 'f-reso', gruppo: 'Funzioni', titolo: 'Reso al fornitore (DDT di reso)', descrizione: 'Merce restituita al fornitore, poi abbinata alla nota di credito', link: '/magazzino/nuovo/reso_fornitore', parole: 'reso restituzione rendere fornitore non conforme uscita ddt', se: movimenta },
+    { chiave: 'f-distruzione', gruppo: 'Funzioni', titolo: 'Distruzione merce', descrizione: 'Merce scaduta, avariata o rotta, con il motivo: va sulle perdite', link: '/magazzino/nuovo/distruzione', parole: 'distruggere eliminare scaduto avariato rotto perdita buttare smaltimento', se: movimenta },
+    { chiave: 'f-giacenza', gruppo: 'Funzioni', titolo: 'Giacenza iniziale', descrizione: 'Rimanenze di inizio stagione, con il costo', link: '/magazzino/nuovo/giacenza_iniziale', parole: 'inventario apertura rimanenze entrata', se: movimenta },
+    { chiave: 'f-carico-manuale', gruppo: 'Funzioni', titolo: 'Carico manuale', descrizione: 'Merce entrata senza fattura da importare', link: '/magazzino/nuovo/carico_manuale', parole: 'entrata', se: p.gestisceStruttura },
+    { chiave: 'f-importa-fatture', gruppo: 'Funzioni', titolo: 'Importa fatture', descrizione: 'File .xml, .p7m o .zip dal cassetto fiscale: «Importa fatture» nella pagina Fatture', link: '/fatture', parole: 'fattura elettronica xml p7m sdi cassetto fiscale nota di credito', se: p.lavoraFatture },
+    { chiave: 'f-carica-fatture', gruppo: 'Funzioni', titolo: 'Caricare una fattura in magazzino', descrizione: 'Apri la fattura «Da caricare» e usa il riquadro «Carico in magazzino»', link: '/fatture', parole: 'abbina articoli carico fattura', se: p.lavoraFatture },
+    { chiave: 'f-nota', gruppo: 'Funzioni', titolo: 'Applicare una nota di credito', descrizione: 'Apri la nota di credito importata: abbuono sul costo della merce delle fatture collegate', link: '/fatture', parole: 'nota credito abbuono sconto premio', se: p.lavoraFatture },
+    { chiave: 'f-nota-reso', gruppo: 'Funzioni', titolo: 'Nota di credito per merce resa: abbinarla al reso', descrizione: 'Apri la nota per merce resa e scegli il DDT di reso', link: '/fatture', parole: 'nota credito merce resa reso restituzione', se: p.lavoraFatture },
+    { chiave: 'f-presenze', gruppo: 'Funzioni', titolo: 'Inserire o importare le presenze', descrizione: 'Presenze del giorno a mano o dal file del gestionale alberghiero', link: '/presenze', parole: 'ospiti colazione pranzo cena all inclusive infant import', se: p.scrivePresenze },
+    { chiave: 'f-listino', gruppo: 'Funzioni', titolo: 'Nuovo listino o import prezzi', descrizione: 'Listini dei fornitori da Excel/CSV, prezzi validi da una data', link: '/listini', parole: 'prezzi fornitore excel csv', se: p.gestisceStruttura },
+    { chiave: 'f-articolo', gruppo: 'Funzioni', titolo: 'Nuovo articolo', descrizione: 'Articolo a mano in anagrafica (gli altri nascono dalle fatture)', link: '/articoli', parole: 'anagrafica prodotto', se: p.gestisceStruttura },
+    { chiave: 'f-reparto', gruppo: 'Funzioni', titolo: 'Nuovo reparto', descrizione: 'Reparti della struttura e destinazioni ammesse', link: '/reparti', parole: 'cucina bar', se: p.gestisceStruttura },
+    { chiave: 'f-utente', gruppo: 'Funzioni', titolo: 'Nuovo utente', descrizione: 'Utenze e ruoli', link: '/utenti', parole: 'magazziniere password accesso', se: p.gestisceStruttura },
+    { chiave: 'f-stagione', gruppo: 'Funzioni', titolo: 'Stagione e importi del budget', descrizione: 'Date di stagione, importi unitari e regola delle perdite (amministratore)', link: '/budget', parole: 'apertura chiusura forfait pre-apertura importo unitario perdite distruzioni regola', se: p.gestisceAnagrafica },
+    { chiave: 'f-tipo-presenza', gruppo: 'Funzioni', titolo: 'Nuovo tipo di presenza o nuovo budget', descrizione: 'Es. Infant e Biberoneria (amministratore)', link: '/budget', parole: 'infant biberoneria budget', se: p.gestisceAnagrafica },
+    { chiave: 'f-non-attribuito', gruppo: 'Funzioni', titolo: 'Attribuire lo speso senza destinazione', descrizione: 'Righe di spostamento senza destinazione: dal Report «Vedi i documenti da attribuire»', link: '/report', parole: 'non attribuito destinazione' },
+    { chiave: 'f-da-rivedere', gruppo: 'Funzioni', titolo: 'Da rivedere', descrizione: 'Quello che i magazzinieri hanno fatto da soli (pagina principale)', link: '/', parole: 'controllo magazziniere visto', se: p.ruolo === 'economo' },
+    { chiave: 'f-stampa', gruppo: 'Funzioni', titolo: 'Stampare un documento in PDF', descrizione: 'Apri il documento o la fattura e premi «Stampa documento (PDF)»', link: '/magazzino', parole: 'stampa pdf firma' },
+    { chiave: 'f-excel', gruppo: 'Funzioni', titolo: 'Esportare una tabella in Excel o PDF', descrizione: 'Pulsanti «Excel» e «PDF» sopra ogni tabella: righe filtrate, nell\'ordine a video', link: '/report', parole: 'esporta excel pdf tabella' },
+    // --- pagine ---
+    { chiave: 'p-principale', gruppo: 'Pagine', titolo: 'Pagina principale', descrizione: 'Avvisi e tasti per il lavoro di ogni giorno', link: '/', parole: 'home inizio' },
+    { chiave: 'p-report', gruppo: 'Pagine', titolo: 'Report budget', descrizione: 'Speso, budget e costo pasto per giorno e periodo', link: '/report', parole: 'costo pasto scostamento budget speso' },
+    { chiave: 'p-magazzino', gruppo: 'Pagine', titolo: 'Magazzino · documenti', descrizione: 'Tutti i movimenti: spostamenti, scarichi, carichi, DDT', link: '/magazzino', parole: 'documenti movimenti' },
+    { chiave: 'p-fatture', gruppo: 'Pagine', titolo: 'Fatture', descrizione: 'Fatture e note di credito importate', link: '/fatture' },
+    { chiave: 'p-listini', gruppo: 'Pagine', titolo: 'Listini', descrizione: 'Prezzi dei fornitori e storico prezzi', link: '/listini' },
+    { chiave: 'p-giacenze', gruppo: 'Pagine', titolo: 'Giacenze', descrizione: 'Quanta merce c\'è in magazzino e quanto vale', link: '/giacenze', parole: 'scorte inventario valore magazzino' },
+    { chiave: 'p-storia', gruppo: 'Pagine', titolo: 'Storia articolo', descrizione: 'Entrate, uscite e giacenza di un articolo', link: '/storia', parole: 'movimenti articolo' },
+    { chiave: 'p-presenze', gruppo: 'Pagine', titolo: 'Presenze', descrizione: 'Presenze per giorno e per pasto', link: '/presenze' },
+    { chiave: 'p-budget', gruppo: 'Pagine', titolo: 'Budget e stagione', descrizione: 'Stagione, importi unitari, tipi di budget e di presenza', link: '/budget' },
+    { chiave: 'p-articoli', gruppo: 'Pagine', titolo: 'Articoli', descrizione: 'Anagrafica di gruppo', link: '/articoli' },
+    { chiave: 'p-categorie', gruppo: 'Pagine', titolo: 'Categorie', descrizione: 'Categorie merceologiche e loro articoli', link: '/categorie' },
+    { chiave: 'p-reparti', gruppo: 'Pagine', titolo: 'Reparti', descrizione: 'Reparti della struttura', link: '/reparti' },
+    { chiave: 'p-strutture', gruppo: 'Pagine', titolo: 'Strutture', descrizione: 'Strutture del gruppo e dati societari', link: '/strutture' },
+    { chiave: 'p-utenti', gruppo: 'Pagine', titolo: 'Utenti', descrizione: 'Utenze e ruoli', link: '/utenti', se: p.gestisceStruttura },
+    { chiave: 'p-registro', gruppo: 'Pagine', titolo: 'Registro modifiche', descrizione: 'Chi ha cambiato cosa, prima e dopo', link: '/registro', se: p.gestisceAnagrafica },
+    { chiave: 'p-respinti', gruppo: 'Pagine', titolo: 'Operazioni respinte', descrizione: 'Operazioni che il server non ha accettato, da sistemare', link: '/respinti', parole: 'errori sincronizzazione' },
+    { chiave: 'p-manuale', gruppo: 'Pagine', titolo: 'Manuale', descrizione: 'La guida completa del programma, con indice e ricerca', link: '/manuale', parole: 'guida aiuto istruzioni come si usa' },
+  ];
+  return voci.filter((v) => v.se !== false).map(({ se: _se, ...v }) => v); // eslint-disable-line @typescript-eslint/no-unused-vars
+}
+
+// pagina della Guida (e prefisso dei suggerimenti) → indirizzo
+const PAGINA: Record<string, string> = {
+  principale: '/', report: '/report', magazzino: '/magazzino', documento: '/magazzino', giacenze: '/giacenze', storia: '/storia',
+  presenze: '/presenze', budget: '/budget', articoli: '/articoli', articolo: '/articoli', fatture: '/fatture', fattura: '/fatture',
+  carico: '/fatture', nota: '/fatture', listini: '/listini', categorie: '/categorie', reparti: '/reparti', strutture: '/strutture',
+  utenti: '/utenti', registro: '/registro', respinti: '/respinti', ddt: '/magazzino/nuovo/carico_ddt', manuale: '/manuale',
+};
+
+/** Spiegazioni della Guida e dei suggerimenti, come voci «Come si fa» (non quelle delle pagine che il ruolo non vede). */
+export function comeSiFa(p: Permessi): VoceRicerca[] {
+  const vietate = new Set([...(p.gestisceAnagrafica ? [] : ['/registro']), ...(p.gestisceStruttura ? [] : ['/utenti'])]);
+  const out: VoceRicerca[] = [];
+  for (const [k, g] of Object.entries(GUIDA_PAGINE)) {
+    const link = PAGINA[k];
+    if (!link) continue;
+    g.sezioni.forEach((s, i) => s.punti.forEach((punto, j) => out.push({
+      chiave: `g-${k}-${i}-${j}`, gruppo: 'Come si fa', titolo: `${g.titolo} · ${s.titolo}`, descrizione: punto, link,
+    })));
+  }
+  for (const [k, a] of Object.entries(AIUTI)) {
+    const link = PAGINA[k.split('.')[0]] ?? (k.startsWith('menu.') ? `/${k.slice(5)}` : null);
+    if (!link) continue;
+    out.push({ chiave: `a-${k}`, gruppo: 'Come si fa', titolo: a.titolo, descrizione: a.testo, link });
+  }
+  return out.filter((v) => !vietate.has(v.link));
+}
+
+/** Le sezioni del manuale (si trovano per qualsiasi parola del loro testo). */
+export function sezioniManuale(): VoceRicerca[] {
+  return CAPITOLI.flatMap((c, i) => c.sezioni.map((s, j) => {
+    const primo = s.blocchi.find((b) => b.tipo === 'p');
+    return {
+      chiave: `m-${s.id}`, gruppo: 'Manuale' as const, titolo: `${i + 1}.${j + 1} ${s.titolo}`,
+      descrizione: primo && primo.tipo === 'p' ? primo.testo.replace(/\*\*/g, '') : c.intro,
+      link: `/manuale#${s.id}`, parole: testoSezione(c, s),
+    };
+  }));
+}
+
+/** Testo confrontabile: minuscole, senza accenti né punteggiatura. */
+export function normalizza(t: string): string {
+  return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * Voci che contengono tutte le parole cercate (anche a metà parola), le migliori prima: parola trovata nel titolo,
+ * all'inizio di una parola, titolo che comincia con la ricerca; a parità, prima Funzioni, poi Pagine, poi Come si fa.
+ */
+export function cerca(testo: string, voci: VoceRicerca[], massimo = 30): VoceRicerca[] {
+  const parole = normalizza(testo).split(' ').filter(Boolean);
+  if (parole.length === 0) return [];
+  const peso: Record<GruppoRicerca, number> = { Funzioni: 3, Pagine: 2, Manuale: 1, 'Come si fa': 0 };
+  const trovate: { v: VoceRicerca; punti: number }[] = [];
+  for (const v of voci) {
+    const titolo = ` ${normalizza(v.titolo)}`;
+    const tutto = ` ${normalizza(`${v.titolo} ${v.parole ?? ''} ${v.descrizione}`)}`;
+    if (!parole.every((p) => tutto.includes(p))) continue;
+    let punti = peso[v.gruppo];
+    for (const p of parole) {
+      if (titolo.includes(` ${p}`)) punti += 6;
+      else if (titolo.includes(p)) punti += 4;
+      else if (tutto.includes(` ${p}`)) punti += 2;
+    }
+    if (titolo.trimStart().startsWith(parole.join(' '))) punti += 5;
+    trovate.push({ v, punti });
+  }
+  return trovate.sort((a, b) => b.punti - a.punti || a.v.titolo.localeCompare(b.v.titolo)).slice(0, massimo).map((x) => x.v);
+}

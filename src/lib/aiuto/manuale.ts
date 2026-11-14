@@ -1,0 +1,1201 @@
+// Manuale completo del programma (richiesta del 20/10/2026): raggiungibile da ogni pagina
+// (pulsante «Manuale» in alto, voce di menu, barra di ricerca), diviso in capitoli con indice e ricerca.
+// REGOLA: a ogni funzione nuova o cambiata si aggiorna il capitolo giusto e il capitolo «Novità».
+// Nei testi **parola** = grassetto. I blocchi: p (paragrafo), elenco, passi (numerati), nota (consiglio),
+// attenzione, esempio, tabella.
+
+export type Blocco =
+  | { tipo: 'p'; testo: string }
+  | { tipo: 'elenco'; voci: string[] }
+  | { tipo: 'passi'; voci: string[] }
+  | { tipo: 'nota'; testo: string }
+  | { tipo: 'attenzione'; testo: string }
+  | { tipo: 'esempio'; titolo: string; testo: string }
+  | { tipo: 'tabella'; intestazioni: string[]; righe: string[][] };
+
+export interface Sezione {
+  id: string;
+  titolo: string;
+  blocchi: Blocco[];
+}
+
+export interface Capitolo {
+  id: string;
+  titolo: string;
+  /** a chi interessa, in breve */
+  perChi?: string;
+  intro: string;
+  sezioni: Sezione[];
+}
+
+export const AGGIORNATO_IL = '27/10/2026';
+
+export const CAPITOLI: Capitolo[] = [
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'introduzione',
+    titolo: 'Introduzione',
+    perChi: 'Tutti',
+    intro: 'Cos\'è il programma, a cosa serve e come leggere questo manuale.',
+    sezioni: [
+      {
+        id: 'cos-e',
+        titolo: 'Cos\'è il gestionale di economato',
+        blocchi: [
+          { tipo: 'p', testo: 'Il gestionale segue la **merce** di ogni struttura del gruppo dal momento in cui arriva al magazzino centrale (economato) fino a quando viene consegnata ai reparti, e confronta quanto si **spende** con il **budget** stabilito per ogni presenza di ospiti.' },
+          { tipo: 'p', testo: 'In pratica risponde ogni giorno a tre domande: **quanta merce c\'è e quanto vale** (giacenze), **quanto abbiamo speso e per cosa** (speso per budget, reparto, articolo), **siamo dentro il budget?** (costo pasto e altre voci di budget per presenza).' },
+          { tipo: 'elenco', voci: [
+            '**Magazzino**: carichi (fatture, DDT, giacenza iniziale, carichi manuali), spostamenti ai reparti, scarichi di materiale di consumo, giacenze e storia di ogni articolo.',
+            '**Fatture**: import delle fatture elettroniche, controllo dei conti e dei prezzi rispetto ai listini, carico in magazzino al centesimo, note di credito.',
+            '**Presenze e budget**: presenze giornaliere per pasto, importi del budget per presenza, report del costo pasto e delle altre voci.',
+            '**Controllo**: report con scostamenti, avvisi di cose da sistemare, elenco «da rivedere» per l\'economo, registro di ogni modifica.',
+          ] },
+        ],
+      },
+      {
+        id: 'principi',
+        titolo: 'I principi su cui si basa',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            '**Trasferito = consumato**: la merce che esce dal magazzino centrale verso un reparto conta come spesa quel giorno, sul budget indicato (destinazione).',
+            '**Il valore è quello vero**: ogni uscita vale quanto è costata la merce, con il metodo FIFO (prima entrata, prima uscita) o FEFO (prima scade, prima esce). Gli importi sono senza IVA e calcolati al centesimo.',
+            '**Niente si cancella**: un documento sbagliato si annulla, un articolo o un reparto si disattiva; tutto resta nello storico e ogni modifica è nel registro con prima, dopo, autore e ora.',
+            '**Si lavora anche senza rete**: i dati stanno anche sul dispositivo e partono da soli verso il cloud quando torna la connessione.',
+            '**Ognuno vede la sua parte**: ogni ruolo vede e fa solo quello che gli compete, nelle strutture che gli sono assegnate.',
+          ] },
+        ],
+      },
+      {
+        id: 'come-leggere',
+        titolo: 'Come leggere questo manuale',
+        blocchi: [
+          { tipo: 'p', testo: 'Il manuale è diviso in **capitoli**: i primi spiegano come muoversi e la logica del programma, poi ogni capitolo racconta un\'area di lavoro (magazzino, fatture, presenze, report…), alla fine ci sono domande frequenti, glossario e novità.' },
+          { tipo: 'elenco', voci: [
+            '**Indice**: a sinistra (sul tablet in alto, «Indice»). Tocca un capitolo per andarci.',
+            '**Cerca nel manuale**: scrivi una o più parole; restano solo le sezioni che le contengono, con le parole evidenziate.',
+            '**Stampa / PDF**: il pulsante in alto stampa il manuale intero (o lo salva in PDF con la stampante «Salva come PDF»).',
+            'Nei riquadri colorati: **Consiglio** (verde), **Attenzione** (arancione), **Esempio** (azzurro).',
+            'I nomi dei pulsanti sono tra «virgolette basse», come li vedi a video.',
+          ] },
+          { tipo: 'nota', testo: 'Oltre al manuale c\'è la **Guida** rapida («? Guida» in alto): spiega la pagina in cui sei. E tenendo fermo il mouse o il dito **3 secondi** su un pulsante, un campo o un titolo di colonna compare un suggerimento.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'primi-passi',
+    titolo: 'Primi passi',
+    perChi: 'Tutti',
+    intro: 'Accesso, scelta della struttura e come muoversi tra le pagine.',
+    sezioni: [
+      {
+        id: 'accesso',
+        titolo: 'Accesso e uscita',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            'Apri il programma dal browser (o dall\'icona installata sul tablet).',
+            'Scrivi **email** e **password** che ti ha dato l\'amministratore (o l\'economo, se sei magazziniere) e premi «Accedi».',
+            'Al primo accesso su un dispositivo il programma scarica i dati delle tue strutture: compare «Primo allineamento con il cloud in corso…». Serve la rete e qualche secondo.',
+            'Si apre la **Pagina principale**, diversa per ogni ruolo.',
+          ] },
+          { tipo: 'p', testo: 'Per uscire: menu a sinistra, in fondo, «Esci». Sul tablet in verticale il menu si apre con il pulsante ☰ in alto a sinistra.' },
+          { tipo: 'attenzione', testo: 'Su un dispositivo condiviso esci sempre a fine lavoro: le operazioni restano registrate con il tuo nome.' },
+        ],
+      },
+      {
+        id: 'barra-alta',
+        titolo: 'La barra in alto',
+        blocchi: [
+          { tipo: 'p', testo: 'La barra in alto resta ferma mentre la pagina scorre. Contiene, da sinistra:' },
+          { tipo: 'elenco', voci: [
+            '**☰** (solo tablet in verticale e telefono): apre il menu.',
+            '**Struttura**: la struttura su cui stai lavorando. Tutte le pagine mostrano i suoi dati. Vedi solo le strutture assegnate a te.',
+            '**← Indietro**: torna alla pagina precedente con i filtri come li avevi lasciati.',
+            '**Barra di ricerca**: trova funzioni, pagine, spiegazioni e dati (capitolo «Cercare»).',
+            '**? Guida**: la spiegazione rapida della pagina in cui sei. **📖 Manuale**: questo manuale.',
+            '**Aspetto**: tema chiaro, scuro o automatico (segue il dispositivo). La scelta vale solo per quel dispositivo.',
+            '**Stato della sincronizzazione**: «Sincronizzato», «Senza rete», «Server non raggiungibile» o il numero di operazioni in attesa di invio.',
+          ] },
+        ],
+      },
+      {
+        id: 'menu',
+        titolo: 'Il menu a sinistra',
+        blocchi: [
+          { tipo: 'p', testo: 'Il menu elenca tutte le pagine: Pagina principale, Report budget, Magazzino, Fatture, Listini, Giacenze, Storia articolo, Presenze, Budget e stagione, Articoli, Categorie, Reparti, Strutture, Utenti (amministratore ed economo), Registro modifiche (amministratore), Operazioni respinte, Manuale. In fondo restano sempre visibili il tuo nome, il ruolo e «Esci».' },
+        ],
+      },
+      {
+        id: 'guida-suggerimenti',
+        titolo: 'Guida, suggerimenti e colori',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            '**? Guida**: tre schede, «Questa pagina», «Il programma», «Come si usa».',
+            '**Suggerimenti brevi**: le scritte grigie sotto molti campi e pulsanti.',
+            '**Suggerimenti approfonditi**: tieni fermo il mouse o il dito per 3 secondi su un elemento (pulsante, campo, voce del menu, titolo di tabella o di colonna). Tocca altrove per chiuderlo.',
+          ] },
+          { tipo: 'tabella', intestazioni: ['Colore', 'Significato'], righe: [
+            ['Verde pieno', 'Salvare (es. «Salva documento», «Carica in magazzino»)'],
+            ['Colore principale', 'Creare qualcosa di nuovo (es. «＋ Nuovo spostamento»)'],
+            ['Rosso', 'Annullare o disattivare; valori negativi; sopra budget'],
+            ['Arancione', 'Avvisi, cose da controllare, modifiche non salvate'],
+            ['Azzurro', 'Dove si inseriscono i dati (es. «Aggiungi articoli»)'],
+            ['Viola', 'Filtri e collegamenti «Vedi» verso i documenti'],
+          ] },
+          { tipo: 'nota', testo: 'Le informazioni importanti sono sempre scritte anche a parole (es. «sopra budget»): si leggono anche in una stampa in bianco e nero.' },
+        ],
+      },
+      {
+        id: 'pulsante-grigio',
+        titolo: 'Un pulsante è grigio? Il programma dice cosa manca',
+        blocchi: [
+          { tipo: 'p', testo: 'Quando un pulsante principale non si può ancora premere (es. «Carica in magazzino», «Applica la nota di credito»), sotto compare un riquadro arancione «Per attivare…» con l\'elenco di cosa manca: righe da abbinare con i loro numeri, prezzi da vedere, conti che non tornano.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'ruoli',
+    titolo: 'Ruoli e permessi',
+    perChi: 'Tutti',
+    intro: 'Chi vede cosa e chi può fare cosa. Il programma mostra a ognuno solo le funzioni del suo ruolo.',
+    sezioni: [
+      {
+        id: 'tabella-ruoli',
+        titolo: 'I cinque ruoli',
+        blocchi: [
+          { tipo: 'tabella', intestazioni: ['Ruolo', 'Vede', 'Può fare'], righe: [
+            ['Amministratore di gruppo', 'Tutto, tutte le strutture', 'Anagrafica (articoli, categorie), strutture, utenti, stagioni e importi del budget, tipi di budget e di presenza, listini di tutte le strutture; anche tutto quello che fanno economo e magazziniere'],
+            ['Direzione', 'Tutte le strutture', 'Solo consultazione'],
+            ['Controllore (controllori e manager)', 'Le strutture assegnate (tutte o alcune)', 'Solo consultazione'],
+            ['Economo', 'Le sue strutture (anche più di una) e l\'anagrafica', 'Tutto sulle sue strutture: documenti di ogni tipo (anche carico manuale), fatture e note di credito, articoli (anche a mano, e correzione della scheda), reparti, listini delle sue strutture, presenze; crea i magazzinieri delle sue strutture; controlla «da rivedere»'],
+            ['Magazziniere', 'La sua struttura e l\'anagrafica', 'Spostamenti, scarichi, carichi da DDT, giacenza iniziale, fatture e note di credito (con gli articoli nuovi che ne nascono), presenze, categorie e unità di misura al volo'],
+          ] },
+          { tipo: 'p', testo: 'Il magazziniere deve potersela cavare **da solo** anche quando l\'economo segue più strutture: per questo può fare quasi tutto il lavoro quotidiano. Quello che fa in autonomia finisce nell\'elenco «da rivedere» dell\'economo, che lo controlla senza bloccare nulla.' },
+          { tipo: 'nota', testo: 'Se una funzione che ti aspetti non c\'è, probabilmente non è del tuo ruolo: chiedi all\'economo o all\'amministratore.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'logica',
+    titolo: 'Come ragiona il programma',
+    perChi: 'Tutti, soprattutto economi',
+    intro: 'La logica dietro ai numeri: il percorso della merce, come si calcolano valori, budget e costo pasto.',
+    sezioni: [
+      {
+        id: 'percorso-merce',
+        titolo: 'Il percorso della merce',
+        blocchi: [
+          { tipo: 'p', testo: 'Ogni struttura ha **un solo magazzino centrale** (senza scaffali o locazioni). La merce:' },
+          { tipo: 'passi', voci: [
+            '**Entra** nel magazzino centrale: con la fattura del fornitore, con il DDT quando la fattura non è ancora arrivata, con la giacenza iniziale a inizio stagione o con un carico manuale dell\'economo. Ogni entrata crea un **lotto** con quantità, costo, data ed eventuale scadenza.',
+            '**Esce** verso un reparto (cucina, bar, sala…) **solo** con il documento di **spostamento**, oppure va direttamente sul budget con lo **scarico di materiale di consumo**.',
+            'Nel momento in cui esce è **consumata**: il suo valore conta quel giorno sul budget della **destinazione** scelta (colazione, pranzo, cena, AI bar, frigobar…).',
+          ] },
+          { tipo: 'p', testo: 'Le giacenze dei reparti non si gestiscono: quello che è uscito dal magazzino centrale è già speso.' },
+        ],
+      },
+      {
+        id: 'fifo',
+        titolo: 'Valore delle uscite: FIFO e FEFO',
+        blocchi: [
+          { tipo: 'p', testo: 'Quando la merce esce, il programma prende i lotti nell\'ordine in cui sono entrati (**FIFO**, prima entrato prima uscito). Per gli articoli segnati **FEFO** prende prima i lotti che scadono prima. Il valore dell\'uscita è la somma dei costi dei lotti usati.' },
+          { tipo: 'esempio', titolo: 'FIFO', testo: 'Entrano 10 kg a 5,00 € (lotto 1) e poi 10 kg a 5,50 € (lotto 2). Escono 12 kg: 10 kg dal lotto 1 (50,00 €) + 2 kg dal lotto 2 (11,00 €) = **61,00 €**. In magazzino restano 8 kg a 5,50 € = 44,00 €.' },
+          { tipo: 'p', testo: 'Ogni lotto conserva il **valore residuo al centesimo**: l\'ultima uscita di un lotto prende esattamente quello che resta, così la somma delle uscite è sempre uguale al costo del carico.' },
+          { tipo: 'p', testo: 'Il calcolo definitivo lo fa il **server**. Sul dispositivo, finché il documento non è arrivato al server, il valore è una stima segnata «provvisorio».' },
+          { tipo: 'p', testo: 'Se arriva o si corregge un documento con una **data passata**, il server ricalcola l\'articolo da quella data in avanti: le uscite già fatte prendono il valore giusto e i report si aggiornano da soli.' },
+        ],
+      },
+      {
+        id: 'provvisori',
+        titolo: 'Valori provvisori',
+        blocchi: [
+          { tipo: 'p', testo: 'Un valore è **provvisorio** (segnato «provvisorio» o con *) quando non è ancora definitivo. Capita in tre casi:' },
+          { tipo: 'elenco', voci: [
+            '**Documento non ancora sincronizzato**: il dispositivo stima il valore all\'ultimo costo noto; arriva quello vero quando il documento raggiunge il server.',
+            '**Uscita oltre la giacenza**: si può far uscire più merce di quella registrata (succede se il carico non è ancora stato inserito). La parte scoperta vale l\'ultimo costo noto finché non arriva il carico, poi si ricalcola. La giacenza «dopo» si vede in rosso.',
+            '**DDT senza prezzo**: la merce entrata con un DDT senza prezzo vale l\'ultimo costo noto dell\'articolo (zero se è un articolo nuovo) finché non arriva la fattura.',
+          ] },
+          { tipo: 'nota', testo: 'La pagina principale e il Report avvisano quando ci sono valori provvisori, con «Vedi» per trovare i documenti.' },
+        ],
+      },
+      {
+        id: 'budget-logica',
+        titolo: 'Budget, presenze e costo pasto',
+        blocchi: [
+          { tipo: 'p', testo: 'Il budget non è una cifra fissa: è un **importo per presenza** stabilito a inizio stagione per ogni voce. Il budget di un giorno è **presenze della base × importo unitario**.' },
+          { tipo: 'tabella', intestazioni: ['Voce di budget', 'Base (presenze per cui si moltiplica)'], righe: [
+            ['Colazione', 'presenze a colazione'],
+            ['Pranzo', 'presenze a pranzo'],
+            ['Cena', 'presenze a cena'],
+            ['AI bar', 'presenze All Inclusive'],
+            ['Frigobar, Animazione, Materiale di consumo', 'presenze totali (= presenze a colazione)'],
+            ['Pre-apertura', 'importo fisso (forfait) per il periodo di pre-apertura'],
+            ['Voci create dall\'amministratore', 'una delle basi sopra, oppure un tipo di presenza nuovo (es. Infant)'],
+          ] },
+          { tipo: 'p', testo: '**Costo pasto del giorno = budget colazione + budget pranzo + budget cena** (non si moltiplicano le presenze per la somma degli importi, perché le presenze ai tre pasti sono diverse).' },
+          { tipo: 'esempio', titolo: 'Costo pasto', testo: 'Presenze: colazione 400, pranzo 200, cena 340. Importi: colazione 2,00 €, pranzo 3,00 €, cena 4,00 €. Budget: 800 + 600 + 1.360 = **2.760,00 €** di costo pasto. Se lo speso con destinazione colazione, pranzo e cena è 2.900,00 €, lo scostamento è +140,00 € (sopra budget, +5,1%).' },
+          { tipo: 'p', testo: 'Le **medie di un periodo** sono sempre **ponderate**: totale speso diviso totale presenze del periodo, mai la media delle medie giornaliere.' },
+          { tipo: 'p', testo: 'Presenze dagli arrangiamenti: colazione = BB + HB + FB + AI; pranzo = FB + AI; cena = HB + FB + AI. Di solito però le presenze per pasto arrivano già calcolate dal gestionale alberghiero.' },
+          { tipo: 'p', testo: 'La **mensa del personale** è un reparto come gli altri: quello che riceve conta nel costo pasto del pasto indicato come destinazione, senza aggiungere presenze.' },
+          { tipo: 'p', testo: '**Perdite e distruzioni** (merce distrutta e differenze dei resi al fornitore): per ogni stagione l\'amministratore sceglie se hanno **il loro budget**, come frigobar e materiale di consumo (importo × presenze totali, fuori dal costo pasto), oppure se stanno **dentro il costo pasto**, senza budget, divise **in parti uguali** tra colazione, pranzo e cena del giorno. In tutti e due i casi le perdite restano visibili a parte nel Report.' },
+          { tipo: 'esempio', titolo: 'Perdite nel costo pasto', testo: 'Il 15/07 si distruggono 10,00 € di yogurt scaduto. Con la regola «dentro il costo pasto» lo speso di quel giorno cresce di 3,33 € a colazione, 3,33 € a pranzo e 3,34 € a cena (l\'ultimo pasto prende il resto del centesimo).' },
+        ],
+      },
+      {
+        id: 'destinazioni',
+        titolo: 'Destinazioni e speso non attribuito',
+        blocchi: [
+          { tipo: 'p', testo: 'Ogni riga di spostamento ha una **destinazione**, cioè la voce di budget su cui va lo speso: colazione, pranzo, cena, AI bar, frigobar, animazione, pre-apertura, i budget creati dall\'amministratore (es. Biberoneria), oppure **vendita diretta bar**, che è fuori da ogni budget.' },
+          { tipo: 'p', testo: 'La destinazione è **facoltativa**. Una riga senza destinazione conta nello speso del reparto ma in nessun budget: è lo **«speso non attribuito»**, segnalato nella pagina principale e nel Report finché qualcuno non sceglie la destinazione (aprendo il documento).' },
+          { tipo: 'p', testo: 'Un reparto può avere un elenco di **destinazioni ammesse**: in quel caso negli spostamenti verso di lui si scelgono solo quelle (es. Frigobar → solo frigobar). Elenco vuoto = nessun limite.' },
+          { tipo: 'p', testo: 'Il **materiale di consumo** (detersivi, carta…) non passa dai reparti: va sul suo budget con lo scarico diretto, oppure direttamente al carico della fattura se la struttura è impostata così. Non entra mai nel costo pasto.' },
+        ],
+      },
+      {
+        id: 'numerazione',
+        titolo: 'Numeri dei documenti',
+        blocchi: [
+          { tipo: 'p', testo: 'I documenti hanno un numero **AAAA/NNNN** per struttura, anno e tipo (es. spostamento 2026/0261). Il numero lo assegna il **server** quando il documento arriva: così due dispositivi senza rete non danno mai lo stesso numero. Prima compare «numero provvisorio».' },
+        ],
+      },
+      {
+        id: 'storico',
+        titolo: 'Niente si cancella: annulli, disattivazioni, registro',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            '**Documenti e fatture** si **annullano** con un motivo obbligatorio: restano nello storico con la scritta ANNULLATO e smettono di contare nei valori.',
+            '**Righe** di un documento salvato: ✕ le annulla (↺ le ripristina). Si registra solo l\'annullamento; quantità e importi restano quelli salvati.',
+            '**Articoli, reparti, utenti, categorie, tipi di presenza** si **disattivano**.',
+            'Ogni inserimento e modifica finisce nel **registro modifiche** con prima, dopo, autore, ora del dispositivo e ora di arrivo al server.',
+          ] },
+        ],
+      },
+      {
+        id: 'conflitti',
+        titolo: 'Due persone modificano lo stesso dato',
+        blocchi: [
+          { tipo: 'p', testo: 'Se due persone correggono lo stesso dato (magari una delle due senza rete), **vale l\'ultima modifica arrivata al server**. La versione superata non si perde: resta nel registro, segnata «conflitto» se le due persone non potevano vedersi a vicenda.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'principale',
+    titolo: 'La pagina principale',
+    perChi: 'Tutti',
+    intro: 'La pagina che si apre dopo ogni accesso: cosa c\'è da fare oggi e i tasti per il lavoro di tutti i giorni.',
+    sezioni: [
+      {
+        id: 'avvisi',
+        titolo: 'Avvisi: cosa c\'è da fare',
+        blocchi: [
+          { tipo: 'p', testo: 'Gli avvisi compaiono **solo quando c\'è qualcosa da sistemare**, ognuno con il pulsante che porta dove si risolve:' },
+          { tipo: 'elenco', voci: [
+            'giorni di stagione fino a ieri **senza presenze** (anche dei tipi nuovi, secondo l\'avviso scelto sul loro budget);',
+            '**fatture da caricare** in magazzino;',
+            '**DDT senza fattura** oltre la fine del mese successivo alla data del DDT;',
+            'righe di speso **senza destinazione**;',
+            'uscite con **valore provvisorio**;',
+            '**operazioni respinte** dal server su questo dispositivo.',
+          ] },
+        ],
+      },
+      {
+        id: 'maxi-tasti',
+        titolo: 'Maxi tasti e percorsi a passi',
+        blocchi: [
+          { tipo: 'p', testo: 'I tasti grandi sono raggruppati per area (uscite dal magazzino, merce in entrata, presenze, controllo merce, budget e report, gestione) e cambiano secondo il ruolo. Quelli pieni creano qualcosa o hanno qualcosa in sospeso (es. «3 da caricare»).' },
+          { tipo: 'p', testo: '**Percorsi a passi**: «Caricare le fatture» (per ogni fattura: importata, articoli abbinati, carico in magazzino, con «Continua») e «Avvio della stagione» (stagione e budget, reparti, giacenza iniziale, presenze, prime uscite). Ogni passo si spunta da solo quando i dati ci sono.' },
+        ],
+      },
+      {
+        id: 'economo-principale',
+        titolo: 'Per l\'economo: le tue strutture e «da rivedere»',
+        blocchi: [
+          { tipo: 'p', testo: 'L\'economo che segue più strutture vede un riquadro per ognuna, con gli avvisi aperti e il costo pasto di ieri; «Lavora su questa» la sceglie in alto.' },
+          { tipo: 'p', testo: '**Da rivedere** elenca quello che i magazzinieri hanno fatto in autonomia, con il dato esatto: giacenze iniziali, fatture caricate, presenze inserite o corrette (anche dei tipi nuovi), articoli, categorie e unità nuove, prezzi fuori listino visti, articoli aggiunti a un listino, quantità diverse tra DDT e fattura, merce dei DDT non fatturata, note di credito applicate.' },
+          { tipo: 'elenco', voci: [
+            'Tocca una voce: si apre la pagina giusta con l\'elemento **evidenziato** (lampeggia qualche secondo).',
+            '«✓ Visto» su una voce la toglie; ricompare se il dato viene modificato di nuovo. «Segna tutto come visto» le toglie tutte.',
+            'Non blocca nulla: il lavoro del magazziniere vale subito, l\'elenco serve a controllarlo.',
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'cercare',
+    titolo: 'Cercare nel programma',
+    perChi: 'Tutti',
+    intro: 'La barra di ricerca in alto trova tutto quello che si può fare e tutto quello che il programma contiene.',
+    sezioni: [
+      {
+        id: 'barra-ricerca',
+        titolo: 'La barra di ricerca',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            'Tocca la barra «Cerca funzioni, articoli, fatture, documenti…» (oppure premi **Ctrl+K** dalla tastiera).',
+            'Scrivi cosa vuoi fare o cosa cerchi, anche a metà parola: «ddt», «spostam», «nota di credito», «costo pasto», un codice articolo, un numero di fattura o di documento.',
+            '**Invio** apre il primo risultato; con le **frecce** scegli gli altri; **Esc** chiude.',
+          ] },
+          { tipo: 'tabella', intestazioni: ['Gruppo di risultati', 'Cosa trova', 'Dove porta'], righe: [
+            ['Funzioni', 'Le cose che puoi fare (secondo il tuo ruolo), anche con parole diverse: «bolla» trova il carico da DDT', 'Alla pagina o al documento nuovo'],
+            ['Pagine', 'Le pagine del programma', 'Alla pagina'],
+            ['Articoli', 'Per codice o descrizione', 'Alla storia dell\'articolo'],
+            ['Fatture', 'Fatture e note di credito per numero o fornitore', 'Alla fattura'],
+            ['Documenti di magazzino', 'Per numero (2026/0261), numero del DDT, reparto, chi riceve, fornitore, numero della fattura da cui nasce il carico', 'Al documento'],
+            ['Reparti, Categorie, Listini', 'Per nome', 'Alla pagina, con l\'elemento evidenziato'],
+            ['Manuale e Come si fa', 'I capitoli di questo manuale e le spiegazioni della Guida', 'Al capitolo o alla pagina'],
+          ] },
+          { tipo: 'nota', testo: 'Funziona anche senza rete: cerca nei dati del dispositivo, nella struttura scelta in alto.' },
+        ],
+      },
+      {
+        id: 'cercare-tabelle',
+        titolo: 'Cercare dentro una tabella',
+        blocchi: [
+          { tipo: 'p', testo: 'Ogni tabella ha il suo campo «Cerca nella tabella» e i filtri per colonna: vedi il capitolo «Tabelle, Excel e PDF». Nell\'elenco Magazzino si cerca anche nel **contenuto** dei documenti (codici e descrizioni degli articoli), senza aprirli.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'stagione-budget',
+    titolo: 'Stagione e budget',
+    perChi: 'Amministratore (inserisce), economo (legge)',
+    intro: 'Date di stagione, importi unitari del budget, voci di budget e tipi di presenza.',
+    sezioni: [
+      {
+        id: 'stagione',
+        titolo: 'La stagione',
+        blocchi: [
+          { tipo: 'p', testo: 'Ogni struttura ha **una stagione l\'anno**: data di apertura, data di chiusura ed eventuale **pre-apertura** (dal… al…, con un importo forfait). Senza stagione non c\'è budget.' },
+          { tipo: 'passi', voci: [
+            'Budget e stagione → «＋ Nuova stagione» (amministratore).',
+            'Anno, apertura, chiusura; se serve, pre-apertura dal/al e forfait in euro.',
+            '«Salva». Per cambiarle: «Modifica date»; report e budget si ricalcolano sulle nuove date.',
+          ] },
+          { tipo: 'p', testo: 'Il report del forfait di pre-apertura (speso progressivo, residuo, disponibile al giorno, proiezione) arriverà con una fase successiva.' },
+        ],
+      },
+      {
+        id: 'importi',
+        titolo: 'Importi unitari',
+        blocchi: [
+          { tipo: 'p', testo: 'Nella tabella «Importi unitari» l\'amministratore scrive gli **euro per presenza** di ogni voce, comunicati dall\'azienda a inizio stagione, e preme «Salva importi». Restano invariati per tutta la stagione. L\'economo li vede in sola lettura.' },
+        ],
+      },
+      {
+        id: 'tipi-budget',
+        titolo: 'Voci di budget',
+        blocchi: [
+          { tipo: 'p', testo: 'Le voci sono **uguali per tutto il gruppo**. L\'amministratore ne crea di nuove con «＋ Nuovo budget»: nome, base di calcolo e se fanno parte del costo pasto. Ogni voce diventa subito anche una **destinazione** degli spostamenti.' },
+          { tipo: 'p', testo: '**Perdite e distruzioni**: voce già presente (base presenze totali). Nella scheda della stagione («Modifica date») l\'amministratore sceglie la **regola delle perdite** per quella stagione: «con il loro budget» (scrivi l\'importo per presenza tra gli importi unitari) oppure «dentro il costo pasto, in parti uguali tra colazione, pranzo e cena» (nessun importo).' },
+        ],
+      },
+      {
+        id: 'tipi-presenza',
+        titolo: 'Tipi di presenza nuovi (es. Infant)',
+        blocchi: [
+          { tipo: 'p', testo: 'Oltre a colazione, pranzo, cena e AI si possono avere altri **divisori** del budget, per esempio gli **Infant** per un budget «Biberoneria».' },
+          { tipo: 'passi', voci: [
+            'Budget e stagione → «Tipi di presenza nuovi» → «＋ Nuovo tipo di presenza» → nome (es. Infant). Solo l\'amministratore crea, rinomina e disattiva.',
+            '«＋ Nuovo budget» → nome (es. Biberoneria) → base «presenze Infant».',
+            'Scegli l\'**avviso se mancano le presenze**: ogni giorno di stagione, solo nei giorni in cui c\'è speso su quel budget, oppure nessun avviso.',
+            'Scrivi l\'importo unitario della nuova voce nella tabella «Importi unitari».',
+          ] },
+          { tipo: 'elenco', voci: [
+            'Nella pagina Presenze compare la colonna del tipo nuovo, **solo se un budget attivo lo usa**.',
+            'I tipi nuovi **non** entrano nelle presenze totali e i loro budget **non** entrano mai nel costo pasto (nel Report sono tra gli «Altri budget»).',
+            'Un giorno senza numero vale **zero**.',
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'presenze',
+    titolo: 'Presenze',
+    perChi: 'Magazziniere, economo, amministratore',
+    intro: 'Le presenze del giorno sono il divisore del budget: senza presenze il budget di quel giorno non si calcola.',
+    sezioni: [
+      {
+        id: 'presenze-pagina',
+        titolo: 'La pagina Presenze',
+        blocchi: [
+          { tipo: 'p', testo: 'Una riga per ogni giorno del mese scelto, con colazione (= presenze totali), pranzo, cena, AI e le colonne dei tipi nuovi. I giorni di stagione fino a ieri senza presenze sono **arancioni** («da inserire») ed elencati in alto: toccane uno per inserirlo.' },
+        ],
+      },
+      {
+        id: 'presenze-mano',
+        titolo: 'Inserire un giorno a mano',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            '«＋ Inserisci un giorno», oppure tocca il giorno nella tabella.',
+            'Scegli **Conteggi per pasto** (colazione, pranzo, cena, AI) oppure **Da arrangiamenti** (BB, HB, FB, AI: il programma calcola i pasti).',
+            'Compila anche i tipi nuovi (es. Infant), se ci sono.',
+            '«Salva». Cambiando il giorno nella finestra si caricano i numeri già salvati di quel giorno.',
+          ] },
+          { tipo: 'nota', testo: 'Le correzioni restano nel registro modifiche. Se il giorno veniva da un file, la finestra lo ricorda.' },
+        ],
+      },
+      {
+        id: 'presenze-file',
+        titolo: 'Importare le presenze da file',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            '«⤒ Importa da file» e scegli il file del gestionale alberghiero (.csv o .xlsx).',
+            'La prima volta **associa le colonne** (Data, Colazione, Pranzo, Cena, AI, facoltative BB/HB/FB e i tipi nuovi): il programma prova a riconoscerle dai titoli e ricorda la scelta per i prossimi import.',
+            'Controlla l\'**anteprima**: giorni validi, righe scartate con il motivo.',
+            '«Importa N giorni». I giorni già presenti si sostituiscono (la versione precedente resta nel registro).',
+          ] },
+          { tipo: 'p', testo: 'Se il report del gestionale alberghiero non si legge bene (PDF, colonne diverse), usa **«Copia il prompt»**: incollalo nel tuo assistente IA (ChatGPT, Claude, Gemini, Copilot…) insieme al file, e carica il CSV che ti restituisce.' },
+          { tipo: 'attenzione', testo: 'Usa l\'assistente IA solo se le regole della tua azienda permettono di condividere quel file, e controlla sempre l\'anteprima prima di importare.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'documenti',
+    titolo: 'Magazzino: i documenti',
+    perChi: 'Magazziniere, economo',
+    intro: 'Tutti i movimenti del magazzino centrale: come si creano, correggono, annullano e stampano.',
+    sezioni: [
+      {
+        id: 'tipi-documento',
+        titolo: 'I tipi di documento',
+        blocchi: [
+          { tipo: 'tabella', intestazioni: ['Documento', 'A cosa serve', 'Chi lo fa'], righe: [
+            ['Spostamento', 'Merce dal magazzino centrale a un reparto: consumata quel giorno sulla destinazione', 'Magazziniere, economo'],
+            ['Scarico materiale di consumo', 'Uscita diretta sul budget materiale di consumo', 'Magazziniere, economo'],
+            ['Carico da DDT', 'Merce arrivata con il documento di trasporto, prima della fattura (prezzo facoltativo)', 'Magazziniere, economo'],
+            ['Carico da fattura', 'Creato dalla pagina della fattura, uno per data di arrivo; qui si consulta', 'Magazziniere, economo (dalla fattura)'],
+            ['Giacenza iniziale', 'Rimanenze di inizio stagione, con il costo', 'Magazziniere, economo'],
+            ['Carico manuale', 'Merce entrata senza fattura da importare', 'Economo'],
+            ['DDT di reso al fornitore', 'Merce restituita al fornitore: esce dal magazzino senza essere consumo dei reparti', 'Magazziniere, economo'],
+            ['Distruzione', 'Merce eliminata (scaduta, avariata, rotta…) con il motivo: va sulle perdite o sul budget scelto', 'Magazziniere, economo'],
+          ] },
+          { tipo: 'p', testo: 'Si creano dalla pagina Magazzino (pulsanti in alto), dalla pagina principale o dalla barra di ricerca.' },
+        ],
+      },
+      {
+        id: 'spostamento',
+        titolo: 'Fare uno spostamento',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            '«＋ Nuovo spostamento». La data è oggi (cambiala se serve: conta per lo speso di quel giorno).',
+            '**Reparto che riceve**: scrivi le prime lettere e Invio. Se non esiste, l\'economo può crearlo al volo con «＋ Crea …».',
+            '**Chi riceve**: nome e cognome di chi prende la merce (il programma suggerisce i nomi già usati per quel reparto). Chi consegna sei tu.',
+            '**Aggiungi articoli**: scrivi codice o descrizione (o usa il lettore di codici a barre) e Invio.',
+            '**Quantità** (fino a 3 decimali, con la virgola) nell\'unità di uscita o di acquisto: il tasto **U** le scambia.',
+            '**Destinazione**: il budget su cui va lo speso; è proposta uguale alla riga sopra. Facoltativa.',
+            '«Salva documento» (oppure Ctrl+Invio).',
+          ] },
+          { tipo: 'p', testo: 'Ogni riga mostra la **giacenza attuale** del magazzino centrale e quella **dopo** il documento. Se va sotto zero diventa rossa: si può salvare lo stesso (il carico mancante arriverà), il valore resta provvisorio.' },
+          { tipo: 'nota', testo: 'Si può fare tutto senza mouse: ogni Invio passa al campo successivo e dall\'ultimo campo della riga si torna alla ricerca articolo. A ricerca vuota Invio porta su «Salva».' },
+        ],
+      },
+      {
+        id: 'carichi',
+        titolo: 'Giacenza iniziale e carico manuale',
+        blocchi: [
+          { tipo: 'p', testo: 'Come lo spostamento, ma senza reparto: per ogni riga quantità, **prezzo** per l\'unità scelta, e se servono scadenza e lotto. Il prezzo diventa il costo del lotto. Si usa la giacenza iniziale per le rimanenze di inizio stagione; il carico manuale (solo economo) per la merce entrata senza una fattura da importare.' },
+        ],
+      },
+      {
+        id: 'carico-ddt',
+        titolo: 'Carico da DDT',
+        blocchi: [
+          { tipo: 'p', testo: 'Quando la merce arriva con il **DDT** (documento di trasporto) e la fattura arriverà dopo, la si registra subito con il carico da DDT: così è in giacenza e si può spostare ai reparti.' },
+          { tipo: 'passi', voci: [
+            '«＋ Carico da DDT».',
+            '**Data del DDT** (il giorno in cui è arrivata la merce), **Fornitore** e **Numero del DDT** come scritto sul documento. Fornitore nuovo: scrivi il nome e «＋ Crea», con la **partita IVA** (sul DDT) e la sigla.',
+            'Aggiungi gli articoli con la quantità. Il **prezzo è facoltativo**: se il DDT lo riporta scrivilo, altrimenti lascialo vuoto.',
+            'Prodotto mai visto: «＋ Articolo nuovo dal DDT» (codice del fornitore, descrizione, categoria, unità).',
+            '«Salva documento».',
+          ] },
+          { tipo: 'elenco', voci: [
+            'Senza prezzo la merce vale l\'**ultimo costo noto** dell\'articolo, come valore **provvisorio** (zero se l\'articolo è nuovo), e sono provvisorie anche le uscite che la consumano.',
+            'Lo stesso DDT dello stesso fornitore non si registra due volte.',
+            'Quando arriva la fattura il DDT si **abbina** dalla pagina della fattura (capitolo «Fatture»): prende quantità e prezzi della fattura e lo speso dei giorni passati si ricalcola. Da quel momento il DDT si consulta soltanto.',
+            'Se la fattura non arriva **entro la fine del mese successivo** alla data del DDT, la pagina principale lo segnala: sollecitala al fornitore.',
+          ] },
+        ],
+      },
+      {
+        id: 'reso',
+        titolo: 'DDT di reso al fornitore',
+        blocchi: [
+          { tipo: 'p', testo: 'Quando la merce torna al fornitore (non conforme, sbagliata, in eccesso) si fa il **DDT di reso**: la merce esce dal magazzino centrale ma **non è consumo** di nessun reparto. Il DDT stampato accompagna la merce.' },
+          { tipo: 'passi', voci: [
+            '«＋ DDT di reso» (Magazzino o pagina principale).',
+            '**Fornitore** a cui si restituisce la merce (obbligatorio).',
+            '**Fattura d\'acquisto** (facoltativa): se la indichi escono **prima i lotti di quella fattura**, al loro costo; senza fattura la merce esce in FIFO/FEFO come in uno spostamento.',
+            '**Dati di trasporto**: indirizzo del destinatario, causale, trasportatore, data e ora del ritiro, colli, peso, aspetto dei beni, porto. **Nessuno è obbligatorio**: se non li hai il reso si emette lo stesso.',
+            'Aggiungi gli articoli con la quantità. Il **valore del reso** (euro per unità, senza IVA) è proposto dal costo della merce e si può cambiare; vuoto vale il costo.',
+            '«Salva documento», poi «Stampa documento (PDF)» per il DDT da dare al trasportatore (firme: economo e trasportatore).',
+          ] },
+          { tipo: 'elenco', voci: [
+            'Dopo il salvataggio, sotto ogni riga: il **costo della merce uscita** (calcolato dal server) e la **differenza** con il valore del reso, che va sulle **perdite**.',
+            'Quando arriva la **nota di credito** per la merce resa, la abbini al reso dalla pagina della nota (capitolo «Note di credito»): **il valore della nota prende il posto** di quello scritto e la differenza si ricalcola.',
+            'Se la nota non arriva **entro la fine del mese successivo** al reso, la pagina principale lo segnala: sollecitala al fornitore.',
+          ] },
+          { tipo: 'esempio', titolo: 'Reso con differenza', testo: 'Rendi 4 kg di gamberi della fattura 26/045101, costati 6,00 €/kg: escono 24,00 € di merce. Il fornitore manda una nota di 20,00 €: i 4,00 € che mancano vanno su «Perdite e distruzioni». Se la nota fosse di 25,00 €, l\'euro in più ridurrebbe le perdite.' },
+        ],
+      },
+      {
+        id: 'distruzione',
+        titolo: 'Distruzione della merce',
+        blocchi: [
+          { tipo: 'p', testo: 'La merce che non si può usare (scaduta, avariata, rotta, richiamata dal produttore) si elimina con il documento di **distruzione**, che ne lascia traccia con il motivo.' },
+          { tipo: 'passi', voci: [
+            '«＋ Distruzione».',
+            '**Motivo** (obbligatorio): scegli dall\'elenco; se non c\'è scrivilo e «＋ Crea» (vale per tutte le strutture). Nelle **note** i dettagli: chi ha deciso, eventuali testimoni.',
+            'Aggiungi gli articoli con la quantità.',
+            '**Dove va il costo**: proposto «Perdite e distruzioni»; puoi scegliere un altro budget quando la merce si è rovinata durante il servizio (es. un vassoio caduto a cena → cena).',
+            '«Salva documento»; la stampa ha le firme di economo e testimone.',
+          ] },
+          { tipo: 'p', testo: 'La merce esce al **costo FIFO/FEFO**, come in uno spostamento. Sulle perdite conta secondo la regola della stagione (capitolo «Come ragiona il programma»).' },
+        ],
+      },
+      {
+        id: 'correggere',
+        titolo: 'Correggere e annullare un documento',
+        blocchi: [
+          { tipo: 'p', testo: 'Un documento salvato si **corregge sul posto** (se il tuo ruolo può crearlo): aggiungi righe nel riquadro azzurro, cambia quantità o destinazioni, togli una riga con ✕. La barra in fondo dice «● Modifiche non salvate»; «Salva modifiche» le registra, «Annulla modifiche» torna alla versione salvata. Ogni correzione va nel registro.' },
+          { tipo: 'p', testo: '«Annulla documento» (rosso, in alto) chiede il motivo: il documento resta nello storico come ANNULLATO e smette di contare nei valori.' },
+          { tipo: 'attenzione', testo: 'Il carico da fattura e il DDT già abbinato non si correggono qui: i loro valori vengono dalla fattura. Il reso con la nota di credito abbinata si corregge annullando prima la nota.' },
+        ],
+      },
+      {
+        id: 'elenco-documenti',
+        titolo: 'Trovare i documenti',
+        blocchi: [
+          { tipo: 'p', testo: 'La pagina Magazzino si apre sulla **stagione intera** (fino a oggi). Puoi cambiare il periodo (Dal/Al, Stagione, Ultimi 7 giorni, Tutto lo storico), il tipo di documento, e «Contiene l\'articolo» per vedere solo i documenti con quell\'articolo (con quantità e valore dell\'articolo in ogni documento). La colonna «Documento di origine» dice da dove nasce ogni carico: per i carichi da fattura numero, data e fornitore della fattura; per i carichi da DDT numero e fornitore del DDT, con la fattura abbinata oppure «in attesa di fattura». Scrivendo il numero della fattura in «Cerca nella tabella» (o nella barra di ricerca in alto) trovi subito il suo carico. Se non compare, controlla il periodo: il carico ha la data del DDT o della fattura, che può cadere prima dell\'apertura della stagione (usa «Tutto lo storico»).' },
+        ],
+      },
+      {
+        id: 'stampa',
+        titolo: 'Stampare un documento (PDF)',
+        blocchi: [
+          { tipo: 'p', testo: '«Stampa documento (PDF)», in alto nel documento: A4 verticale con i **dati societari della struttura** in testa (ripetuti su ogni pagina), tutte le righe, totali, riepilogo per destinazione, note, firme e «pag. N di M».' },
+          { tipo: 'elenco', voci: [
+            'Spostamenti e scarichi: «**Con valori**» per l\'ufficio, «**Senza valori**» per la copia del reparto.',
+            'Firme: spostamento → consegna e riceve; carichi → chi ha ricevuto la merce; reso → economo e trasportatore; distruzione → economo e testimone.',
+            'DDT di reso: mittente (la struttura) e destinatario (il fornitore con l\'indirizzo), fattura d\'acquisto e i dati di trasporto scritti; quelli vuoti non compaiono.',
+            'Carico da DDT: numero e fornitore del DDT; le righe senza prezzo sono indicate.',
+            'Con modifiche non salvate la stampa non parte: salva prima. Un documento annullato si stampa con la scritta ANNULLATO.',
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'fatture',
+    titolo: 'Fatture',
+    perChi: 'Magazziniere, economo',
+    intro: 'Dalla fattura elettronica del fornitore al carico in magazzino al centesimo, con il controllo dei prezzi.',
+    sezioni: [
+      {
+        id: 'importare',
+        titolo: 'Importare le fatture',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            'Scarica le fatture dal cassetto fiscale (o dal tuo programma): file **.xml**, **.p7m** (firmati) o **.zip** con più fatture.',
+            'Fatture → «Importa fatture» e scegli i file, anche molti insieme. La lettura avviene sul dispositivo, anche senza rete.',
+            'Controlla l\'**anteprima**: fornitore, numero, data, righe, imponibile e totale.',
+            'Fornitore nuovo: conferma o cambia la **sigla** proposta (vedi sotto).',
+            '«Importa». Le fatture compaiono nell\'elenco come «Da caricare».',
+          ] },
+          { tipo: 'elenco', voci: [
+            '**Fatture doppie bloccate**: stesso file, oppure stesso fornitore con stesso numero, data e totale, anche se importate in un\'altra struttura.',
+            '**Controlli dei conti**: il programma rifà i conti come lo SdI (importo di ogni riga, sconti, riepiloghi IVA, totale). Se qualcosa non torna la fattura è segnata «da guardare» ma si importa lo stesso; i dettagli sono nella sua pagina.',
+            'Il **file originale** resta archiviato nel cloud: «Scarica il file originale» nella pagina della fattura (serve la rete).',
+          ] },
+        ],
+      },
+      {
+        id: 'sigla',
+        titolo: 'Fornitori, sigla e codici articolo',
+        blocchi: [
+          { tipo: 'p', testo: 'Gli articoli nati dalle fatture hanno il codice **codice prodotto del fornitore + «-» + sigla del fornitore** (es. 633028-MAR). La sigla sono 3 lettere ricavate dal nome saltando forme societarie e punteggiatura («F.lli Frontini S.r.l.» → FRO).' },
+          { tipo: 'elenco', voci: [
+            'La prima volta l\'operatore conferma o cambia la sigla; poi resta fissa (la cambia solo l\'amministratore).',
+            'Ogni fornitore ha una sigla diversa: se è già usata il programma propone un\'alternativa (es. MRT, MA2).',
+          ] },
+        ],
+      },
+      {
+        id: 'carico-fattura',
+        titolo: 'Caricare una fattura in magazzino',
+        blocchi: [
+          { tipo: 'p', testo: 'Apri una fattura «Da caricare»: sotto i dati c\'è il riquadro **«Carico in magazzino»**.' },
+          { tipo: 'passi', voci: [
+            '**Merce o Non di magazzino**: ogni riga è proposta. Non di magazzino = trasporto, contributi, imballi, sconti di testata, righe senza codice o solo descrittive: diventano **costo a parte** della fattura, fuori da giacenze e budget. Correggi se serve.',
+            '**Abbinamento**: le righe già viste si abbinano da sole all\'articolo. Per le altre «Abbina o crea articolo»: **articolo nuovo** (codice-sigla, descrizione, **categoria**, unità di acquisto e di uscita, conversione, eventuale materiale di consumo o FEFO) oppure **articolo esistente**. L\'abbinamento si ricorda per le prossime fatture di quel fornitore.',
+            '**Prezzi**: sotto ogni riga il confronto con il listino (vedi «Listini»). Oltre la soglia della struttura la riga è arancione: controlla e spunta **«Visto»**, con una nota se serve.',
+            '**DDT**: se la merce era già entrata con un carico da DDT, vedi la sezione successiva.',
+            '**Data di arrivo**: proposta dal DDT della riga (senza DDT: data della fattura), modificabile. Un documento di carico per ogni data.',
+            '**Quadratura**: merce + costo a parte = imponibile della fattura, **al centesimo** («torna al centesimo»).',
+            '«**Carica in magazzino**». La fattura diventa «Caricata» con i collegamenti ai documenti di carico.',
+          ] },
+          { tipo: 'elenco', voci: [
+            'I costi in magazzino sono **senza IVA** (l\'imponibile delle righe).',
+            'Righe a **prezzo zero** (omaggi) entrano in giacenza a costo zero.',
+            'Unità della fattura diversa da quella dell\'articolo: nella finestra di abbinamento indichi la conversione (es. 1 CT = 6 LT).',
+          ] },
+          { tipo: 'nota', testo: 'Se «Carica in magazzino» è grigio, il riquadro arancione sotto elenca esattamente cosa manca.' },
+        ],
+      },
+      {
+        id: 'ddt-fattura',
+        titolo: 'Fattura di merce già entrata con il DDT',
+        blocchi: [
+          { tipo: 'p', testo: 'Nel carico della fattura compare il riquadro **«DDT di … ancora senza fattura»** con i DDT aperti dello stesso fornitore.' },
+          { tipo: 'elenco', voci: [
+            'Quelli **citati dalla fattura** (numero e data) sono già spuntati, con la scritta «citato in fattura».',
+            'Gli altri si spuntano a mano: per esempio il **pane consegnato ogni mattina** con un DDT e fatturato a fine mese.',
+            'Le righe della fattura, sia **una per DDT** sia **riepilogative per articolo** (es. «Pane 560 kg» per tutto il mese), si abbinano alle consegne: sotto la riga «Merce già entrata con DDT n. …».',
+            '**Vale la fattura**: le righe dei DDT prendono quantità e prezzi della fattura e lo speso dei giorni passati si ricalcola. Quella merce non si carica una seconda volta, ma conta nella quadratura.',
+            '**Quantità diversa** tra DDT e fattura: avviso sulla riga; la differenza va sull\'ultima consegna e l\'economo la ritrova in «da rivedere».',
+            'Righe dei DDT scelti che la fattura non riporta: avviso; restano a valore provvisorio e finiscono in «da rivedere».',
+            'Articolo creato dal DDT: sotto la riga «**Aggiorna con i dati della fattura**» (codice e descrizione della fattura; resta lo stesso articolo) oppure «Lascia così».',
+          ] },
+          { tipo: 'esempio', titolo: 'Il pane del mese', testo: 'Ogni mattina il panificio consegna il pane con un DDT: il magazziniere fa un carico da DDT senza prezzo (30 DDT in un mese). A fine mese arriva una fattura con una sola riga «Pane 560 kg — 1.120,00 €». Aprendo la fattura si spuntano i 30 DDT: il programma divide i 1.120,00 € sulle 30 consegne in proporzione ai chili, al centesimo, e ricalcola lo speso di ogni giorno.' },
+        ],
+      },
+      {
+        id: 'annullare-fattura',
+        titolo: 'Fattura importata per errore',
+        blocchi: [
+          { tipo: 'p', testo: 'Se una fattura è stata importata per errore (es. nella struttura sbagliata) e non è ancora caricata: aprila e «Annulla fattura» con il motivo. Resta nello storico e il file si può reimportare.' },
+        ],
+      },
+      {
+        id: 'stampa-fattura',
+        titolo: 'Stampare una fattura',
+        blocchi: [
+          { tipo: 'p', testo: '«Stampa documento (PDF)» nella pagina della fattura: copia di consultazione con fornitore, cliente (i dati societari della struttura), righe, totali e riepilogo IVA. L\'originale con valore fiscale resta il file XML.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'note-credito',
+    titolo: 'Note di credito',
+    perChi: 'Magazziniere, economo',
+    intro: 'Come una nota di credito abbassa il costo della merce e ricalcola lo speso.',
+    sezioni: [
+      {
+        id: 'nc-tipi',
+        titolo: 'Due tipi di nota di credito',
+        blocchi: [
+          { tipo: 'tabella', intestazioni: ['Tipo', 'Quando', 'Effetto'], righe: [
+            ['Di prezzo (abbuono)', 'Sconto, abbuono, differenza di prezzo, premio', 'Abbassa il costo della merce delle fatture collegate; lo speso già calcolato si ricalcola'],
+            ['Merce resa', 'Il fornitore accredita merce restituita', 'Si abbina al DDT di reso: il suo valore diventa quello del reso, la differenza con il costo va sulle perdite'],
+          ] },
+          { tipo: 'p', testo: 'Il programma **propone** il tipo (merce resa se nel testo si parla di reso, restituzione, rientro; altrimenti di prezzo); tu **confermi o cambi**.' },
+        ],
+      },
+      {
+        id: 'nc-prezzo',
+        titolo: 'Applicare una nota di prezzo',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            'Importa la nota come una fattura (Fatture → «Importa fatture»). Compare come «Nota di credito … Da caricare».',
+            'Aprila. Nel riquadro «Nota di credito» lascia «**Di prezzo (abbuono)**».',
+            '**Fatture su cui va l\'abbuono**: quelle citate dalla nota sono già spuntate. Se la nota non ne cita (es. premio di fine anno) spunta tu le fatture dello stesso fornitore. Devono essere **già caricate** in magazzino.',
+            'Per ogni riga della nota: «**Abbuono merce**» (di solito) oppure «**Costo a parte**» (es. storno del trasporto: non tocca il costo degli articoli).',
+            'Controlla dove va l\'abbuono e l\'**Effetto** (valore di ogni lotto prima e dopo) e che la quadratura «torni al centesimo».',
+            '«**Applica la nota di credito**».',
+          ] },
+          { tipo: 'elenco', voci: [
+            'Riga con il **codice di un articolo** delle fatture scelte: l\'abbuono va **solo sui lotti di quell\'articolo**.',
+            'Riga **generica** (senza codice, o con un codice che non c\'è): l\'abbuono si divide **su tutta la merce** delle fatture scelte, in proporzione al valore di ogni lotto.',
+            'Un lotto non può scendere sotto zero.',
+            'Fattura citata non ancora caricata: la nota **aspetta** («Carica prima in magazzino la fattura n. …»).',
+          ] },
+          { tipo: 'esempio', titolo: 'Differenza di prezzo', testo: 'La fattura del 26/09 ha 19,666 kg di mazzancolle per 124,73 €. Ne sono usciti 5 kg a pranzo: 31,71 €. Arriva una nota di credito di 8,70 € «differenza prezzo» sulle mazzancolle: applicata, il lotto vale 116,03 € e quei 5 kg diventano 29,50 € nello speso del giorno.' },
+          { tipo: 'p', testo: 'Dopo l\'applicazione, nella nota trovi l\'elenco delle fatture con l\'abbuono, e sulle righe dei carichi «Abbuono da nota di credito: −x €» con il costo netto. **Annullare la nota** («Annulla fattura») annulla anche i suoi abbuoni: i costi tornano come prima.' },
+        ],
+      },
+      {
+        id: 'nc-reso',
+        titolo: 'Abbinare una nota per merce resa al reso',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            'Importa la nota e aprila. Nel riquadro «Nota di credito» scegli (o lascia) «**Merce resa**».',
+            'Compaiono i **DDT di reso** dello stesso fornitore ancora senza nota: quello citato dalla nota (nel file o nella causale, es. «reso DDT n. 12») è già scelto, altrimenti sceglilo tu.',
+            'Controlla il riepilogo: per ogni riga del reso il costo e il valore che viene dalla nota (l\'imponibile della nota diviso in proporzione), e la perdita o il guadagno.',
+            '«**Abbina al reso**».',
+          ] },
+          { tipo: 'elenco', voci: [
+            'Il magazzino non cambia: la merce era già uscita con il reso. Cambia solo la differenza sulle perdite.',
+            'Nessun reso aperto per quel fornitore: prima registra il reso dal Magazzino.',
+            '**Annullare la nota** libera il reso: torna al valore scritto e si può abbinare un\'altra nota.',
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'listini',
+    titolo: 'Listini e controllo dei prezzi',
+    perChi: 'Economo, amministratore (caricano); magazziniere (vede)',
+    intro: 'I prezzi concordati con i fornitori e come il programma li usa per controllare le fatture.',
+    sezioni: [
+      {
+        id: 'listini-come',
+        titolo: 'Come sono fatti i listini',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'Un listino è di **un fornitore, per un anno**, e vale per **tutte le strutture** (fornitori nazionali) o per **una o alcune** (fornitori locali o regionali).',
+            'Ogni prezzo (senza IVA) ha la data **«valido dal»**: un aggiornamento cambia solo i prezzi presenti nel file; quelli di prima restano nello **storico prezzi**.',
+            'Se per una struttura valgono due listini dello stesso fornitore, vale il **più specifico** (quello con meno strutture), articolo per articolo.',
+          ] },
+        ],
+      },
+      {
+        id: 'listini-carica',
+        titolo: 'Caricare un listino',
+        blocchi: [
+          { tipo: 'passi', voci: [
+            'Listini → «＋ Nuovo listino»: fornitore, anno, strutture.',
+            '«⤒ Importa da file»: Excel .xlsx o .csv, una riga per articolo, prima riga con i titoli. Servono il **codice del fornitore** e il **prezzo senza IVA**; consigliata l\'**unità di misura**. Nella finestra ci sono istruzioni, esempio e modello da scaricare.',
+            'La prima volta associ le colonne; per quel fornitore il programma lo ricorda.',
+            'Scegli «Prezzi validi dal» e controlla l\'anteprima: articoli nuovi, prezzi che cambiano (con la variazione %), righe scartate con il motivo.',
+            '«Importa».',
+          ] },
+          { tipo: 'p', testo: 'File in un formato diverso (PDF, foto, tabelle strane)? «Copia il prompt» e fallo trasformare dal tuo assistente IA. Toccando una riga del listino vedi lo storico del prezzo e i prezzi pagati in fattura; da lì «Cambia prezzo» o «Togli dal listino».' },
+          { tipo: 'tabella', intestazioni: ['Chi', 'Cosa'], righe: [
+            ['Amministratore', 'Listini di tutte le strutture e di qualsiasi struttura'],
+            ['Economo', 'Listini di una o alcune delle sue strutture; aggiunge articoli «Non a listino» a ogni listino valido per la sua struttura'],
+            ['Magazziniere', 'Li vede; dal carico di una fattura aggiunge gli articoli «Non a listino» ai listini delle sue strutture'],
+          ] },
+        ],
+      },
+      {
+        id: 'controllo-prezzi',
+        titolo: 'Il controllo dei prezzi al carico della fattura',
+        blocchi: [
+          { tipo: 'p', testo: 'Al carico, ogni riga di merce si confronta con il **prezzo di riferimento**: il prezzo di listino valido **alla data della fattura**; se l\'articolo non è a listino, l\'**ultimo prezzo pagato** a quel fornitore.' },
+          { tipo: 'elenco', voci: [
+            'Dentro la soglia della struttura (di solito ±2%): riga con ✓.',
+            'Oltre la soglia: riga **arancione** «Fuori listino» con la differenza in %; per caricare si spunta «**Visto**» (con una nota facoltativa). L\'anomalia va in «da rivedere» dell\'economo e resta sulla riga della fattura.',
+            '**Unità diversa** da quella del listino: il prezzo non si confronta e lo si dice.',
+            '**Non a listino**: il codice non è nel listino del fornitore. Non blocca: «Aggiungi al listino» (sulla riga o «Aggiungi tutte» in cima) lo aggiunge con il prezzo della fattura.',
+            'Un listino mancante non blocca nulla.',
+          ] },
+          { tipo: 'p', testo: 'La soglia si imposta per struttura nella pagina Strutture.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'anagrafica',
+    titolo: 'Articoli, categorie e unità di misura',
+    perChi: 'Tutti (consultano); economo e amministratore (correggono)',
+    intro: 'L\'anagrafica degli articoli è unica per tutto il gruppo.',
+    sezioni: [
+      {
+        id: 'articoli',
+        titolo: 'Gli articoli',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'Gli articoli **nascono soprattutto dalle fatture** (e dai DDT); amministratore ed economo possono crearli anche **a mano** («＋ Nuovo articolo»), con codice libero, per esempio per la giacenza iniziale.',
+            'Ogni articolo ha **unità di acquisto** e **di uscita** con il **fattore di conversione** (es. 1 CT = 12 LT), la **categoria**, e due scelte: **materiale di consumo** (si scarica direttamente sul suo budget) e **FEFO** (esce prima la merce che scade prima).',
+            'Toccando un articolo (in Articoli, Categorie, Giacenze, Listini) scegli «**Storia dei movimenti**» oppure «**Scheda articolo**» (i suoi dati e i codici dei fornitori abbinati). La scheda la correggono economo e amministratore; ogni modifica va nel registro.',
+            'Un articolo non si cancella: si **disattiva**.',
+          ] },
+        ],
+      },
+      {
+        id: 'voci-al-volo',
+        titolo: 'Voci nuove nei menu a tendina',
+        blocchi: [
+          { tipo: 'p', testo: 'Se in un menu a tendina non trovi la voce (categoria, unità di misura, reparto, tipo di reparto, fornitore), **scrivila e scegli «＋ Crea …»** in fondo all\'elenco: si crea senza lasciare la maschera in cui lavori.' },
+          { tipo: 'elenco', voci: [
+            'Una voce **uguale** a una esistente (anche con maiuscole, accenti o spazi diversi) non si crea; per una **simile** compare «Forse cercavi…».',
+            'Con la tastiera «＋ Crea» non si sceglie mai da sola: freccia giù e Invio.',
+            'Categorie e unità: amministratore, economo e magazziniere. Reparti e tipi di reparto: amministratore ed economo. La voce vale subito per tutte le strutture (i reparti per la propria). Rinomina e disattivazione: solo l\'amministratore.',
+          ] },
+        ],
+      },
+      {
+        id: 'categorie',
+        titolo: 'Categorie merceologiche',
+        blocchi: [
+          { tipo: 'p', testo: 'Raggruppano gli articoli (es. Dispensa, Bevande, Pesce). Toccando una categoria vedi tutti i suoi articoli con giacenza e valore nella struttura scelta.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'giacenze-storia',
+    titolo: 'Giacenze e storia di un articolo',
+    perChi: 'Tutti',
+    intro: 'Quanta merce c\'è, quanto vale, e tutto quello che è successo a un articolo.',
+    sezioni: [
+      {
+        id: 'giacenze',
+        titolo: 'Giacenze',
+        blocchi: [
+          { tipo: 'p', testo: 'Quantità e valore di ogni articolo nel magazzino centrale, calcolati dal server con FIFO/FEFO. «Mostra anche a zero» include gli esauriti. Una quantità **rossa (scoperto)** significa che è uscita più merce di quella caricata: manca un carico. Il totale in fondo somma le righe filtrate.' },
+        ],
+      },
+      {
+        id: 'storia',
+        titolo: 'Storia articolo',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'Scegli l\'articolo; Dal/Al restringono il periodo (senza date: tutto lo storico).',
+            'In alto: giacenza di oggi, entrate, uscite, costo medio, e una frase che riassume a parole.',
+            '**Movimenti**: entrate (verdi) e uscite (azzurre) in ordine di data, con la **giacenza dopo** ogni movimento; tocca una riga per aprire il documento.',
+            '**Dove è andato**: per reparto e per destinazione, con quantità, numero di volte e valore.',
+            'Se la giacenza ricostruita non coincide con quella del server compare un avviso: di solito ci sono documenti non ancora inviati.',
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'report',
+    titolo: 'Report budget',
+    perChi: 'Tutti',
+    intro: 'Quanto si è speso rispetto al budget, per giorno e per periodo, e dove è andato lo speso.',
+    sezioni: [
+      {
+        id: 'periodo',
+        titolo: 'Scegliere il periodo',
+        blocchi: [
+          { tipo: 'p', testo: 'Il Report si apre sulla **stagione intera fino a oggi** (a stagione chiusa fino alla chiusura; senza stagione dal 1° gennaio). Dal/Al per qualsiasi periodo; i pulsanti Stagione, Oggi, Ieri, Ultimi 7 giorni, Mese per quelli più usati. Chi vede più strutture può passare a «Gruppo».' },
+        ],
+      },
+      {
+        id: 'tabelle-report',
+        titolo: 'Cosa mostra',
+        blocchi: [
+          { tipo: 'tabella', intestazioni: ['Parte', 'Cosa dice'], righe: [
+            ['Costo pasto', 'Colazione, pranzo, cena e totale: presenze, budget, speso, € per presenza, budget per presenza, scostamento in € e %, esito a parole'],
+            ['Altri budget', 'AI bar, frigobar, animazione, materiale di consumo, budget sui tipi di presenza nuovi e gli altri creati dall\'amministratore'],
+            ['Speso non attribuito', 'Merce spostata senza destinazione, con «Vedi i documenti da attribuire»'],
+            ['Vendita diretta bar', 'Fuori da ogni budget'],
+            ['Perdite e distruzioni', 'Merce distrutta e differenze dei resi; con la regola «dentro il costo pasto» una riga sotto il costo pasto dice quanto ne comprende'],
+            ['Progressivi', 'Costo pasto del giorno, della settimana, del mese e della stagione fino all\'ultimo giorno del periodo'],
+            ['Proiezione', 'Dove si arriva a fine stagione al ritmo attuale'],
+            ['Ultimi 7 giorni', 'Il costo pasto giorno per giorno'],
+            ['Dove va lo speso', 'Per reparto, per categoria, per articolo'],
+            ['Giorni da controllare', 'Presenze senza trasferimenti, trasferimenti senza presenze, giorni fuori stagione'],
+          ] },
+          { tipo: 'p', testo: 'Scostamento positivo = **sopra budget** (rosso), negativo = **sotto budget** (verde). Le medie per presenza sono ponderate.' },
+        ],
+      },
+      {
+        id: 'vedi',
+        titolo: 'Dal dato ai documenti: «Vedi»',
+        blocchi: [
+          { tipo: 'p', testo: 'Accanto ai riquadri e su ogni riga c\'è «**Vedi**»: apre l\'elenco Magazzino con periodo e filtri già impostati, cioè i documenti che hanno prodotto quel dato. Il totale «Valore righe trovate» in fondo è il dato del Report. Nella vista di gruppo non c\'è.' },
+          { tipo: 'esempio', titolo: 'Sistemare lo speso non attribuito', testo: '«Vedi i documenti da attribuire» → apri un documento → scegli la destinazione sulle righe → «Salva modifiche» → «Indietro»: il documento sparisce dall\'elenco e il Report si aggiorna.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'tabelle',
+    titolo: 'Tabelle, Excel e PDF',
+    perChi: 'Tutti',
+    intro: 'Tutte le tabelle del programma funzionano allo stesso modo.',
+    sezioni: [
+      {
+        id: 'ordinare-filtrare',
+        titolo: 'Ordinare, cercare, filtrare',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'Tocca il **titolo di una colonna** per ordinare: ▲ crescente, ▼ decrescente, al terzo tocco torna com\'era. Ordinando per data, a parità di giorno va sopra l\'ultimo documento creato.',
+            '«**Cerca nella tabella**»: cerca in tutte le colonne; con più parole restano le righe che le contengono tutte; maiuscole e accenti non contano.',
+            '«**Filtri**»: un filtro per colonna (contiene… per i testi, elenco a scelta, da/a per importi, quantità e date). «Azzera filtri» li toglie.',
+            'Le tabelle lunghe mostrano le prime righe («Mostrate 100 di 250 righe»): «Mostra tutte» per vederle tutte.',
+          ] },
+        ],
+      },
+      {
+        id: 'colonne',
+        titolo: 'Tabelle su misura (solo per te)',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            '«⚙ Colonne»: scegli le colonne da vedere e il loro ordine.',
+            'Larghezza: trascina la barretta tra i titoli; doppio clic per la larghezza automatica.',
+            'La tabella si riapre con l\'ordinamento dell\'ultima volta.',
+            'Tutto resta sul tuo account, su qualsiasi dispositivo; gli altri non lo vedono. «Ripristina come in origine» torna alla disposizione standard.',
+          ] },
+        ],
+      },
+      {
+        id: 'esportare',
+        titolo: 'Esportare in Excel o PDF',
+        blocchi: [
+          { tipo: 'p', testo: '«Excel» e «PDF» sopra ogni tabella esportano **le righe filtrate, nell\'ordine e con le colonne che vedi**, con un\'intestazione (titolo, struttura, filtri, data e ora, utente). In Excel importi e quantità sono numeri veri e le date sono date; il PDF è A4 orizzontale con i numeri di pagina. Funziona anche senza rete.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'senza-rete',
+    titolo: 'Lavorare senza rete',
+    perChi: 'Tutti',
+    intro: 'Il programma funziona anche senza connessione: ecco cosa succede ai dati.',
+    sezioni: [
+      {
+        id: 'offline',
+        titolo: 'Come funziona',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'I dati delle tue strutture stanno anche sul dispositivo: puoi consultare, creare documenti, importare fatture, inserire presenze.',
+            'Quello che fai resta in **coda** e parte da solo quando torna la rete. In alto vedi «Senza rete» o il numero di operazioni in attesa; «Server non raggiungibile» con «Ricollega» se la rete c\'è ma il server non risponde.',
+            'Inviare due volte la stessa operazione non crea doppioni: ogni dato ha un identificativo nato sul dispositivo.',
+            'Numeri dei documenti e valori FIFO definitivi arrivano dal server alla sincronizzazione.',
+            'Servono la rete: creare utenti, il registro modifiche, scaricare il file originale di una fattura.',
+          ] },
+          { tipo: 'attenzione', testo: 'Non cancellare i dati del browser con operazioni in attesa: si perderebbero quelle non ancora inviate. Aspetta «Sincronizzato».' },
+        ],
+      },
+      {
+        id: 'respinte',
+        titolo: 'Operazioni respinte',
+        blocchi: [
+          { tipo: 'p', testo: 'Se il server non accetta un\'operazione (es. permesso mancante, codice doppio), non si perde: finisce in **Operazioni respinte**, descritta a parole con il motivo e «Apri documento». Un\'operazione respinta non blocca le altre. Rifai l\'operazione nel modo corretto, poi «Segna come visto».' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'amministrazione',
+    titolo: 'Strutture, reparti, utenti e registro',
+    perChi: 'Amministratore, economo',
+    intro: 'Le impostazioni di base.',
+    sezioni: [
+      {
+        id: 'strutture',
+        titolo: 'Strutture',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            '**Materiale di consumo**: al carico della fattura (senza giacenza) oppure all\'uscita dall\'economato (con giacenza e scarico).',
+            '**Soglia prezzo**: oltre questa differenza dal prezzo di riferimento la riga della fattura è «fuori listino» (di solito ±2%).',
+            '**Dati societari**: ragione sociale, sede, P.IVA, codice fiscale, telefono, email, PEC, codice SDI, indirizzo della struttura. Sono l\'intestazione dei documenti stampati; ogni struttura ha i suoi (le strutture possono essere di società diverse).',
+          ] },
+        ],
+      },
+      {
+        id: 'reparti',
+        titolo: 'Reparti',
+        blocchi: [
+          { tipo: 'p', testo: 'I reparti che ricevono merce (cucina, sala, bar, mensa del personale…), con il tipo e le eventuali **destinazioni ammesse** (si possono scegliere tutte le voci di budget attive, anche quelle create dall\'amministratore, e la vendita diretta). Si creano dalla pagina Reparti o al volo dallo spostamento; non si cancellano, si disattivano.' },
+        ],
+      },
+      {
+        id: 'utenti',
+        titolo: 'Utenti',
+        blocchi: [
+          { tipo: 'p', testo: 'L\'amministratore crea tutti gli utenti, con ruolo e strutture (per il controllore: tutte o alcune). L\'economo crea solo i magazzinieri delle sue strutture. Serve la rete. Un utente non si cancella: si disattiva.' },
+        ],
+      },
+      {
+        id: 'registro',
+        titolo: 'Registro modifiche',
+        blocchi: [
+          { tipo: 'p', testo: 'Ogni modifica ai dati con prima, dopo, autore, «Fatta il» (ora del dispositivo) e «Arrivata il» (ora del server). «Conflitto» = due persone hanno modificato lo stesso dato senza vedersi: vale l\'ultima arrivata, la versione superata resta qui. Solo amministratore, serve la rete.' },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'faq',
+    titolo: 'Domande frequenti e curiosità',
+    perChi: 'Tutti',
+    intro: 'Le domande più comuni, con la risposta breve.',
+    sezioni: [
+      {
+        id: 'faq-merce',
+        titolo: 'Merce e magazzino',
+        blocchi: [
+          { tipo: 'esempio', titolo: 'La merce è arrivata ma la fattura no: cosa faccio?', testo: 'Fai un «Carico da DDT», anche senza prezzi. La merce è subito in giacenza e la puoi spostare. Quando arriva la fattura, aprila: il DDT si abbina e prende i prezzi veri.' },
+          { tipo: 'esempio', titolo: 'Posso far uscire merce che risulta finita?', testo: 'Sì: la giacenza «dopo» diventa rossa ma si salva. Il valore resta provvisorio finché qualcuno non registra il carico mancante; poi si ricalcola da solo.' },
+          { tipo: 'esempio', titolo: 'Ho sbagliato la quantità in uno spostamento di ieri.', testo: 'Apri il documento (Magazzino, o cercalo con la barra in alto), correggi la quantità e «Salva modifiche». I valori e il Report si ricalcolano; la correzione resta nel registro.' },
+          { tipo: 'esempio', titolo: 'Ho fatto un documento che non dovevo fare.', testo: '«Annulla documento» con il motivo. Non si cancella, ma smette di contare.' },
+          { tipo: 'esempio', titolo: 'Devo rendere merce al fornitore ma non so ancora quanto mi riconosce.', testo: 'Fai il «DDT di reso» lasciando il valore proposto (il costo). Quando arriva la nota di credito la abbini al reso: vale la nota e l\'eventuale differenza va sulle perdite.' },
+          { tipo: 'esempio', titolo: 'Un cartone di uova si è rotto durante la colazione.', testo: 'Fai una «Distruzione» con motivo «Rotto o danneggiato» e, sulla riga, «Dove va il costo» = Colazione: conta come speso della colazione invece che sulle perdite.' },
+          { tipo: 'esempio', titolo: 'Perché il numero del documento dice «provvisorio»?', testo: 'Il numero lo dà il server quando il documento arriva. Senza rete resta provvisorio; con la rete arriva in pochi secondi.' },
+        ],
+      },
+      {
+        id: 'faq-fatture',
+        titolo: 'Fatture e prezzi',
+        blocchi: [
+          { tipo: 'esempio', titolo: 'Il prezzo in fattura è più alto del listino.', testo: 'La riga è arancione: controlla, spunta «Visto» e scrivi una nota se serve (es. «aumento comunicato»). Puoi caricare; l\'economo lo vede in «da rivedere».' },
+          { tipo: 'esempio', titolo: 'Il fornitore manda uno sconto a fine anno.', testo: 'È una nota di credito di prezzo che non cita fatture: aprila, spunta le fatture dell\'anno di quel fornitore e applicala. Lo sconto si divide su tutta la loro merce in proporzione.' },
+          { tipo: 'esempio', titolo: 'Ho importato la fattura nella struttura sbagliata.', testo: 'Se non è ancora caricata: «Annulla fattura» con il motivo, poi cambia struttura in alto e reimporta il file.' },
+          { tipo: 'esempio', titolo: 'Perché il trasporto non entra nel costo degli articoli?', testo: 'Le righe non di magazzino (trasporto, contributi, imballi, sconti di testata) sono un costo a parte della fattura: non cambiano il costo degli articoli e non entrano nei budget, ma si vedono nella fattura.' },
+        ],
+      },
+      {
+        id: 'faq-budget',
+        titolo: 'Budget e report',
+        blocchi: [
+          { tipo: 'esempio', titolo: 'Il report di ieri non ha budget.', testo: 'Mancano le presenze di quel giorno (la pagina principale lo segnala) oppure il giorno è fuori dalle date di stagione.' },
+          { tipo: 'esempio', titolo: 'Perché il costo pasto non è presenze × (colazione + pranzo + cena)?', testo: 'Perché a pranzo e a cena ci sono meno persone che a colazione: si somma il budget di ogni pasto, ciascuno con le sue presenze.' },
+          { tipo: 'esempio', titolo: 'Lo speso di un giorno passato è cambiato da solo.', testo: 'È arrivato un documento con data passata, una fattura per merce entrata con DDT senza prezzo, o una nota di credito: il server ricalcola le uscite da quella data in avanti.' },
+        ],
+      },
+      {
+        id: 'curiosita',
+        titolo: 'Curiosità',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'Le quantità arrivano a 3 decimali e i prezzi unitari delle fatture fino a 8: i conti si fanno con numeri decimali esatti, mai arrotondati per strada.',
+            'Quando un importo si divide su più righe (una nota di credito, la fattura del pane), i centesimi che avanzano vanno alle righe con la parte decimale più grande: la somma torna sempre esatta.',
+            'Il tema scuro è comodo in magazzino con poca luce; «Automatica» segue il tablet.',
+            'Su un dispositivo nuovo il programma si allinea da solo al primo accesso.',
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'glossario',
+    titolo: 'Glossario',
+    perChi: 'Tutti',
+    intro: 'Le parole e le sigle usate nel programma.',
+    sezioni: [
+      {
+        id: 'termini',
+        titolo: 'Termini',
+        blocchi: [
+          { tipo: 'tabella', intestazioni: ['Termine', 'Significato'], righe: [
+            ['Abbuono', 'Riduzione del costo della merce dovuta a una nota di credito di prezzo'],
+            ['AI', 'All Inclusive: ospiti con trattamento tutto compreso'],
+            ['BB / HB / FB', 'Pernottamento e colazione / mezza pensione / pensione completa'],
+            ['Costo a parte', 'Righe di fattura non di magazzino (trasporto, contributi, sconti di testata): fuori da giacenze e budget'],
+            ['Costo pasto', 'Somma dei budget (o dello speso) di colazione, pranzo e cena'],
+            ['DDT', 'Documento di trasporto che accompagna la merce alla consegna'],
+            ['Destinazione', 'La voce di budget su cui va lo speso di una riga di spostamento'],
+            ['Economato', 'Il magazzino centrale della struttura'],
+            ['FEFO', 'First Expired, First Out: esce prima la merce che scade prima'],
+            ['FIFO', 'First In, First Out: esce prima la merce entrata prima'],
+            ['Forfait', 'Importo fisso del budget di pre-apertura'],
+            ['Giacenza', 'Merce presente nel magazzino centrale, in quantità e valore'],
+            ['Imponibile', 'Importo senza IVA: è il costo usato in magazzino'],
+            ['Lotto', 'Ogni entrata di merce, con la sua quantità, il suo costo e la sua data'],
+            ['Nota di credito', 'Documento del fornitore che riduce un importo fatturato (TD04)'],
+            ['Perdite e distruzioni', 'Merce distrutta e differenze dei resi al fornitore; budget a parte o dentro il costo pasto, secondo la regola della stagione'],
+            ['Presenze totali', 'Le presenze a colazione: base di frigobar, animazione, materiale di consumo'],
+            ['Provvisorio', 'Valore non ancora definitivo (vedi capitolo «Come ragiona il programma»)'],
+            ['Reso (DDT di reso)', 'Documento che accompagna la merce restituita al fornitore'],
+            ['SdI', 'Sistema di Interscambio dell\'Agenzia delle Entrate, da cui arrivano le fatture elettroniche'],
+            ['Sigla', 'Le 3 lettere del fornitore nei codici articolo (es. -MAR)'],
+            ['Speso', 'Valore della merce uscita dal magazzino centrale (trasferito = consumato)'],
+            ['Speso non attribuito', 'Speso senza destinazione: conta nel reparto ma in nessun budget'],
+            ['Sincronizzazione', 'L\'invio dei dati dal dispositivo al cloud e il loro aggiornamento'],
+          ] },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------------------------
+  {
+    id: 'novita',
+    titolo: 'Novità e funzioni in arrivo',
+    perChi: 'Tutti',
+    intro: 'Cosa è cambiato di recente e cosa arriverà. Questo capitolo si aggiorna a ogni novità.',
+    sezioni: [
+      {
+        id: 'registro-novita',
+        titolo: 'Novità',
+        blocchi: [
+          { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['27/10/2026', 'DDT di reso al fornitore (con la nota di credito per merce resa) e distruzione motivata; budget «Perdite e distruzioni» con la regola della stagione'],
+            ['27/10/2026', 'Magazzino: colonna «Documento di origine» (fattura o DDT da cui nasce il carico), cercabile per numero di fattura'],
+            ['20/10/2026', 'Manuale completo (questa pagina), raggiungibile da ogni pagina e dalla barra di ricerca'],
+            ['20/10/2026', 'Barra di ricerca fissa in alto (Ctrl+K): funzioni, pagine, spiegazioni e dati'],
+            ['20/10/2026', 'Note di credito di prezzo: abbuono sul costo della merce e ricalcolo dello speso'],
+            ['20/10/2026', 'Carico da DDT e abbinamento alla fattura, anche con più DDT (es. il pane del mese)'],
+            ['20/10/2026', 'Tipi di presenza nuovi (es. Infant) e budget su di essi'],
+            ['19/10/2026', 'Listini dei fornitori e controllo dei prezzi al carico delle fatture'],
+            ['19/10/2026', 'Scheda articolo; categorie con i loro articoli; «da rivedere» con il dato esatto'],
+            ['16/10/2026', 'Pagina principale guidata; tabelle su misura; voci nuove nei menu a tendina'],
+            ['15/10/2026', 'Import delle fatture elettroniche e carico in magazzino; stampa dei documenti in PDF'],
+          ] },
+        ],
+      },
+      {
+        id: 'in-arrivo',
+        titolo: 'In arrivo',
+        blocchi: [
+          { tipo: 'elenco', voci: [
+            'Resi dai reparti al magazzino centrale, inventari, report del forfait di pre-apertura.',
+          ] },
+        ],
+      },
+    ],
+  },
+];
+
+/** Testo di un blocco, per la ricerca. */
+function testoBlocco(b: Blocco): string {
+  switch (b.tipo) {
+    case 'elenco':
+    case 'passi':
+      return b.voci.join(' ');
+    case 'tabella':
+      return [...b.intestazioni, ...b.righe.flat()].join(' ');
+    case 'esempio':
+      return `${b.titolo} ${b.testo}`;
+    default:
+      return b.testo;
+  }
+}
+
+/** Tutto il testo di una sezione (con il titolo del capitolo), senza segni di formattazione: per cercare. */
+export function testoSezione(c: Capitolo, s: Sezione): string {
+  return `${c.titolo} ${s.titolo} ${s.blocchi.map(testoBlocco).join(' ')}`.replace(/\*\*/g, '');
+}

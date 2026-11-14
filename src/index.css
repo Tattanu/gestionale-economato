@@ -1,0 +1,85 @@
+/* Leggibilità su tablet: niente parole spezzate una per riga. */
+body {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+/* Stampa in bianco e nero: nessuna informazione affidata al solo colore. */
+@media print {
+  * {
+    color: #000 !important;
+    background: #fff !important;
+  }
+}
+
+/* Divisore delle colonne nelle tabelle: barretta sempre visibile sul bordo destro del titolo,
+   da trascinare per cambiare la larghezza. Area da afferrare larga, più ancora con il dito. */
+.divisore-colonna {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 16px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.divisore-colonna::after {
+  content: '';
+  width: 3px;
+  height: 70%;
+  min-height: 18px;
+  border-radius: 2px;
+  background: var(--mantine-color-gray-5);
+  transition: background 0.1s, width 0.1s;
+}
+.divisore-colonna:hover::after,
+.divisore-colonna[data-attivo='true']::after {
+  width: 5px;
+  height: 100%;
+  background: var(--mantine-color-blue-6);
+}
+@media (pointer: coarse) {
+  .divisore-colonna {
+    right: -14px;
+    width: 28px;
+  }
+  .divisore-colonna::after {
+    width: 4px;
+  }
+}
+th:last-child > .divisore-colonna {
+  right: 0;
+}
+@media print {
+  .divisore-colonna {
+    display: none;
+  }
+}
+
+/* Elemento indicato da un collegamento (?evidenzia=, es. dall'elenco «da rivedere»): lampeggia qualche
+   secondo per attirare l'attenzione, poi torna normale. */
+@keyframes lampo {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: var(--mantine-color-yellow-light); }
+}
+.riga-lampo {
+  outline: 3px solid var(--mantine-color-yellow-6);
+  outline-offset: -3px;
+}
+.riga-lampo > td {
+  animation: lampo 1.2s ease-in-out 4;
+}
+
+/* Righe dell'elenco «da rivedere» della pagina principale: tutta la riga si tocca. */
+.voce-rivedere {
+  display: block;
+  border-radius: var(--mantine-radius-sm);
+}
+.voce-rivedere:hover {
+  background: var(--mantine-color-default-hover);
+}

@@ -1,0 +1,64 @@
+{
+  "name": "gestionale-economato",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Gestionale libero di economato per strutture alberghiere: magazzino FIFO/FEFO, fatture elettroniche, budget del costo pasto, offline-first",
+  "license": "AGPL-3.0-or-later",
+  "author": "Sebastiano Loi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tattanu/gestionale-economato.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:offline": "playwright test",
+    "prepara-prova": "node scripts/prepara-prova.mjs",
+    "prova-movimenti": "node scripts/prova-movimenti.mjs",
+    "scorte-test": "node scripts/scorte-test.mjs"
+  },
+  "dependencies": {
+    "@journeyapps/wa-sqlite": "^2.0.7",
+    "@mantine/core": "^9.7.2",
+    "@mantine/dates": "^9.7.2",
+    "@mantine/hooks": "^9.7.2",
+    "@mantine/notifications": "^9.7.2",
+    "@powersync/react": "^2.0.2",
+    "@powersync/web": "^2.4.2",
+    "@supabase/supabase-js": "^2.117.3",
+    "big.js": "^7.0.1",
+    "dayjs": "^1.11.23",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.11.2",
+    "fflate": "^0.8.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router": "^8.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@types/big.js": "^7.0.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "oxlint": "^1.81.0",
+    "postcss": "^8.5.30",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.0.4",
+    "xmllint-wasm": "^5.3.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Domande, idee ed esperienze (Discussioni)
+    url: https://github.com/Tattanu/gestionale-economato/discussions
+    about: Per chiedere come si fa qualcosa, confrontarsi con altri economi o proporre un'idea ancora da definire.
+  - name: 🔒 Problema di sicurezza (segnalazione privata)
+    url: https://github.com/Tattanu/gestionale-economato/security/advisories/new
+    about: Non aprite segnalazioni pubbliche per i problemi di sicurezza.

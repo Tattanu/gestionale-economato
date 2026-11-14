@@ -1,0 +1,29 @@
+# Tabella di marcia
+
+Il programma cresce **per fasi piccole e verificabili**: ogni fase si prova sul campo e si approva prima di passare alla
+successiva. Le date sono quelle in cui la fase è stata completata.
+
+| Fase | Contenuto | Stato |
+|---|---|---|
+| 0 | Piano: architettura, modello dati, sincronizzazione ([`piano-fase-0.md`](piano-fase-0.md)) | ✅ 13/10/2026 |
+| 1 | Base: accesso, ruoli, strutture, anagrafica articoli, funzionamento offline e sincronizzazione | ✅ 13/10/2026 |
+| 2 | Stagioni e budget, presenze, spostamenti verso i reparti, FIFO/FEFO sul server, report giornaliero; tabelle con filtri ed esportazioni, guida, tema chiaro/scuro | ✅ 14/10/2026 |
+| 3 | Fatture ([`piano-fase-3.md`](piano-fase-3.md)) | ✅ 27/10/2026 |
+| 3a | Import FatturaPA (`.xml`, `.p7m`, `.zip`), controlli, sigle dei fornitori, doppioni bloccati; stampa PDF dei documenti | ✅ |
+| 3b | Carico da fattura, articoli nuovi dalla fattura, righe non di magazzino; voci dei menu create al volo; tabelle su misura per utente; pagina principale guidata | ✅ |
+| 3c | Listini con storico prezzi, anomalie fuori listino; tipi di presenza e budget dinamici | ✅ |
+| 3d | Carico da DDT e abbinamento alla fattura | ✅ |
+| 3e | Note di credito di prezzo; barra di ricerca; manuale completo | ✅ |
+| 3f | DDT di reso al fornitore, distruzione motivata, regola delle perdite | ✅ |
+| **4** | **Resi dai reparti al centrale, inventari (completo nel centrale con differenza valorizzata, informativo nei reparti), report del forfait di pre-apertura** | ⏳ prossima |
+| 5 | Allergeni, ricette, libro allergeni, cartellini del buffet | in programma |
+| 6 | Messa in produzione, backup, esportazione completa dei dati, guida d'uso | in programma |
+
+## Idee per dopo (fuori dalle fasi)
+
+- Traduzione dell'interfaccia in altre lingue.
+- Import di fatture elettroniche di altri paesi e di altri formati di presenze dei PMS.
+- Vendita diretta dei bar, ordini ai fornitori, tracciabilità e richiami di prodotto.
+- Acquisizione automatica delle fatture dal cassetto fiscale.
+
+Volete lavorare su una di queste? Apritene la discussione: vedi [`CONTRIBUTING.md`](../CONTRIBUTING.md).

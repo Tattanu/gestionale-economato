@@ -1,0 +1,87 @@
+import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { Layout } from './components/Layout';
+import { useSessione } from './lib/sessione';
+import { Accesso } from './pages/Accesso';
+import { Articoli } from './pages/Articoli';
+import { Budget } from './pages/Budget';
+import { Fattura } from './pages/fatture/Fattura';
+import { Listini } from './pages/listini/Listini';
+import { Listino } from './pages/listini/Listino';
+import { Fatture } from './pages/fatture/Fatture';
+import { Documenti } from './pages/magazzino/Documenti';
+import { Documento } from './pages/magazzino/Documento';
+import { Giacenze } from './pages/magazzino/Giacenze';
+import { StoriaArticolo } from './pages/magazzino/StoriaArticolo';
+import { Presenze } from './pages/Presenze';
+import { Principale } from './pages/Principale';
+import { Report } from './pages/Report';
+import { Categorie } from './pages/Categorie';
+import { Categoria } from './pages/Categoria';
+import { Registro } from './pages/Registro';
+import { Reparti } from './pages/Reparti';
+import { Respinti } from './pages/Respinti';
+import { Manuale } from './pages/Manuale';
+import { Strutture } from './pages/Strutture';
+import { Utenti } from './pages/Utenti';
+
+export function App() {
+  const { pronto, utenteId, profilo } = useSessione();
+
+  if (!pronto) {
+    return (
+      <Center mih="100vh">
+        <Loader />
+      </Center>
+    );
+  }
+  if (!utenteId) return <Accesso />;
+  if (!profilo) {
+    // Primo collegamento: il profilo arriva con la prima sincronizzazione.
+    return (
+      <Center mih="100vh" p="md">
+        <Stack align="center" maw={420}>
+          <Loader />
+          <Text ta="center">Primo allineamento con il cloud in corso…</Text>
+          <Alert color="gray">
+            Se resta qui a lungo: controlla la connessione, oppure l'utente non ha ancora un profilo (chiedi
+            all'amministratore).
+          </Alert>
+        </Stack>
+      </Center>
+    );
+  }
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Principale />} />
+          <Route path="/report" element={<Report />} />
+          <Route path="/magazzino" element={<Documenti />} />
+          <Route path="/magazzino/nuovo/:tipo" element={<Documento />} />
+          <Route path="/magazzino/:id" element={<Documento />} />
+          <Route path="/fatture" element={<Fatture />} />
+          <Route path="/fatture/:id" element={<Fattura />} />
+          <Route path="/listini" element={<Listini />} />
+          <Route path="/listini/:id" element={<Listino />} />
+          <Route path="/giacenze" element={<Giacenze />} />
+          <Route path="/storia" element={<StoriaArticolo />} />
+          <Route path="/storia/:id" element={<StoriaArticolo />} />
+          <Route path="/presenze" element={<Presenze />} />
+          <Route path="/budget" element={<Budget />} />
+          <Route path="/articoli" element={<Articoli />} />
+          <Route path="/categorie" element={<Categorie />} />
+          <Route path="/categorie/:id" element={<Categoria />} />
+          <Route path="/reparti" element={<Reparti />} />
+          <Route path="/strutture" element={<Strutture />} />
+          <Route path="/utenti" element={<Utenti />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route path="/respinti" element={<Respinti />} />
+          <Route path="/manuale" element={<Manuale />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}

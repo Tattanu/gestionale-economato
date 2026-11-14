@@ -1,0 +1,66 @@
+name: 🐞 Qualcosa non funziona
+description: Un errore, un calcolo che non torna, una schermata che non si comporta come dovrebbe. Non serve conoscere il codice.
+title: "[Errore] "
+labels: ["errore", "da valutare"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie della segnalazione! Rispondete come potete: anche poche righe aiutano.
+        **Non scrivete dati reali** (fatture vere, nomi di fornitori, clienti o colleghi, importi riservati): se serve un esempio, inventatelo.
+        Per un problema di **sicurezza** non usate questo modulo: vedete `SECURITY.md`.
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Che cosa è successo?
+      description: Descrivete il problema con parole vostre.
+      placeholder: "Es. nel report di ieri il costo della cena è più alto della somma degli spostamenti verso la cucina."
+    validations:
+      required: true
+  - type: textarea
+    id: atteso
+    attributes:
+      label: Che cosa vi aspettavate?
+      placeholder: "Es. che il costo della cena fosse 1.234,50 €, come la somma dei documenti."
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Come si ripete il problema?
+      description: I passi, uno per riga, dalla pagina principale.
+      placeholder: |
+        1. Magazzino → «＋ Spostamento»
+        2. Reparto Cucina, articolo «Latte intero», 3 LT, destinazione Cena
+        3. Salva e apri il Report di oggi
+    validations:
+      required: true
+  - type: dropdown
+    id: ruolo
+    attributes:
+      label: Con quale ruolo?
+      options:
+        - Amministratore di gruppo
+        - Direzione
+        - Controllore
+        - Economo
+        - Magazziniere
+        - Non lo so
+  - type: dropdown
+    id: rete
+    attributes:
+      label: Eravate collegati a internet?
+      options:
+        - Sì
+        - No, lavoravo senza rete
+        - Non lo so
+  - type: input
+    id: dispositivo
+    attributes:
+      label: Dispositivo e browser
+      placeholder: "Es. tablet Samsung con Chrome, PC Windows con Edge"
+  - type: textarea
+    id: altro
+    attributes:
+      label: Altro (schermate, messaggi di errore)
+      description: Potete trascinare qui le immagini. Oscurate i dati riservati.

@@ -1,0 +1,70 @@
+# Regole di sincronizzazione PowerSync (Sync Streams, edizione 3).
+# Da copiare nella dashboard PowerSync → Sync Streams → Validate → Deploy.
+# Ogni dispositivo riceve:
+#  - l'anagrafica di gruppo (uguale per tutti);
+#  - il proprio profilo;
+#  - i dati delle sole strutture a cui l'utente è assegnato.
+# La separazione vale anche sul server: le scritture passano dalla RLS di Supabase.
+
+config:
+  edition: 3
+
+streams:
+  anagrafica_gruppo:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM categorie
+      - SELECT * FROM articoli
+      - SELECT * FROM tipi_budget
+      # 19/10/2026: tipi di presenza nuovi (es. Infant)
+      - SELECT * FROM tipi_presenza
+      - SELECT * FROM fornitori
+      - SELECT * FROM codici_fornitore
+      # 16/10/2026: voci dei menu a tendina create al volo
+      - SELECT * FROM unita_misura
+      - SELECT * FROM tipi_reparto
+      # 27/10/2026: motivi della distruzione (Fase 3f)
+      - SELECT * FROM motivi_distruzione
+      # 19/10/2026: listini dei fornitori (Fase 3c), uguali per tutti: servono al confronto dei prezzi
+      - SELECT * FROM listini
+      - SELECT * FROM listini_strutture
+      - SELECT * FROM prezzi_listino
+
+  mio_profilo:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM utenti WHERE id = auth.user_id()
+      - SELECT * FROM utenti_strutture WHERE utente_id = auth.user_id()
+      # 16/10/2026: disposizione delle colonne scelta dall'utente (solo le sue)
+      - SELECT * FROM preferenze_utente WHERE utente_id = auth.user_id()
+
+  mie_strutture:
+    auto_subscribe: true
+    with:
+      mie: SELECT struttura_id FROM utenti_strutture WHERE utente_id = auth.user_id() AND attivo = true
+    queries:
+      - SELECT * FROM strutture WHERE id IN mie
+      - SELECT * FROM reparti WHERE struttura_id IN mie
+      - SELECT * FROM stagioni WHERE struttura_id IN mie
+      - SELECT * FROM importi_budget WHERE struttura_id IN mie
+      - SELECT * FROM presenze WHERE struttura_id IN mie
+      - SELECT * FROM presenze_altre WHERE struttura_id IN mie
+      - SELECT * FROM mappature_import WHERE struttura_id IN mie
+      - SELECT * FROM documenti WHERE struttura_id IN mie
+      - SELECT * FROM righe_documento WHERE struttura_id IN mie
+      - SELECT * FROM valorizzazioni WHERE struttura_id IN mie
+      - SELECT * FROM giacenze WHERE struttura_id IN mie
+      # Fase 3: fatture importate e loro righe (l'archivio dei file resta solo nel cloud)
+      - SELECT * FROM fatture WHERE struttura_id IN mie
+      - SELECT * FROM righe_fattura WHERE struttura_id IN mie
+      # Fase 3e: abbuoni delle note di credito sui lotti
+      - SELECT * FROM abbuoni WHERE struttura_id IN mie
+
+  # 16/10/2026: nomi e ruoli dei colleghi delle proprie strutture (per «fatto da» e per l'elenco
+  # «da rivedere» dell'economo). Solo id, nome, ruolo, attivo: niente email.
+  colleghi:
+    auto_subscribe: true
+    with:
+      mie: SELECT struttura_id FROM utenti_strutture WHERE utente_id = auth.user_id() AND attivo = true
+    queries:
+      - SELECT id, nome, ruolo, attivo FROM utenti AS colleghi WHERE id IN (SELECT utente_id FROM utenti_strutture WHERE struttura_id IN mie)

@@ -1,0 +1,7 @@
+# Configurazione Supabase CLI (solo le parti usate dal progetto).
+project_id = "gestionale-economato"
+
+[functions.crea-utente]
+# Il token dell'utente viene verificato dentro la funzione (auth.getUser),
+# compatibile con le nuove chiavi di firma di Supabase.
+verify_jwt = false
