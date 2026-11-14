@@ -190,7 +190,7 @@ for (const s of strutture) {
     await documento(
       s, 'spostamento', u.data, idReparto(u.reparto),
       u.righe.map((r) => ({ articolo_id: r.a.id, quantita: r.q, unita: r.a.um_uscita, destinazione: r.dest, ...traccia })),
-      { ...traccia, ricevuto_da: scegli(['Mario Rossi', 'Anna Bianchi', 'Luca Serra', 'Giulia Pinna']) },
+      { ...traccia, ricevuto_da: scegli(['Mario Rossi', 'Anna Bianchi', 'Luca Serra', 'Paola Mura']) },
     );
   }
   if (!alCarico) {
