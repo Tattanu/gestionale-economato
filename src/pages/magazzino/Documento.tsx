@@ -46,6 +46,8 @@ interface RigaEdit {
   quantita: string; // testo digitato (formato italiano)
   unita: string;
   destinazione: string | null;
+  /** testo scritto quando l'elenco delle destinazioni non era ancora arrivato */
+  destinazioneScritta?: string;
   prezzo: string; // carichi: € per unità scelta (digitato)
   scadenza: string;
   lotto: string;
@@ -188,7 +190,7 @@ export function Documento() {
     'SELECT id, nome, destinazioni_ammesse FROM reparti WHERE struttura_id = ? AND attivo = 1 ORDER BY nome',
     [strutturaId],
   );
-  const { data: tipiBudget } = useQuery<{ codice: string; nome: string }>(
+  const { data: tipiBudget, isLoading: caricaBudget } = useQuery<{ codice: string; nome: string }>(
     "SELECT codice, nome FROM tipi_budget WHERE attivo = 1 AND codice <> 'materiale_consumo' ORDER BY ordine",
   );
   const { data: modo } = useQuery<{ scarico_materiale_consumo: string }>(
@@ -334,6 +336,32 @@ export function Documento() {
     if (r) setRepartoId(r.id);
     setRepartoScritto(null);
   }, [repartoScritto, repartoId, reparti]);
+  const reparto = reparti.find((r) => r.id === repartoId);
+  const ammesse: string[] = (() => {
+    try {
+      return JSON.parse(reparto?.destinazioni_ammesse ?? '[]');
+    } catch {
+      return [];
+    }
+  })();
+  // le perdite si scrivono con la distruzione, non con lo spostamento
+  const opzioniDest = [
+    ...tipiBudget.filter((t) => t.codice !== PERDITE).map((t) => ({ value: t.codice, label: t.nome })),
+    { value: VENDITA_DIRETTA.valore, label: VENDITA_DIRETTA.etichetta },
+  ].filter((o) => ammesse.length === 0 || ammesse.includes(o.value));
+  // destinazione scritta prima che arrivasse l'elenco dei budget: si applica appena l'elenco c'è
+  useEffect(() => {
+    if (caricaBudget || (repartoScritto && !repartoId)) return;
+    if (!righe.some((r) => r.destinazioneScritta)) return;
+    setRighe((rs) =>
+      rs.map((r) => {
+        if (!r.destinazioneScritta) return r;
+        const t = r.destinazioneScritta;
+        const d = opzioniDest.find((o) => o.label.toLowerCase().startsWith(t)) ?? opzioniDest.find((o) => o.label.toLowerCase().includes(t));
+        return { ...r, destinazione: r.destinazione ?? d?.value ?? null, destinazioneScritta: undefined };
+      }),
+    );
+  });
   const ultimoCosto = useMemo(() => new Map(costi.map((c) => [c.articolo_id, c.ultimo_costo])), [costi]);
   // reso: il valore proposto segue la fattura scelta, anche se i suoi costi arrivano dopo l'articolo o la fattura
   // cambia dopo; un valore cambiato dall'operatore non si tocca più
@@ -369,19 +397,6 @@ export function Documento() {
   // reso con la nota di credito abbinata: il valore viene dalla nota (per correggerlo si annulla la nota)
   const resoChiuso = reso && Boolean(doc?.nota_id);
   const sola = !puoScrivere || Boolean(doc?.annullato) || daFattura || ddtAbbinato || resoChiuso;
-  const reparto = reparti.find((r) => r.id === repartoId);
-  const ammesse: string[] = (() => {
-    try {
-      return JSON.parse(reparto?.destinazioni_ammesse ?? '[]');
-    } catch {
-      return [];
-    }
-  })();
-  // le perdite si scrivono con la distruzione, non con lo spostamento
-  const opzioniDest = [
-    ...tipiBudget.filter((t) => t.codice !== PERDITE).map((t) => ({ value: t.codice, label: t.nome })),
-    { value: VENDITA_DIRETTA.valore, label: VENDITA_DIRETTA.etichetta },
-  ].filter((o) => ammesse.length === 0 || ammesse.includes(o.value));
   // distruzione: proposte le perdite, oppure un altro budget (es. merce rovinata durante la cena)
   const opzioniDistruzione = [
     ...tipiBudget.filter((t) => t.codice === PERDITE),
@@ -407,6 +422,7 @@ export function Documento() {
         unita: a.um_uscita,
         destinazione:
           tipo === 'spostamento' ? (ultima?.destinazione ?? (ammesse.length === 1 ? ammesse[0] : null)) : distruzione ? PERDITE : null,
+        destinazioneScritta: tipo === 'spostamento' ? ultima?.destinazioneScritta : undefined,
         prezzo: reso ? prezzoTesto(costoReso(a.id)) : '',
         proposto: reso ? prezzoTesto(costoReso(a.id)) : undefined,
         scadenza: '',
@@ -624,7 +640,10 @@ export function Documento() {
     if (campo?.startsWith('destinazione:')) {
       const rid = campo.slice('destinazione:'.length);
       const d = scegli(opzioniDest);
-      if (d) {
+      if (caricaBudget && scritto) {
+        cambia(rid, { destinazioneScritta: scritto });
+        gestita = true;
+      } else if (d) {
         cambia(rid, { destinazione: d.value });
         gestita = true;
       }
@@ -928,7 +947,7 @@ export function Documento() {
                     placeholder="nessuna = non attribuito"
                     data={opzioniDest}
                     value={r.destinazione}
-                    onChange={(d) => cambia(r.id, { destinazione: d })}
+                    onChange={(d) => cambia(r.id, { destinazione: d, destinazioneScritta: undefined })}
                     clearable
                     disabled={sola || r.annullata}
                     size="md"
