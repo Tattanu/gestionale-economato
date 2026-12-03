@@ -1,6 +1,6 @@
 # Piano della Fase 5 — Allergeni, ricette, libro allergeni, cartellini del buffet
 
-Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette. 5a (allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, migrazione 21) fatta il 03/12/2026, da provare.
+Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette; dettaglio della 5b (ricettari) al punto 4-bis, deciso il 03/12/2026 sera. 5a (allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, migrazione 21) fatta il 03/12/2026, da provare.
 Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), decisioni del 03/12/2026 in
 `docs/DECISIONI.md`. Elenco degli allergeni: Allegato II del Regolamento (UE) n. 1169/2011
 ([EUR-Lex](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32011R1169)).
@@ -54,6 +54,16 @@ Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), d
 
 Ogni sotto-fase: migrazione in un file nuovo (con copia del database prima), prove unitarie e nel browser, guida rapida,
 Manuale (capitolo e Novità), ricerca, commit.
+
+## 4-bis. Dettaglio della 5b (decisioni del 03/12/2026, sera)
+
+| Blocco | Contenuto |
+|---|---|
+| **5b-1** | Ricettari per struttura e stagione; categorie dei piatti (elenco modificabile); ricette con nome in italiano (obbligatorio), inglese e altre lingue, categoria, ingredienti con quantità e unità **facoltative**, semilavorati (una ricetta dentro un'altra dello stesso ricettario), allergeni calcolati dal vivo + allergeni aggiunti a mano con nota; permesso «Può scrivere le ricette» per il ricevimento; dati «marche in casa» per struttura senza costi (quantità > 0 e data dell'ultimo carico), che arrivano anche a chef e ricevimento |
+| **5b-2** | Ricettario comune (tutte le strutture e tutti gli anni, con struttura e anno di provenienza); importare singole ricette o un ricettario intero con l'elenco a spunte («già c'è» per i doppioni); la copia porta scritto da dove viene |
+| **5b-3** | Calcolo degli allergeni anche sul server (fonte certa, aggiornato quando cambiano marche in casa, schede o ricette); **avvisi di cambio** con prima e dopo in «da rivedere» per economo, chef, controllore, ricevimento e direzione («ristampa il cartellino»); domanda di chiusura del ricettario alla data di fine stagione, riapertura da parte dell'economo |
+
+**Come si calcolano gli allergeni di un piatto**: per ogni ingrediente si prendono le marche collegate **presenti nel magazzino della struttura del ricettario**; se nessuna è in casa, quella dell'**ultimo carico**; se nessuna è mai stata caricata, **tutte** le marche collegate (scelta prudente). Si uniscono i loro allergeni, quelli dei semilavorati e quelli aggiunti a mano. Il piatto è **«allergeni da verificare»** se una delle marche usate è da verificare o se un ingrediente non ha marche collegate.
 
 ## 5. Fuori da questa fase
 
