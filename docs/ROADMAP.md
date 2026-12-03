@@ -16,7 +16,9 @@ successiva. Le date sono quelle in cui la fase è stata completata.
 | 3e | Note di credito di prezzo; barra di ricerca; manuale completo | ✅ |
 | 3f | DDT di reso al fornitore, distruzione motivata, regola delle perdite | ✅ |
 | **4** | **Resi dai reparti al centrale, inventari (completo nel centrale con differenza valorizzata, informativo nei reparti), report del forfait di pre-apertura** | ✅ 03/12/2026 (piano: `docs/piano-fase-4.md`) |
-| 5 | Allergeni, ricette, libro allergeni, cartellini del buffet | in programma |
+| 5 | Allergeni, ricette, libro allergeni, cartellini del buffet ([`piano-fase-5.md`](piano-fase-5.md)) | in corso |
+| 5a | Allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, menu per ruolo | ✅ 03/12/2026 |
+| 5b | Ricettari per struttura e stagione, ricette con semilavorati, ricettario comune e import, allergeni calcolati anche sul server con avvisi di cambio, chiusura a fine stagione | ✅ 03/12/2026 |
 | 6 | Messa in produzione, backup, esportazione completa dei dati, guida d'uso | in programma |
 
 ## Idee per dopo (fuori dalle fasi)

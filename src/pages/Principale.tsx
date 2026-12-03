@@ -10,6 +10,7 @@ import { NESSUNA, linkDocumenti } from '../lib/dati/filtriDocumenti';
 import { aggiungiGiorni } from '../lib/dati/report';
 import { useQuadro, type CostoPasto, type QuadroStruttura } from '../lib/dati/principale';
 import { useDaRivedere } from '../lib/dati/rivedere';
+import { DomandaChiusuraRicettari, RiquadroAvvisiAllergeni } from '../components/AvvisiRicette';
 import { etichettaRuolo } from '../lib/dominio';
 import { data as fData, dataOra, euro, oggiRoma } from '../lib/formato';
 import { useSessione } from '../lib/sessione';
@@ -375,6 +376,9 @@ function PrincipaleGestione() {
       {/* Fase 4d: durante la pre-apertura, a tutti (anche il magazziniere sceglie la destinazione «Pre-apertura») */}
       {q?.forfait?.fase === 'in_corso' && <SchedaForfait f={q.forfait} compatta />}
 
+      {/* Fase 5b-3: domanda di fine stagione (economo) e avvisi di cambio degli allergeni dei piatti */}
+      {economo && <DomandaChiusuraRicettari />}
+      {(economo || revisore || ruolo === 'direzione') && <RiquadroAvvisiAllergeni />}
       {(economo || revisore) && (
         <Paper withBorder p="md" data-aiuto="principale.rivedere">
           <Stack gap="xs">

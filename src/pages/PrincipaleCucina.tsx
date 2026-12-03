@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useQuery } from '@powersync/react';
 import { Link } from 'react-router';
+import { RiquadroAvvisiAllergeni } from '../components/AvvisiRicette';
 import { etichettaRuolo } from '../lib/dominio';
 import { useSessione } from '../lib/sessione';
 
@@ -35,6 +36,7 @@ export function PrincipaleCucina() {
           </Group>
         </Paper>
       )}
+      <RiquadroAvvisiAllergeni />
       <Paper withBorder p="md" data-aiuto="principale.ricettario">
         <Stack gap="xs">
           <Title order={4}>Ricettario</Title>

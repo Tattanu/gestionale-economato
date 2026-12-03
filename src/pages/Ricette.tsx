@@ -9,7 +9,7 @@ import { allergeniPiatto, leggiNomi, type AllergeniPiatto } from '../lib/calcoli
 import { useDatiPiatti, useRicettari, SQL_RICETTE, type RicettaRiga } from '../lib/dati/ricette';
 import { nomeAllergene } from '../lib/dominio';
 import { oggiRoma } from '../lib/formato';
-import { inserisci } from '../lib/scrittura';
+import { aggiorna, inserisci } from '../lib/scrittura';
 import { useSessione } from '../lib/sessione';
 
 // Fase 5b — ricettario della struttura per stagione (decisioni del 03/12/2026): un ricettario per struttura e anno,
@@ -39,7 +39,7 @@ export function testoAllergeniPiatto(a: AllergeniPiatto): string {
 type Riga = RicettaRiga & { a: AllergeniPiatto; inglese: string; ingredienti: number };
 
 export function Ricette() {
-  const { struttura, scriveRicette, vedeComune, utenteId } = useSessione();
+  const { struttura, scriveRicette, vedeComune, utenteId, gestisceStruttura } = useSessione();
   const [importa, setImporta] = useState(false);
   const navigate = useNavigate();
   const [parametri, setParametri] = useSearchParams();
@@ -68,6 +68,13 @@ export function Ricette() {
     notifications.show({ color: 'green', message: `Ricettario ${annoScelto} aperto.` });
   };
 
+  // Fase 5b-3: chiudono e riaprono economo e amministratore (anche la domanda di fine stagione nella pagina principale)
+  const cambiaStato = async (stato: 'aperto' | 'chiuso') => {
+    if (!ricettario || !utenteId) return;
+    await aggiorna('ricettari', ricettario.id, utenteId, { stato });
+    notifications.show({ color: stato === 'chiuso' ? 'orange' : 'green', message: stato === 'chiuso' ? `Ricettario ${annoScelto} chiuso: sola lettura.` : `Ricettario ${annoScelto} riaperto.` });
+  };
+
   if (!struttura) return <Text>Nessuna struttura disponibile.</Text>;
 
   return (
@@ -85,6 +92,11 @@ export function Ricette() {
             w={260}
           />
           {chiuso && <Badge color="gray" size="lg">chiuso: sola lettura</Badge>}
+          {gestisceStruttura && ricettario && (
+            chiuso
+              ? <Button variant="light" onClick={() => cambiaStato('aperto')} data-aiuto="ricette.riapri">Riapri il ricettario</Button>
+              : <Button variant="light" color="orange" onClick={() => cambiaStato('chiuso')} data-aiuto="ricette.chiudi">Chiudi il ricettario</Button>
+          )}
         </Group>
         <Group gap="xs">
           {vedeComune && <Button size="md" variant="light" component={Link} to="/ricette/comune" data-aiuto="ricette.comune">Ricettario comune</Button>}

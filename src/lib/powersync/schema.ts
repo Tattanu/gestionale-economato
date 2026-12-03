@@ -65,6 +65,23 @@ const colleghi = new Table({
   attivo: column.integer,
 });
 
+// Fase 5b-3: avvisi di cambio degli allergeni dei piatti (scritti dal server, sola lettura)
+const avvisi_allergeni = new Table(
+  {
+    ricetta_id: column.text,
+    struttura_id: column.text,
+    prima: column.text,
+    dopo: column.text,
+    aggiunti: column.text,
+    tolti: column.text,
+    motivo: column.text,
+    annullato: column.integer,
+    creato_il: column.text,
+    modificato_il: column.text,
+  },
+  { indexes: { struttura: ['struttura_id'] } },
+);
+
 // Fase 5b-2: codice e nome di tutte le strutture, per il ricettario comune (sola lettura)
 const strutture_comune = new Table({
   codice: column.text,
@@ -166,6 +183,8 @@ const ricettari = new Table(
     chiuso_il: column.text,
     chiuso_da: column.text,
     note: column.text,
+    // Fase 5b-3: «Tienilo aperto» alla domanda di fine stagione
+    rimanda_chiusura_al: column.text,
     ...traccia,
   },
   { indexes: { struttura: ['struttura_id'] } },
@@ -623,6 +642,7 @@ export const AppSchema = new Schema({
   preferenze_utente,
   colleghi,
   strutture_comune,
+  avvisi_allergeni,
   invii_respinti,
   ingredienti,
   ingredienti_articoli,

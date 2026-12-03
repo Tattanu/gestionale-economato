@@ -1090,7 +1090,10 @@ export const CAPITOLI: Capitolo[] = [
           ] },
           { tipo: 'p', testo: 'Ogni ricetta importata è una **copia indipendente**: cambiarla non tocca l’originale, e nella scheda è scritto da dove viene. I **semilavorati** arrivano da soli (il ragù dentro le lasagne); se nel ricettario c’è già un piatto con lo stesso nome, si usa quello.' },
           { tipo: 'esempio', titolo: 'Lo chef cambia struttura', testo: 'Lo chef che nel 2026 era alla Struttura A passa alla Struttura B nel 2027: apre «Struttura B 2027», «Importa ricette», sceglie «Struttura A 2026» e importa tutto il suo ricettario in un colpo.' },
-          { tipo: 'nota', testo: 'Ricettario chiuso = sola lettura; lo riapre l’economo. In arrivo: avvisi quando gli allergeni di un piatto cambiano e domanda di chiusura a fine stagione.' },
+          { tipo: 'p', testo: '**Avvisi di cambio degli allergeni**: il programma ricalcola da solo gli allergeni dei piatti dei ricettari aperti quando una marca entra o finisce in magazzino, arriva un nuovo carico, viene corretta la scheda allergeni di un prodotto, cambiano i prodotti di un ingrediente o cambia la ricetta (anche un suo semilavorato). Se l’elenco cambia, nella pagina principale di economo, chef, controllore, ricevimento e direzione compare **«Allergeni dei piatti cambiati»**: il piatto, cosa è cambiato (+ in arancione, − in grigio) e perché. Ognuno tocca «Visto» per conto suo; «Apri» porta alla ricetta.' },
+          { tipo: 'esempio', titolo: 'Marca di pasta con la soia', testo: 'In magazzino finisce la pasta A (glutine, uova) e arriva la pasta B (glutine, uova, soia). Appena la pasta B è caricata, «Lasagne» mostra «+ Soia — in magazzino: Pasta B». Lo chef aggiorna il cartellino, il ricevimento il libro allergeni, e ognuno segna «Visto».' },
+          { tipo: 'nota', testo: 'Mentre una ricetta nuova si sta scrivendo (primi 10 minuti) non nascono avvisi; più cambi ravvicinati sullo stesso piatto danno un avviso solo.' },
+          { tipo: 'p', testo: '**Chiusura a fine stagione**: dalla data di chiusura della stagione (Budget e stagione) la pagina principale dell’economo chiede «Chiudere il ricettario?». «Chiudi il ricettario» lo mette in sola lettura; «Tienilo aperto» lo lascia com’è e la domanda torna dopo 30 giorni. Economo e amministratore possono anche chiuderlo o riaprirlo quando vogliono dalla pagina Ricettario.' },
         ],
       },
     ],
@@ -1319,6 +1322,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Avvisi «Allergeni dei piatti cambiati» (calcolo sul server, «Visto» personale); domanda di chiusura del ricettario a fine stagione; «Chiudi» e «Riapri il ricettario»'],
             ['03/12/2026', 'Ricettario comune di tutte le strutture e di tutti gli anni, senza doppioni (versioni cambiate con struttura e anno); «Importa ricette»: un ricettario intero o singole ricette, con i semilavorati'],
             ['03/12/2026', 'Ricettario di struttura per stagione: ricette con nomi in più lingue, categoria, ingredienti e semilavorati (quantità facoltative), allergeni del piatto calcolati dalle marche in magazzino, allergeni aggiunti a mano (motivo facoltativo); permesso «Può scrivere le ricette» per il ricevimento'],
             ['03/12/2026', 'Avviso «È disponibile una versione nuova del programma»: l\'app controlla da sola e si aggiorna con «Aggiorna ora», senza chiuderla e riaprirla'],
