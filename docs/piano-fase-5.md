@@ -65,6 +65,17 @@ Manuale (capitolo e Novità), ricerca, commit.
 
 **Come si calcolano gli allergeni di un piatto**: per ogni ingrediente si prendono le marche collegate **presenti nel magazzino della struttura del ricettario**; se nessuna è in casa, quella dell'**ultimo carico**; se nessuna è mai stata caricata, **tutte** le marche collegate (scelta prudente). Si uniscono i loro allergeni, quelli dei semilavorati e quelli aggiunti a mano. Il piatto è **«allergeni da verificare»** se una delle marche usate è da verificare o se un ingrediente non ha marche collegate.
 
+## 4-ter. Dettaglio della 5c (decisioni del 03/12/2026, notte)
+
+| Blocco | Contenuto |
+|---|---|
+| **5c-1** | **Libro allergeni completo**: griglia piatti × 14 allergeni per categoria, ricettario dell'anno scelto, data dell'ultimo cambio, piatti «da verificare» segnalati in rosso; PDF (A4 orizzontale) ed Excel; lingue scelte alla stampa (italiano e inglese di base). Spunta «Solo semilavorato» nelle ricette |
+| **5c-2** | **Servizi** (elenco modificabile: Colazione, Pranzo, Cena di base) e **piatti del giorno** per giorno e servizio, con «Copia da…»; **libro del giorno** |
+| **5c-3** | **Esportazione per i cartellini elettronici** (Excel e CSV, colonne complete, codice fisso del piatto), dal libro completo o del giorno |
+
+Chi fa cosa: economo, chef e ricevimento (anche senza il permesso delle ricette) compilano i piatti del giorno, stampano ed
+esportano; controllore e direzione leggono e stampano.
+
 ## 5. Fuori da questa fase
 
 - Collegamento automatico con i cartellini elettronici (dopo la scelta della marca).
