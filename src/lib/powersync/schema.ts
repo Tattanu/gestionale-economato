@@ -105,9 +105,31 @@ const articoli = new Table(
     // Fase 3d: creato da un DDT, da completare con i dati della fattura
     da_ddt: column.integer,
     attivo: column.integer,
+    // Fase 5a: codici degli allergeni separati da virgola ('' = nessuno); verificati_il null = da verificare
+    allergeni: column.text,
+    allergeni_verificati_il: column.text,
+    allergeni_verificati_da: column.text,
     ...traccia,
   },
   { indexes: { codice: ['codice'], descrizione: ['descrizione'] } },
+);
+
+// Fase 5a: ingredienti = gruppi di prodotti equivalenti (anagrafica di gruppo)
+const ingredienti = new Table({
+  nome: column.text,
+  note: column.text,
+  attivo: column.integer,
+  ...traccia,
+});
+
+const ingredienti_articoli = new Table(
+  {
+    ingrediente_id: column.text,
+    articolo_id: column.text,
+    attivo: column.integer,
+    ...traccia,
+  },
+  { indexes: { ingrediente: ['ingrediente_id'] } },
 );
 
 const reparti = new Table(
@@ -516,6 +538,8 @@ export const AppSchema = new Schema({
   preferenze_utente,
   colleghi,
   invii_respinti,
+  ingredienti,
+  ingredienti_articoli,
 });
 
 export type Database = (typeof AppSchema)['types'];

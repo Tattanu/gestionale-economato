@@ -26,6 +26,18 @@ export interface Permessi {
   /** amministratore, economo, magazziniere */
   lavoraFatture: boolean;
   scrivePresenze: boolean;
+  /** Fase 5a: falso per chef e ricevimento (assente = vede i costi) */
+  vedeCosti?: boolean;
+  /** Fase 5a: amministratore, economo, chef */
+  scriveRicette?: boolean;
+}
+
+/** Fase 5a: pagine che un ruolo senza costi può aprire (le altre lo riportano alla pagina principale). */
+function ammessa(link: string, p: Permessi): boolean {
+  const base = '/' + (link.split(/[/?]/)[1] ?? '');
+  if (base === '/ingredienti' || base === '/allergeni') return !!p.scriveRicette;
+  if (p.vedeCosti !== false) return true;
+  return ['/', '/manuale', '/respinti'].includes(base);
 }
 
 /** Funzioni e pagine che il ruolo può usare. */
@@ -64,6 +76,8 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'p-magazzino', gruppo: 'Pagine', titolo: 'Magazzino · documenti', descrizione: 'Tutti i movimenti: spostamenti, scarichi, carichi, DDT', link: '/magazzino', parole: 'documenti movimenti' },
     { chiave: 'p-fatture', gruppo: 'Pagine', titolo: 'Fatture', descrizione: 'Fatture e note di credito importate', link: '/fatture' },
     { chiave: 'p-listini', gruppo: 'Pagine', titolo: 'Listini', descrizione: 'Prezzi dei fornitori e storico prezzi', link: '/listini' },
+    { chiave: 'p-ingredienti', gruppo: 'Pagine', titolo: 'Ingredienti', descrizione: 'Gruppi di prodotti equivalenti (es. «Panna da cucina») con i loro allergeni', link: '/ingredienti', parole: 'ingrediente ricetta marca equivalente panna allergeni' },
+    { chiave: 'p-allergeni', gruppo: 'Pagine', titolo: 'Allergeni dei prodotti', descrizione: 'I 14 allergeni di ogni prodotto dalla scheda tecnica; da verificare', link: '/allergeni', parole: 'allergeni allergene glutine latte uova scheda tecnica tracce celiaco intolleranze' },
     { chiave: 'p-forfait', gruppo: 'Pagine', titolo: 'Forfait di pre-apertura', descrizione: 'Speso, residuo, disponibile al giorno e proiezione del forfait (nel Report budget)', link: '/report', parole: 'forfait pre-apertura preapertura residuo disponibile proiezione' },
     { chiave: 'p-consumo-reparti', gruppo: 'Pagine', titolo: 'Consumo dei reparti', descrizione: 'Consumo reale di ogni reparto: inventario iniziale + trasferito − resi − inventario finale', link: '/consumo-reparti', parole: 'consumo reale reparto cucina bar inventario di reparto scorta consumato' },
     { chiave: 'p-giacenze', gruppo: 'Pagine', titolo: 'Giacenze', descrizione: 'Quanta merce c\'è in magazzino e quanto vale', link: '/giacenze', parole: 'scorte inventario valore magazzino' },
@@ -79,7 +93,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'p-respinti', gruppo: 'Pagine', titolo: 'Operazioni respinte', descrizione: 'Operazioni che il server non ha accettato, da sistemare', link: '/respinti', parole: 'errori sincronizzazione' },
     { chiave: 'p-manuale', gruppo: 'Pagine', titolo: 'Manuale', descrizione: 'La guida completa del programma, con indice e ricerca', link: '/manuale', parole: 'guida aiuto istruzioni come si usa' },
   ];
-  return voci.filter((v) => v.se !== false).map(({ se: _se, ...v }) => v); // eslint-disable-line @typescript-eslint/no-unused-vars
+  return voci.filter((v) => v.se !== false && ammessa(v.link, p)).map(({ se: _se, ...v }) => v); // eslint-disable-line @typescript-eslint/no-unused-vars
 }
 
 // pagina della Guida (e prefisso dei suggerimenti) → indirizzo
@@ -88,6 +102,7 @@ const PAGINA: Record<string, string> = {
   presenze: '/presenze', budget: '/budget', articoli: '/articoli', articolo: '/articoli', fatture: '/fatture', fattura: '/fatture',
   carico: '/fatture', nota: '/fatture', listini: '/listini', categorie: '/categorie', reparti: '/reparti', strutture: '/strutture',
   utenti: '/utenti', registro: '/registro', respinti: '/respinti', ddt: '/magazzino/nuovo/carico_ddt', manuale: '/manuale',
+  allergeni: '/allergeni', ingredienti: '/ingredienti',
 };
 
 /** Spiegazioni della Guida e dei suggerimenti, come voci «Come si fa» (non quelle delle pagine che il ruolo non vede). */
@@ -106,7 +121,7 @@ export function comeSiFa(p: Permessi): VoceRicerca[] {
     if (!link) continue;
     out.push({ chiave: `a-${k}`, gruppo: 'Come si fa', titolo: a.titolo, descrizione: a.testo, link });
   }
-  return out.filter((v) => !vietate.has(v.link));
+  return out.filter((v) => !vietate.has(v.link) && ammessa(v.link, p));
 }
 
 /** Le sezioni del manuale (si trovano per qualsiasi parola del loro testo). */

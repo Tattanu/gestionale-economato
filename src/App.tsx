@@ -1,5 +1,5 @@
 import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { useSessione } from './lib/sessione';
 import { Accesso } from './pages/Accesso';
@@ -25,9 +25,21 @@ import { Respinti } from './pages/Respinti';
 import { Manuale } from './pages/Manuale';
 import { Strutture } from './pages/Strutture';
 import { Utenti } from './pages/Utenti';
+import { Allergeni } from './pages/Allergeni';
+import { Ingredienti } from './pages/Ingredienti';
+
+// Fase 5a: pagine di gestione (costi, magazzino, fatture…) solo per chi vede i costi; chef e ricevimento tornano alla
+// pagina principale anche se scrivono l'indirizzo a mano
+function SoloCosti() {
+  const { vedeCosti } = useSessione();
+  return vedeCosti ? <Outlet /> : <Navigate to="/" replace />;
+}
+function Solo({ se }: { se: boolean }) {
+  return se ? <Outlet /> : <Navigate to="/" replace />;
+}
 
 export function App() {
-  const { pronto, utenteId, profilo } = useSessione();
+  const { pronto, utenteId, profilo, scriveRicette } = useSessione();
 
   if (!pronto) {
     return (
@@ -58,6 +70,7 @@ export function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Principale />} />
+          <Route element={<SoloCosti />}>
           <Route path="/report" element={<Report />} />
           <Route path="/consumo-reparti" element={<ConsumoReparti />} />
           <Route path="/magazzino" element={<Documenti />} />
@@ -79,6 +92,11 @@ export function App() {
           <Route path="/strutture" element={<Strutture />} />
           <Route path="/utenti" element={<Utenti />} />
           <Route path="/registro" element={<Registro />} />
+          </Route>
+          <Route element={<Solo se={scriveRicette} />}>
+            <Route path="/allergeni" element={<Allergeni />} />
+            <Route path="/ingredienti" element={<Ingredienti />} />
+          </Route>
           <Route path="/respinti" element={<Respinti />} />
           <Route path="/manuale" element={<Manuale />} />
           <Route path="*" element={<Navigate to="/" replace />} />

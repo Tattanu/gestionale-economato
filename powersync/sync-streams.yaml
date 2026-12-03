@@ -18,17 +18,28 @@ streams:
       - SELECT * FROM tipi_budget
       # 19/10/2026: tipi di presenza nuovi (es. Infant)
       - SELECT * FROM tipi_presenza
-      - SELECT * FROM fornitori
-      - SELECT * FROM codici_fornitore
       # 16/10/2026: voci dei menu a tendina create al volo
       - SELECT * FROM unita_misura
       - SELECT * FROM tipi_reparto
       # 27/10/2026: motivi della distruzione (Fase 3f)
       - SELECT * FROM motivi_distruzione
+      # Fase 5a: ingredienti (gruppi di prodotti equivalenti) per ricette e allergeni
+      - SELECT * FROM ingredienti
+      - SELECT * FROM ingredienti_articoli
+
+  # Fase 5a: anagrafica con i prezzi, solo a chi vede i costi (non a chef e ricevimento).
+  # utenti.ambito_costi = 'costi' o null (dal ruolo, sul server); le tabelle hanno ambito = 'costi'.
+  anagrafica_costi:
+    auto_subscribe: true
+    with:
+      costi: SELECT ambito_costi FROM utenti WHERE id = auth.user_id()
+    queries:
+      - SELECT * FROM fornitori WHERE ambito IN costi
+      - SELECT * FROM codici_fornitore WHERE ambito IN costi
       # 19/10/2026: listini dei fornitori (Fase 3c), uguali per tutti: servono al confronto dei prezzi
-      - SELECT * FROM listini
-      - SELECT * FROM listini_strutture
-      - SELECT * FROM prezzi_listino
+      - SELECT * FROM listini WHERE ambito IN costi
+      - SELECT * FROM listini_strutture WHERE ambito IN costi
+      - SELECT * FROM prezzi_listino WHERE ambito IN costi
 
   mio_profilo:
     auto_subscribe: true
@@ -38,10 +49,11 @@ streams:
       # 16/10/2026: disposizione delle colonne scelta dall'utente (solo le sue)
       - SELECT * FROM preferenze_utente WHERE utente_id = auth.user_id()
 
+  # dati di gestione delle strutture: solo a chi vede i costi (Fase 5a: non a chef e ricevimento)
   mie_strutture:
     auto_subscribe: true
     with:
-      mie: SELECT struttura_id FROM utenti_strutture WHERE utente_id = auth.user_id() AND attivo = true
+      mie: SELECT struttura_id FROM utenti_strutture WHERE utente_id = auth.user_id() AND attivo = true AND vede_costi = true
     queries:
       - SELECT * FROM strutture WHERE id IN mie
       - SELECT * FROM reparti WHERE struttura_id IN mie
@@ -59,6 +71,15 @@ streams:
       - SELECT * FROM righe_fattura WHERE struttura_id IN mie
       # Fase 3e: abbuoni delle note di credito sui lotti
       - SELECT * FROM abbuoni WHERE struttura_id IN mie
+
+  # Fase 5a: struttura e reparti per tutti i ruoli assegnati (anche chef e ricevimento)
+  mia_cucina:
+    auto_subscribe: true
+    with:
+      mie: SELECT struttura_id FROM utenti_strutture WHERE utente_id = auth.user_id() AND attivo = true
+    queries:
+      - SELECT * FROM strutture WHERE id IN mie
+      - SELECT * FROM reparti WHERE struttura_id IN mie
 
   # 16/10/2026: nomi e ruoli dei colleghi delle proprie strutture (per «fatto da» e per l'elenco
   # «da rivedere» dell'economo). Solo id, nome, ruolo, attivo: niente email.

@@ -1,6 +1,6 @@
 # Piano della Fase 5 — Allergeni, ricette, libro allergeni, cartellini del buffet
 
-Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette. 5a in corso.
+Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette. 5a (allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, migrazione 21) fatta il 03/12/2026, da provare.
 Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), decisioni del 03/12/2026 in
 `docs/DECISIONI.md`. Elenco degli allergeni: Allegato II del Regolamento (UE) n. 1169/2011
 ([EUR-Lex](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32011R1169)).

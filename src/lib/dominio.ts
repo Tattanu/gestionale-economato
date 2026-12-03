@@ -1,6 +1,6 @@
 // Costanti del dominio di economato (vedi CLAUDE.md, regole di business).
 
-export type Ruolo = 'amministratore' | 'direzione' | 'controllore' | 'economo' | 'magazziniere';
+export type Ruolo = 'amministratore' | 'direzione' | 'controllore' | 'economo' | 'magazziniere' | 'chef' | 'ricevimento';
 
 export const RUOLI: { valore: Ruolo; etichetta: string; descrizione: string }[] = [
   { valore: 'amministratore', etichetta: 'Amministratore di gruppo', descrizione: 'Anagrafica unica, strutture, utenti' },
@@ -8,7 +8,40 @@ export const RUOLI: { valore: Ruolo; etichetta: string; descrizione: string }[] 
   { valore: 'controllore', etichetta: 'Controllore / manager', descrizione: 'Consulta le strutture assegnate' },
   { valore: 'economo', etichetta: 'Economo', descrizione: 'Tutto sulla propria struttura' },
   { valore: 'magazziniere', etichetta: 'Magazziniere', descrizione: 'Movimenti di magazzino' },
+  // Fase 5a: senza costi, fatture, listini, budget e magazzino
+  { valore: 'chef', etichetta: 'Chef', descrizione: 'Ricette, ingredienti, libro allergeni e cartellini' },
+  { valore: 'ricevimento', etichetta: 'Ricevimento', descrizione: 'Libro allergeni e cartellini' },
 ];
+
+/** Fase 5a: ruoli che non vedono costi, fatture, listini, budget e magazzino */
+export const RUOLI_SENZA_COSTI: Ruolo[] = ['chef', 'ricevimento'];
+
+/**
+ * I 14 allergeni dell'Allegato II del Regolamento (UE) n. 1169/2011, nell'ordine dell'Allegato.
+ * «Può contenere tracce» vale come «contiene» (decisione del 03/12/2026).
+ */
+export const ALLERGENI = [
+  { codice: 'glutine', nome: 'Glutine', descrizione: 'Cereali contenenti glutine (grano, segale, orzo, avena, farro, kamut)' },
+  { codice: 'crostacei', nome: 'Crostacei', descrizione: 'Crostacei e prodotti a base di crostacei' },
+  { codice: 'uova', nome: 'Uova', descrizione: 'Uova e prodotti a base di uova' },
+  { codice: 'pesce', nome: 'Pesce', descrizione: 'Pesce e prodotti a base di pesce' },
+  { codice: 'arachidi', nome: 'Arachidi', descrizione: 'Arachidi e prodotti a base di arachidi' },
+  { codice: 'soia', nome: 'Soia', descrizione: 'Soia e prodotti a base di soia' },
+  { codice: 'latte', nome: 'Latte', descrizione: 'Latte e prodotti a base di latte (incluso il lattosio)' },
+  { codice: 'frutta_guscio', nome: 'Frutta a guscio', descrizione: 'Mandorle, nocciole, noci, anacardi, noci pecan, noci del Brasile, pistacchi, noci macadamia' },
+  { codice: 'sedano', nome: 'Sedano', descrizione: 'Sedano e prodotti a base di sedano' },
+  { codice: 'senape', nome: 'Senape', descrizione: 'Senape e prodotti a base di senape' },
+  { codice: 'sesamo', nome: 'Sesamo', descrizione: 'Semi di sesamo e prodotti a base di semi di sesamo' },
+  { codice: 'solfiti', nome: 'Solfiti', descrizione: 'Anidride solforosa e solfiti oltre 10 mg/kg o 10 mg/litro' },
+  { codice: 'lupini', nome: 'Lupini', descrizione: 'Lupini e prodotti a base di lupini' },
+  { codice: 'molluschi', nome: 'Molluschi', descrizione: 'Molluschi e prodotti a base di molluschi' },
+] as const;
+
+export type CodiceAllergene = (typeof ALLERGENI)[number]['codice'];
+
+export function nomeAllergene(codice: string): string {
+  return ALLERGENI.find((a) => a.codice === codice)?.nome ?? codice;
+}
 
 export function etichettaRuolo(r: string | null | undefined): string {
   return RUOLI.find((x) => x.valore === r)?.etichetta ?? r ?? '';

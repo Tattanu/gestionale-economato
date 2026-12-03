@@ -1,7 +1,7 @@
 import { PowerSyncContext, useQuery } from '@powersync/react';
 import { AuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Ruolo } from './dominio';
+import { RUOLI_SENZA_COSTI, type Ruolo } from './dominio';
 import { SupabaseConnector } from './powersync/connector';
 import { db } from './powersync/db';
 import type { Struttura, Utente } from './powersync/schema';
@@ -50,6 +50,12 @@ interface Sessione {
   lavoraFatture: boolean;
   /** presenze (a mano e import): economo e, dal 16/10/2026, magazziniere */
   scrivePresenze: boolean;
+  /** Fase 5a: vede costi, fatture, listini, budget e magazzino (tutti tranne chef e ricevimento) */
+  vedeCosti: boolean;
+  /** Fase 5a: scrive ricette e ingredienti (amministratore, economo, chef) */
+  scriveRicette: boolean;
+  /** Fase 5a: segna gli allergeni dei prodotti (amministratore, economo) */
+  scriveAllergeni: boolean;
 }
 
 const Ctx = createContext<Sessione | null>(null);
@@ -165,6 +171,9 @@ function ContenutoSessione({ children }: { children: ReactNode }) {
       gestisceStruttura: ruolo === 'amministratore' || ruolo === 'economo',
       lavoraFatture: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'magazziniere',
       scrivePresenze: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'magazziniere',
+      vedeCosti: !!ruolo && !RUOLI_SENZA_COSTI.includes(ruolo),
+      scriveRicette: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'chef',
+      scriveAllergeni: ruolo === 'amministratore' || ruolo === 'economo',
     }),
     [pronto, utenteId, sessioneOnline, profilo, ruolo, strutture, struttura, scegliStruttura, accedi, esci],
   );

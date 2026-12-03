@@ -90,16 +90,18 @@ export function RicercaGlobale({ autoFocus = false }: { autoFocus?: boolean } = 
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
   useHotkeys([['mod+K', () => campo.current?.focus()]], []);
 
-  const { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze } = sessione;
+  const { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette } = sessione;
   const catalogo = useMemo(
     () => {
-      const p = { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze };
+      const p = { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette };
       return [...funzioni(p), ...sezioniManuale(), ...comeSiFa(p)];
     },
-    [ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze],
+    [ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette],
   );
   const trovate = cerca(testo, catalogo, 40);
-  const dati = useDati(testo, sessione.struttura?.id ?? '');
+  // Fase 5a: chef e ricevimento non cercano tra articoli, fatture e documenti (pagine non loro)
+  const datiTutti = useDati(testo, sessione.struttura?.id ?? '');
+  const dati = vedeCosti ? datiTutti : [];
   const perGruppo = (g: string, max: number) => trovate.filter((v: VoceRicerca) => v.gruppo === g).slice(0, max);
   const risultati: Risultato[] = [...perGruppo('Funzioni', 6), ...perGruppo('Pagine', 4), ...dati, ...perGruppo('Manuale', 5), ...perGruppo('Come si fa', 4)];
   const gruppi = [...new Set(risultati.map((r) => r.gruppo))];

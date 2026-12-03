@@ -1,7 +1,7 @@
 // Funzione server "crea-utente": crea un'utenza di login e il suo profilo.
 // Serve la chiave segreta di Supabase, che non deve mai stare nel browser.
 // - L'amministratore crea qualsiasi ruolo, su qualsiasi struttura.
-// - L'economo crea solo magazzinieri, solo sulla propria struttura.
+// - L'economo crea magazzinieri, chef e ricevimento, solo sulla propria struttura (Fase 5a).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
@@ -10,7 +10,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const RUOLI = ['amministratore', 'direzione', 'controllore', 'economo', 'magazziniere'];
+const RUOLI = ['amministratore', 'direzione', 'controllore', 'economo', 'magazziniere', 'chef', 'ricevimento'];
 
 function risposta(stato: number, corpo: Record<string, unknown>) {
   return new Response(JSON.stringify(corpo), {
@@ -72,13 +72,16 @@ Deno.serve(async (req) => {
   if (password.length < 10) return risposta(400, { errore: 'Password iniziale troppo corta (minimo 10 caratteri)' });
   if (!RUOLI.includes(ruolo)) return risposta(400, { errore: 'Ruolo non valido' });
   if (!tutte && strutture.length === 0) return risposta(400, { errore: 'Assegna almeno una struttura' });
-  if (['economo', 'magazziniere'].includes(ruolo) && strutture.length !== 1) {
-    return risposta(400, { errore: 'Economo e magazziniere hanno una sola struttura' });
+  if (['economo', 'magazziniere', 'chef', 'ricevimento'].includes(ruolo) && strutture.length !== 1) {
+    return risposta(400, { errore: 'Economo, magazziniere, chef e ricevimento hanno una sola struttura' });
   }
 
   if (profilo.ruolo === 'economo') {
     const mie = (profilo.utenti_strutture ?? []).filter((x) => x.attivo).map((x) => x.struttura_id);
-    if (ruolo !== 'magazziniere') return risposta(403, { errore: "L'economo può creare solo magazzinieri" });
+    // Fase 5a: anche chef e ricevimento della propria struttura
+    if (!['magazziniere', 'chef', 'ricevimento'].includes(ruolo)) {
+      return risposta(403, { errore: "L'economo può creare solo magazzinieri, chef e ricevimento" });
+    }
     if (!strutture.every((s) => mie.includes(s))) {
       return risposta(403, { errore: 'Puoi creare utenti solo per la tua struttura' });
     }

@@ -25,5 +25,8 @@ export const UTENTI_PROVA = [
   { chiave: 'magazziniereAlfa', email: 'magazziniere.alfa@example.com', nome: 'Magazziniere Alfa (prova)', ruolo: 'magazziniere', strutture: ['ALFA'] },
   { chiave: 'economoBeta', email: 'economo.beta@example.com', nome: 'Economo Beta (prova)', ruolo: 'economo', strutture: ['BETA'] },
   { chiave: 'controlloreAlfa', email: 'controllore.alfa@example.com', nome: 'Controllore Alfa (prova)', ruolo: 'controllore', strutture: ['ALFA'] },
+  // Fase 5a: ruoli senza costi
+  { chiave: 'chefAlfa', email: 'chef.alfa@example.com', nome: 'Chef Alfa (prova)', ruolo: 'chef', strutture: ['ALFA'] },
+  { chiave: 'ricevimentoAlfa', email: 'ricevimento.alfa@example.com', nome: 'Ricevimento Alfa (prova)', ruolo: 'ricevimento', strutture: ['ALFA'] },
   { chiave: 'direzione', email: 'direzione@example.com', nome: 'Direzione (prova)', ruolo: 'direzione', strutture: [] },
 ];

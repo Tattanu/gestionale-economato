@@ -3,6 +3,7 @@ import { useQuery } from '@powersync/react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SchedaForfait } from '../components/SchedaForfait';
+import { PrincipaleCucina } from './PrincipaleCucina';
 import { useCodaInvio } from '../components/StatoSincronizzazione';
 import { passiAvvioStagione, prossimoPasso, type Passo } from '../lib/calcoli/promemoria';
 import { NESSUNA, linkDocumenti } from '../lib/dati/filtriDocumenti';
@@ -140,7 +141,13 @@ function Percorso({ titolo, passi, aiuto, ruoloUtente, azione }: { titolo: strin
   );
 }
 
+// Fase 5a: chef e ricevimento hanno una pagina principale propria, senza costi
 export function Principale() {
+  const { vedeCosti } = useSessione();
+  return vedeCosti ? <PrincipaleGestione /> : <PrincipaleCucina />;
+}
+
+function PrincipaleGestione() {
   const { profilo, ruolo, struttura, strutture, scegliStruttura, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze } = useSessione();
   const oggi = oggiRoma();
   const ieri = aggiungiGiorni(oggi, -1);

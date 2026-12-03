@@ -91,7 +91,9 @@ export function Utenti() {
 
 function SchedaUtente({ utente, onChiudi }: { utente: UtenteServer | null; onChiudi: (ricarica: boolean) => void }) {
   const { gestisceAnagrafica, strutture, struttura } = useSessione();
-  const ruoliAmmessi = gestisceAnagrafica ? RUOLI : RUOLI.filter((r) => r.valore === 'magazziniere');
+  // Fase 5a: l'economo crea magazzinieri, chef e ricevimento della sua struttura
+  const creabiliEconomo = ['magazziniere', 'chef', 'ricevimento'];
+  const ruoliAmmessi = gestisceAnagrafica ? RUOLI : RUOLI.filter((r) => creabiliEconomo.includes(r.valore));
   const [nome, setNome] = useState(utente?.nome ?? '');
   const [email, setEmail] = useState(utente?.email ?? '');
   const [password, setPassword] = useState('');
@@ -105,14 +107,14 @@ function SchedaUtente({ utente, onChiudi }: { utente: UtenteServer | null; onChi
   const [attesa, setAttesa] = useState(false);
 
   const vedeTutte = ruolo === 'amministratore' || ruolo === 'direzione';
-  const unaSola = ruolo === 'economo' || ruolo === 'magazziniere';
-  const modificabile = !utente || gestisceAnagrafica || utente.ruolo === 'magazziniere';
+  const unaSola = ruolo === 'economo' || ruolo === 'magazziniere' || ruolo === 'chef' || ruolo === 'ricevimento';
+  const modificabile = !utente || gestisceAnagrafica || creabiliEconomo.includes(utente.ruolo);
 
   const salva = async () => {
     setErrore(null);
     if (!nome.trim() || !email.trim() || !ruolo) return setErrore('Compila nome, email e ruolo.');
     if (!vedeTutte && !tutte && assegnate.length === 0) return setErrore('Assegna almeno una struttura.');
-    if (unaSola && assegnate.length > 1) return setErrore('Economo e magazziniere hanno una sola struttura.');
+    if (unaSola && assegnate.length > 1) return setErrore('Economo, magazziniere, chef e ricevimento hanno una sola struttura.');
     setAttesa(true);
     try {
       if (!utente) {
@@ -163,7 +165,7 @@ function SchedaUtente({ utente, onChiudi }: { utente: UtenteServer | null; onChi
           data={ruoliAmmessi.map((r) => ({ value: r.valore, label: `${r.etichetta} — ${r.descrizione}` }))}
           value={ruolo}
           onChange={setRuolo}
-          disabled={!gestisceAnagrafica}
+          disabled={!gestisceAnagrafica && !!utente}
           size="md"
         />
         {gestisceAnagrafica && !vedeTutte && (

@@ -333,6 +333,28 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       ] },
     ],
   },
+  allergeni: {
+    titolo: 'Allergeni dei prodotti',
+    intro: 'I 14 allergeni di legge (Allegato II del Reg. UE 1169/2011) di ogni prodotto alimentare, presi dalla scheda tecnica del fornitore.',
+    sezioni: [
+      { titolo: 'Segnare gli allergeni', punti: [
+        '«Da verificare»: prodotti che nessuno ha ancora controllato. Non vuol dire «senza allergeni».',
+        'Tocca il prodotto, tocca gli allergeni presenti (comprese le tracce: «può contenere tracce» vale come «contiene») e premi «Salva e conferma». Se non ce n’è nessuno, salva senza toccare nulla.',
+        'Li segnano l’economo e l’amministratore; lo chef li legge.',
+      ] },
+    ],
+  },
+  ingredienti: {
+    titolo: 'Ingredienti',
+    intro: 'Un ingrediente raccoglie i prodotti equivalenti di marche diverse (es. «Panna da cucina»). Le ricette useranno l’ingrediente.',
+    sezioni: [
+      { titolo: 'Uso', punti: [
+        '«Nuovo ingrediente»: scrivi il nome e aggiungi i prodotti con «Aggiungi un prodotto». La ✕ toglie un prodotto.',
+        'Allergeni dell’ingrediente = quelli di tutti i suoi prodotti; arancione se qualche prodotto è ancora da verificare.',
+        'Li scrivono chef, economo e amministratore.',
+      ] },
+    ],
+  },
   respinti: {
     titolo: 'Operazioni respinte',
     intro: 'Operazioni fatte su questo dispositivo che il server non ha accettato (es. permesso mancante, codice doppio). Non sono perse.',
@@ -513,6 +535,13 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'menu.principale': { titolo: 'Pagina principale', testo: 'Cosa c\'è da fare oggi, i percorsi a passi e i maxi tasti del lavoro di tutti i giorni. Si apre dopo ogni accesso.' },
   'principale.riepilogo': { titolo: 'Le tue strutture', testo: 'Un riquadro per ogni struttura che segui: avvisi aperti e costo pasto di ieri. «Lavora su questa» la sceglie per tutte le pagine.' },
   'principale.avvisi': { titolo: 'Da fare', testo: 'Compaiono solo quando c\'è qualcosa da sistemare nella struttura scelta. Il pulsante di ogni avviso porta dove si risolve.' },
+  'allergeni.vista': { titolo: 'Quali prodotti', testo: 'Da verificare: prodotti senza controllo della scheda tecnica. Verificati: già controllati. Tutti: l’elenco completo dei prodotti alimentari (il materiale di consumo non ha allergeni).' },
+  'allergeni.scelta': { titolo: 'Allergeni', testo: 'Tocca gli allergeni presenti secondo la scheda tecnica, comprese le tracce. Tenendo il dito su un allergene leggi cosa comprende.' },
+  'allergeni.salva': { titolo: 'Salva e conferma', testo: 'Salva gli allergeni e segna il prodotto come verificato, con il tuo nome e l’ora.' },
+  'ingredienti.nuovo': { titolo: 'Nuovo ingrediente', testo: 'Un gruppo di prodotti equivalenti (es. «Panna da cucina»): le ricette useranno l’ingrediente, così se cambia la marca gli allergeni dei piatti si aggiornano da soli.' },
+  'ingredienti.prodotto': { titolo: 'Aggiungi un prodotto', testo: 'Cerca il prodotto per nome o codice: entra nell’ingrediente con i suoi allergeni.' },
+  'principale.ingredienti': { titolo: 'Ingredienti', testo: 'Gruppi di prodotti equivalenti con i loro allergeni.' },
+  'principale.allergeni': { titolo: 'Allergeni dei prodotti', testo: 'Allergeni di ogni prodotto dalla scheda tecnica; quelli da verificare li controlla l’economo.' },
   'principale.rivedere': { titolo: 'Da rivedere', testo: 'Quello che i magazzinieri hanno fatto in autonomia dall\'ultima volta che hai segnato «visto»: giacenze iniziali, fatture caricate, presenze, articoli, categorie e unità nuove. Il lavoro vale già: qui lo controlli. Ogni riga dice cosa è cambiato (per le presenze giorno e numeri); toccandola si apre la pagina con quell\'elemento evidenziato per qualche secondo.' },
   'principale.rivedere-voce': { titolo: 'Visto', testo: 'Toglie dall\'elenco solo questa voce. Se il magazziniere modifica di nuovo lo stesso dato, la voce ricompare.' },
   'principale.report': { titolo: 'Costo pasto', testo: 'Speso contro budget del costo pasto (colazione + pranzo + cena) di ieri e della stagione fino a ieri. Il dettaglio è nel Report.' },
