@@ -1,6 +1,6 @@
 # Piano della Fase 5 — Allergeni, ricette, libro allergeni, cartellini del buffet
 
-Stato: **da approvare** (03/12/2026).
+Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette. 5a in corso.
 Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), decisioni del 03/12/2026 in
 `docs/DECISIONI.md`. Elenco degli allergeni: Allegato II del Regolamento (UE) n. 1169/2011
 ([EUR-Lex](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32011R1169)).
@@ -34,8 +34,10 @@ Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), d
   la scheda tecnica il prodotto resta **da verificare**; i piatti che lo usano mostrano «allergeni da verificare» e il
   cartellino non si stampa senza conferma esplicita. Chi conferma e quando resta registrato.
 - **Semilavorati**: una ricetta può usare un'altra ricetta (es. il ragù dentro le lasagne); gli allergeni salgono da soli.
-- **Niente quantità né costi nelle ricette** in questa fase: servono solo per gli allergeni. Il costo del piatto resta
-  un'idea per dopo.
+- **Quantità nelle ricette facoltative e mai bloccanti** (decisione del 03/12/2026): la ricetta funziona per gli
+  allergeni anche con i soli ingredienti; le quantità per porzione si scrivono subito o in un secondo momento, quando c'è
+  tempo. Deve restare usabile anche nei momenti di caos. Niente costi in questa fase: il costo del piatto resta un'idea
+  per dopo.
 - **Simboli degli allergeni disegnati da noi** (14 icone semplici), per non usare immagini con diritti d'autore.
 - **Logo e colori** caricati dall'amministratore nelle impostazioni della struttura: non entrano nel codice pubblico.
 - **Avvisi di cambio**: quando gli allergeni di un piatto cambiano (nuova marca, scheda corretta), il piatto finisce in «da
@@ -46,7 +48,7 @@ Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), d
 | Sotto-fase | Contenuto |
 |---|---|
 | **5a** | Allergeni dei prodotti (14, stato «da verificare»), gruppi di prodotti equivalenti («ingredienti»), ruoli Chef e Ricevimento |
-| **5b** | Ricette con ingredienti e semilavorati, nomi in più lingue, allergeni calcolati in tempo reale, avvisi di cambio |
+| **5b** | Ricette con ingredienti, quantità facoltative e semilavorati, nomi in più lingue, allergeni calcolati in tempo reale, avvisi di cambio |
 | **5c** | Libro allergeni (pagina, PDF ed Excel, data di aggiornamento), piatti del giorno per servizio, esportazione per i cartellini elettronici |
 | **5d** | Modelli di cartellino (preimpostazioni, editor, anteprima), logo e colori, stampa PDF con segni di taglio |
 
