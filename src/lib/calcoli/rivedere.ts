@@ -161,6 +161,16 @@ export function descriviVoce(r: RigaRivedere): DaRivedere {
         descrizione: `${r.a} n. ${r.b} del ${fData(r.c)} · abbuono ${euro(daDatabase(r.d))}${r.e ? ` sulle fatture ${r.e.split(',').join(', ')}` : ''}`,
         link: `/fatture/${r.id}`,
       };
+    case 'reso_reparto': {
+      // Fase 4a. a numero, b anno, c data, d righe, e reparto, f valori delle righe (negativi: speso che cala)
+      const numero = r.a ? `n. ${r.b}/${String(r.a).padStart(4, '0')}` : 'numero provvisorio';
+      return {
+        ...base,
+        cosa: 'Reso dal reparto',
+        descrizione: `${numero} del ${fData(r.c)} · da ${r.e ?? ''} · ${conta(r.d, 'articolo', 'articoli')} · rientrano ${euro(sommaImporti(r.f).abs())}`,
+        link: `/magazzino/${r.id}`,
+      };
+    }
     case 'reso_fornitore':
     case 'distruzione': {
       // Fase 3f. a numero, b anno, c data, d righe, e fornitore (reso) o motivo (distruzione), f costi delle righe

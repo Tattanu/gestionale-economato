@@ -39,7 +39,7 @@ export interface Movimento extends RigaStoriaDb {
   saldo: Big | null;
 }
 
-export const TIPI_ENTRATA = new Set(['carico_manuale', 'giacenza_iniziale', 'carico_fattura', 'carico_ddt']);
+export const TIPI_ENTRATA = new Set(['carico_manuale', 'giacenza_iniziale', 'carico_fattura', 'carico_ddt', 'reso_reparto']);
 
 export function costruisciStoria(righe: RigaStoriaDb[]): Movimento[] {
   const ordinate = [...righe].sort((a, b) =>
@@ -50,7 +50,8 @@ export function costruisciStoria(righe: RigaStoriaDb[]): Movimento[] {
     const entrata = TIPI_ENTRATA.has(r.tipo);
     const annullato = Boolean(r.documento_annullato || r.riga_annullata);
     const q = (daDatabase(r.quantita_uscita) ?? daDatabase(r.quantita) ?? new Big(0)).abs();
-    const valore = daDatabase(entrata ? r.importo : r.valore_server);
+    // reso dal reparto (Fase 4a): il valore che rientra, calcolato dal server (lì è speso negativo)
+    const valore = r.tipo === 'reso_reparto' ? (daDatabase(r.valore_server)?.abs() ?? null) : daDatabase(entrata ? r.importo : r.valore_server);
     if (!annullato) saldo = entrata ? saldo.plus(q) : saldo.minus(q);
     return { ...r, annullato, entrata, q, valore, saldo: annullato ? null : saldo };
   });

@@ -499,6 +499,7 @@ export const CAPITOLI: Capitolo[] = [
             ['Carico da fattura', 'Creato dalla pagina della fattura, uno per data di arrivo; qui si consulta', 'Magazziniere, economo (dalla fattura)'],
             ['Giacenza iniziale', 'Rimanenze di inizio stagione, con il costo', 'Magazziniere, economo'],
             ['Carico manuale', 'Merce entrata senza fattura da importare', 'Economo'],
+            ['Reso dal reparto', 'Merce che un reparto riporta al magazzino: rientra al costo con cui era uscita, lo speso del reparto cala nel giorno del reso', 'Magazziniere, economo'],
             ['DDT di reso al fornitore', 'Merce restituita al fornitore: esce dal magazzino senza essere consumo dei reparti', 'Magazziniere, economo'],
             ['Distruzione', 'Merce eliminata (scaduta, avariata, rotta…) con il motivo: va sulle perdite o sul budget scelto', 'Magazziniere, economo'],
           ] },
@@ -568,6 +569,24 @@ export const CAPITOLI: Capitolo[] = [
             'Se la nota non arriva **entro la fine del mese successivo** al reso, la pagina principale lo segnala: sollecitala al fornitore.',
           ] },
           { tipo: 'esempio', titolo: 'Reso con differenza', testo: 'Rendi 4 kg di gamberi della fattura 26/045101, costati 6,00 €/kg: escono 24,00 € di merce. Il fornitore manda una nota di 20,00 €: i 4,00 € che mancano vanno su «Perdite e distruzioni». Se la nota fosse di 25,00 €, l\'euro in più ridurrebbe le perdite.' },
+        ],
+      },
+      {
+        id: 'reso-reparto',
+        titolo: 'Reso dal reparto al magazzino',
+        blocchi: [
+          { tipo: 'p', testo: 'Quando un reparto riporta al magazzino centrale merce che non ha usato (es. avanzata dopo un evento), si registra un **reso dal reparto**: la merce torna in giacenza e lo speso del reparto cala.' },
+          { tipo: 'passi', voci: [
+            '«＋ Reso dal reparto» (pagina Magazzino, pagina principale o barra di ricerca).',
+            '**Reparto che restituisce** e **Chi riporta** la merce.',
+            'Aggiungi gli articoli con la quantità. Per ognuno il programma propone lo **spostamento d\'origine**: l\'ultimo spostamento di quell\'articolo verso quel reparto con merce ancora da restituire. Puoi sceglierne un altro o toglierlo.',
+            '**Destinazione**: proposta quella dello spostamento d\'origine; puoi cambiarla o lasciarla vuota (speso non attribuito).',
+            '«Salva documento».',
+          ] },
+          { tipo: 'p', testo: 'La merce rientra **allo stesso costo unitario con cui era uscita** con lo spostamento d\'origine. Senza origine (merce troppo vecchia o non trovata) rientra all\'**ultimo costo d\'acquisto**, e la riga lo dice. Il reso non è un acquisto: non cambia l\'ultimo costo.' },
+          { tipo: 'p', testo: 'Lo speso del reparto **cala nel giorno del reso**, sulla destinazione della riga: i giorni passati non cambiano, come lo spostamento conta tutto nel giorno in cui avviene. La merce rientrata esce di nuovo in FIFO/FEFO, dopo i lotti più vecchi.' },
+          { tipo: 'attenzione', testo: 'Se restituisci più di quanto era uscito con lo spostamento d\'origine, la riga lo segnala in rosso: è consentito, ma controlla la quantità o l\'origine.' },
+          { tipo: 'esempio', titolo: 'Farina riportata dalla cucina', testo: 'Lunedì sposti 12 kg di farina in cucina, sul pranzo, per 62,00 € (FIFO: 10 kg a 5,00 € e 2 kg a 6,00 €). Mercoledì la cucina ne riporta 2 kg: rientrano a 62,00 / 12 × 2 = 10,33 € e lo speso del pranzo di mercoledì cala di 10,33 €. Lunedì resta a 62,00 €.' },
         ],
       },
       {
@@ -1162,6 +1181,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Reso dal reparto al magazzino centrale: la merce rientra al costo con cui era uscita (spostamento d’origine proposto dal programma) e lo speso del reparto cala nel giorno del reso'],
             ['03/12/2026', 'Smartphone: interfaccia compatta e distinta da quella del tablet (misure ridotte, barra in alto su una riga, menu compatto, campi a tutta larghezza, tabelle come schede, barre nascoste mentre si scrive, finestre a tutto schermo)'],
             ['27/10/2026', 'DDT di reso al fornitore (con la nota di credito per merce resa) e distruzione motivata; budget «Perdite e distruzioni» con la regola della stagione'],
             ['27/10/2026', 'Magazzino: colonna «Documento di origine» (fattura o DDT da cui nasce il carico), cercabile per numero di fattura'],
@@ -1182,7 +1202,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Resi dai reparti al magazzino centrale, inventari, report del forfait di pre-apertura.',
+            'Inventari del magazzino centrale e dei reparti, report del forfait di pre-apertura.',
           ] },
         ],
       },

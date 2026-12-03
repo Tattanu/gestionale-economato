@@ -96,6 +96,8 @@ Visibilità = tabella `utenti_strutture`. `tutte_le_strutture = true` (sempre pe
 - **D1**: scarico oltre la giacenza consentito con avviso; valore provvisorio all'ultimo costo noto, ricalcolato al carico.
 - **D2**: carico da DDT senza prezzo poi fattura: si ricalcola lo speso dei giorni passati e si segnalano le differenze.
 - Resi solo dall'economato (reparto → centrale; centrale → fornitore, con nota di credito attesa in evidenza).
+- **Reso dal reparto** (economo e magazziniere): rientra **al costo con cui era uscito** (riga dello spostamento d'origine; senza origine: ultimo costo, segnalato); lo speso cala **nel giorno del reso**, sulla destinazione della riga d'origine (modificabile).
+- **Inventario del centrale**: completo o parziale, **riferito a data e ora** (il lavoro non si ferma), teorica visibile mentre si conta; **lo chiude solo l'economo**. Ammanchi in FIFO/FEFO su «Perdite e distruzioni»; eccedenze all'ultimo costo, che riducono le perdite. Inventario di reparto: solo informativo (consumo reale = iniziale + trasferito − resi − finale).
 
 ### Fatture
 - **Prezzo di riferimento** per l'anomalia "fuori listino": listino caricato; se l'articolo non è a listino, ultimo prezzo pagato a quel fornitore. Soglia per struttura (default ±2%).

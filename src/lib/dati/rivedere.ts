@@ -109,16 +109,17 @@ export function useDaRivedere(attivo: boolean): {
        FROM prezzi_listino p JOIN magazzinieri m ON m.id = p.creato_da JOIN listini l ON l.id = p.listino_id
       WHERE p.origine = 'fattura' AND julianday(p.creato_il) > julianday(?1)
      UNION ALL
-     -- Fase 3f: reso al fornitore e distruzione fatti dal magazziniere
+     -- Fase 3f: reso al fornitore e distruzione fatti dal magazziniere; Fase 4a: reso dal reparto
      SELECT 'doc:' || d.id, d.struttura_id, d.tipo, d.id, d.creato_il, m.nome,
             d.numero, d.anno, d.data,
             (SELECT count(*) FROM righe_documento r WHERE r.documento_id = d.id AND r.annullata = 0),
-            coalesce(fo.ragione_sociale, mo.nome),
+            coalesce(fo.ragione_sociale, mo.nome, rp.nome),
             (SELECT group_concat(v.importo, ';') FROM valorizzazioni v JOIN righe_documento r ON r.id = v.id
               WHERE r.documento_id = d.id AND r.annullata = 0)
        FROM documenti d JOIN magazzinieri m ON m.id = d.creato_da
        LEFT JOIN fornitori fo ON fo.id = d.fornitore_id LEFT JOIN motivi_distruzione mo ON mo.id = d.motivo_id
-      WHERE d.tipo IN ('reso_fornitore', 'distruzione') AND julianday(d.creato_il) > julianday(?1)
+       LEFT JOIN reparti rp ON rp.id = d.reparto_id
+      WHERE d.tipo IN ('reso_fornitore', 'distruzione', 'reso_reparto') AND julianday(d.creato_il) > julianday(?1)
      UNION ALL
      SELECT 'mot:' || x.id, NULL, 'motivo', x.id, x.creato_il, m.nome, x.nome, NULL, NULL, NULL, NULL, NULL
        FROM motivi_distruzione x JOIN magazzinieri m ON m.id = x.creato_da WHERE julianday(x.creato_il) > julianday(?1)

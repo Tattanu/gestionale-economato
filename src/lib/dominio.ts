@@ -34,9 +34,13 @@ export const DESTINAZIONI = [
 
 export type TipoDocumento =
   | 'spostamento' | 'scarico_consumo' | 'carico_manuale' | 'giacenza_iniziale' | 'carico_fattura' | 'carico_ddt'
-  | 'reso_fornitore' | 'distruzione';
+  | 'reso_fornitore' | 'distruzione' | 'reso_reparto';
 
-export const TIPI_DOCUMENTO: Record<TipoDocumento, { etichetta: string; breve: string; carico: boolean; soloEconomo: boolean; descrizione: string }> = {
+export const TIPI_DOCUMENTO: Record<TipoDocumento, {
+  etichetta: string; breve: string; carico: boolean; soloEconomo: boolean; descrizione: string;
+  /** Fase 4a: la merce rientra nel magazzino centrale senza essere un acquisto (reso dal reparto) */
+  rientro?: boolean;
+}> = {
   spostamento: {
     etichetta: 'Documento di spostamento',
     breve: 'Spostamento',
@@ -86,6 +90,15 @@ export const TIPI_DOCUMENTO: Record<TipoDocumento, { etichetta: string; breve: s
     carico: false,
     soloEconomo: false,
     descrizione: 'Merce eliminata (scaduta, avariata, rotta…) con il suo motivo. Esce al costo FIFO/FEFO sulle «Perdite e distruzioni» o sulla destinazione scelta riga per riga.',
+  },
+  // Fase 4a (03/12/2026): merce che torna da un reparto al magazzino centrale
+  reso_reparto: {
+    etichetta: 'Reso dal reparto',
+    breve: 'Reso dal reparto',
+    carico: false,
+    soloEconomo: false,
+    rientro: true,
+    descrizione: 'Merce che un reparto riporta al magazzino centrale. Rientra al costo con cui era uscita (dallo spostamento d’origine, proposto dal programma; senza origine all’ultimo costo) e lo speso del reparto cala nel giorno del reso.',
   },
   giacenza_iniziale: {
     etichetta: 'Giacenza iniziale',

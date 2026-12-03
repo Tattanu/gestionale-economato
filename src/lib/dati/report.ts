@@ -40,16 +40,16 @@ export const SQL_SPESO = `
   WHERE v.data BETWEEN ? AND ? AND d.annullato = 0 AND rd.annullata = 0
     AND (v.effetto <> 'reso' OR coalesce(v.perdita, 0) <> 0)`;
 
-/** Righe di uscita non ancora valorizzate dal server: stima all'ultimo costo. */
+/** Righe di uscita non ancora valorizzate dal server: stima all'ultimo costo (il reso dal reparto, Fase 4a, in negativo). */
 export const SQL_DA_STIMARE = `
   SELECT d.struttura_id, d.data, rd.destinazione, d.reparto_id, rd.articolo_id, a.categoria_id,
-         rd.quantita, rd.unita, a.um_uscita, a.fattore_conversione, g.ultimo_costo
+         CASE WHEN d.tipo = 'reso_reparto' THEN -rd.quantita ELSE rd.quantita END AS quantita, rd.unita, a.um_uscita, a.fattore_conversione, g.ultimo_costo
   FROM righe_documento rd
   JOIN documenti d ON d.id = rd.documento_id
   JOIN articoli a ON a.id = rd.articolo_id
   LEFT JOIN valorizzazioni v ON v.id = rd.id
   LEFT JOIN giacenze g ON g.id = d.struttura_id || ':' || rd.articolo_id
-  WHERE v.id IS NULL AND d.tipo IN ('spostamento', 'scarico_consumo', 'distruzione')
+  WHERE v.id IS NULL AND d.tipo IN ('spostamento', 'scarico_consumo', 'distruzione', 'reso_reparto')
     AND d.annullato = 0 AND rd.annullata = 0 AND d.data BETWEEN ? AND ?`;
 
 export interface RigaStagione {

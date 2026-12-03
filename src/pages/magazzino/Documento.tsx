@@ -62,7 +62,25 @@ interface RigaEdit {
   valoreNota?: string | null;
   /** Fase 3f, reso: valore proposto dal programma (si aggiorna finché l'operatore non lo cambia) */
   proposto?: string;
+  /** Fase 4a, reso dal reparto: riga dello spostamento d'origine (null = senza origine, all'ultimo costo) */
+  origine?: string | null;
 }
+
+/** Fase 4a: riga di uno spostamento verso il reparto, possibile origine di un reso. */
+interface Origine {
+  id: string;
+  articolo_id: string;
+  data: string;
+  numero: number | null;
+  anno: number | null;
+  quantita_uscita: string;
+  destinazione: string | null;
+  importo: string | null;
+  /** quantità già restituita con altri resi */
+  reso: string | null;
+}
+
+const restituibile = (o: Origine) => (daDatabase(o.quantita_uscita) ?? new Big(0)).minus(daDatabase(o.reso) ?? 0);
 
 interface DocDb {
   id: string;
@@ -104,7 +122,7 @@ const trasportoDaDoc = (d: DocDb): Trasporto => ({
   porto: d.porto ?? '',
 });
 
-const firma = (r: RigaEdit) => JSON.stringify([r.articolo_id, r.quantita, r.unita, r.destinazione, r.prezzo, r.scadenza, r.lotto, r.annullata]);
+const firma = (r: RigaEdit) => JSON.stringify([r.articolo_id, r.quantita, r.unita, r.destinazione, r.prezzo, r.scadenza, r.lotto, r.annullata, r.origine ?? null]);
 
 function quantitaUscita(r: RigaEdit): Big | null {
   const q = leggiInput(r.quantita);
@@ -240,6 +258,19 @@ export function Documento() {
       WHERE tipo = 'reso_fornitore' AND fornitore_id = ? AND id <> ? ORDER BY creato_il DESC LIMIT 20`,
     [reso ? (fornitoreId ?? '') : '', id ?? ''],
   );
+  // Fase 4a: reso dal reparto; le possibili origini sono gli spostamenti verso quel reparto, dal più recente
+  const resoReparto = tipo === 'reso_reparto';
+  const conReparto = tipo === 'spostamento' || resoReparto;
+  const { data: origini } = useQuery<Origine>(
+    `SELECT rd.id, rd.articolo_id, d.data, d.numero, d.anno, rd.quantita_uscita, rd.destinazione, v.importo,
+            (SELECT sum(x.quantita_uscita) FROM righe_documento x JOIN documenti dx ON dx.id = x.documento_id
+              WHERE x.riga_origine_id = rd.id AND x.annullata = 0 AND dx.annullato = 0 AND dx.id <> ?) AS reso
+       FROM righe_documento rd JOIN documenti d ON d.id = rd.documento_id
+       LEFT JOIN valorizzazioni v ON v.id = rd.id
+      WHERE d.tipo = 'spostamento' AND d.struttura_id = ? AND d.reparto_id = ? AND d.annullato = 0 AND rd.annullata = 0
+      ORDER BY d.data DESC, rd.creato_il DESC LIMIT 1000`,
+    [id ?? '', strutturaId, resoReparto ? (repartoId ?? '') : ''],
+  );
   const { data: notaAbbinata } = useQuery<{ id: string; numero: string; data: string }>(
     'SELECT id, numero, data FROM fatture WHERE id = ?',
     [doc?.nota_id ?? ''],
@@ -278,10 +309,11 @@ export function Documento() {
         vprovv: number | null;
         abbuonato: string | null;
         valore_nota: string | null;
+        riga_origine_id: string | null;
       }>(
         `SELECT rd.id, rd.articolo_id, rd.quantita, rd.quantita_uscita, rd.unita, rd.destinazione, rd.importo, rd.scadenza, rd.lotto, rd.annullata,
                 a.codice, a.descrizione, a.um_acquisto, a.um_uscita, a.fattore_conversione AS fattore,
-                v.importo AS vimporto, v.provvisorio AS vprovv, rd.valore_nota,
+                v.importo AS vimporto, v.provvisorio AS vprovv, rd.valore_nota, rd.riga_origine_id,
                 (SELECT sum(ab.importo) FROM abbuoni ab WHERE ab.riga_documento_id = rd.id AND ab.annullato = 0) AS abbuonato
          FROM righe_documento rd JOIN articoli a ON a.id = rd.articolo_id
          LEFT JOIN valorizzazioni v ON v.id = rd.id
@@ -312,6 +344,7 @@ export function Documento() {
             qSalvata: r.annullata ? null : r.quantita_uscita,
             abbuonato: r.abbuonato,
             valoreNota: r.valore_nota,
+            origine: r.riga_origine_id,
           };
           return { ...riga, originale: firma(riga) };
         }),
@@ -405,12 +438,22 @@ export function Documento() {
   const costoReso = (articoloId: string) => costoPropostoReso(articoloId, costiFattura, ultimoCosto);
   const consumoAlCarico = modo[0]?.scarico_materiale_consumo === 'al_carico';
 
+  /** Fase 4a: origini possibili di un articolo (spostamenti verso il reparto fino al giorno del reso) */
+  const originiDi = (articoloId: string) => origini.filter((o) => o.articolo_id === articoloId && o.data <= data);
+  /** quantità che resta da restituire per un'origine, contando anche le altre righe di questo documento */
+  const restaDa = (o: Origine, rigaId: string) =>
+    righe
+      .filter((x) => x.id !== rigaId && !x.annullata && x.origine === o.id)
+      .reduce((t, x) => t.minus(quantitaUscita(x) ?? 0), restituibile(o));
   const aggiungi = (a: ArticoloScelto) => {
     const ultima = [...righe].reverse().find((r) => !r.annullata);
+    // reso dal reparto: proposto l'ultimo spostamento di quell'articolo con merce ancora da restituire
+    const nuovoId = crypto.randomUUID();
+    const proposta = resoReparto ? (originiDi(a.id).find((o) => restaDa(o, nuovoId).gt(0)) ?? null) : null;
     setRighe((rs) => [
       ...rs,
       {
-        id: crypto.randomUUID(),
+        id: nuovoId,
         nuova: true,
         articolo_id: a.id,
         codice: a.codice,
@@ -421,10 +464,12 @@ export function Documento() {
         quantita: '',
         unita: a.um_uscita,
         destinazione:
-          tipo === 'spostamento' ? (ultima?.destinazione ?? (ammesse.length === 1 ? ammesse[0] : null)) : distruzione ? PERDITE : null,
+          tipo === 'spostamento' ? (ultima?.destinazione ?? (ammesse.length === 1 ? ammesse[0] : null))
+            : distruzione ? PERDITE : resoReparto ? (proposta?.destinazione ?? null) : null,
         destinazioneScritta: tipo === 'spostamento' ? ultima?.destinazioneScritta : undefined,
         prezzo: reso ? prezzoTesto(costoReso(a.id)) : '',
         proposto: reso ? prezzoTesto(costoReso(a.id)) : undefined,
+        origine: resoReparto ? (proposta?.id ?? null) : undefined,
         scadenza: '',
         lotto: '',
         annullata: false,
@@ -448,15 +493,19 @@ export function Documento() {
       return { v: q && c ? q.times(c).round(2, Big.roundHalfUp) : null, provv: true };
     }
     const srv = valori.find((v) => v.id === r.id);
-    if (srv && r.originale === firma(r)) return { v: new Big(srv.importo), provv: Boolean(srv.provvisorio) };
+    // reso dal reparto: il server lo registra come speso negativo; qui si mostra il valore che rientra
+    if (srv && r.originale === firma(r)) return { v: resoReparto ? new Big(srv.importo).abs() : new Big(srv.importo), provv: Boolean(srv.provvisorio) };
     const q = quantitaUscita(r);
-    const c = daDatabase(ultimoCosto.get(r.articolo_id) ?? null);
+    const o = resoReparto && r.origine ? origini.find((x) => x.id === r.origine) : undefined;
+    const qo = daDatabase(o?.quantita_uscita ?? null);
+    const vo = daDatabase(o?.importo ?? null);
+    const c = o && qo && vo && qo.gt(0) ? vo.div(qo) : daDatabase(ultimoCosto.get(r.articolo_id) ?? null);
     return { v: q && c ? q.times(c).round(2, Big.roundHalfUp) : null, provv: true };
   };
   const giacenze = giacenzePerRiga(
     righe.map((r) => ({ id: r.id, articolo_id: r.articolo_id, quantitaUscita: quantitaUscita(r), annullata: r.annullata, qSalvata: r.qSalvata })),
     giacenzaServer,
-    info.carico,
+    info.carico || resoReparto,
     Boolean(doc?.numero) && !doc?.annullato,
   );
   const attive = righe.filter((r) => !r.annullata);
@@ -483,6 +532,7 @@ export function Documento() {
     setErrore(null);
     if (!data) return setErrore('Indica la data.');
     if (tipo === 'spostamento' && !repartoId) return setErrore('Scegli il reparto che riceve la merce.');
+    if (resoReparto && !repartoId) return setErrore('Scegli il reparto che riporta la merce.');
     if (ddt) {
       if (!fornitoreId) return setErrore('Scegli il fornitore del DDT.');
       if (!numeroDdt.trim()) return setErrore('Scrivi il numero del DDT.');
@@ -521,7 +571,7 @@ export function Documento() {
       await db.writeTransaction(async (tx) => {
         const testata: Record<string, string | number | null> = {
           data,
-          reparto_id: tipo === 'spostamento' ? repartoId : null,
+          reparto_id: conReparto ? repartoId : null,
           ricevuto_da: ricevutoDa.trim() || null,
           note: note.trim() || null,
           fornitore_id: ddt || reso ? fornitoreId : null,
@@ -556,7 +606,8 @@ export function Documento() {
             quantita_uscita: qU ? qU.round(3).toFixed() : null,
             importo: imp ? imp.toFixed(2) : null,
             destinazione:
-              tipo === 'spostamento' ? r.destinazione : tipo === 'scarico_consumo' ? 'materiale_consumo' : distruzione ? (r.destinazione ?? PERDITE) : null,
+              tipo === 'spostamento' || resoReparto ? r.destinazione : tipo === 'scarico_consumo' ? 'materiale_consumo' : distruzione ? (r.destinazione ?? PERDITE) : null,
+            riga_origine_id: resoReparto ? (r.origine ?? null) : null,
             scadenza: r.scadenza || null,
             lotto: r.lotto.trim() || null,
             annullata: r.annullata ? 1 : 0,
@@ -751,6 +802,13 @@ export function Documento() {
           la differenza con il costo della merce va sulle perdite. Per correggere il reso si annulla prima la nota.
         </Alert>
       )}
+      {resoReparto && !doc?.annullato && !sola && (
+        <Alert color="gray" variant="light">
+          Per ogni articolo il programma propone l'ultimo spostamento verso questo reparto con merce ancora da restituire: la merce
+          rientra allo stesso costo con cui era uscita e lo speso del reparto cala oggi, nel giorno del reso, sulla stessa
+          destinazione (puoi cambiarla).
+        </Alert>
+      )}
       {reso && !resoChiuso && !doc?.annullato && (
         <Alert color="gray" variant="light">
           Il valore del reso è proposto dal costo della merce (della fattura scelta, o l'ultimo costo) e si può cambiare. Quando
@@ -787,16 +845,16 @@ export function Documento() {
           {ddt && (
             <TextInput data-invio="testa" data-aiuto="ddt.numero" label="Numero del DDT" description="Come è scritto sul documento di trasporto" value={numeroDdt} onChange={(e) => setNumeroDdt(e.currentTarget.value)} disabled={sola} size="md" />
           )}
-          {tipo === 'spostamento' && (
+          {conReparto && (
             <SelectConNuovo
-              label="Reparto che riceve"
+              label={resoReparto ? 'Reparto che restituisce' : 'Reparto che riceve'}
               data-aiuto="documento.reparto"
               data-invio="testa"
               data-campo="reparto"
               selectFirstOptionOnChange
               onFocus={selezionaTutto}
               autoFocus={nuovo}
-              description="Dove va la merce"
+              description={resoReparto ? 'Da dove torna la merce' : 'Dove va la merce'}
               data={reparti.map((r) => ({ value: r.id, label: r.nome }))}
               value={repartoId}
               onChange={setRepartoId}
@@ -824,12 +882,12 @@ export function Documento() {
               } : undefined}
             />
           )}
-          {tipo === 'spostamento' && (
+          {conReparto && (
             <Autocomplete
-              label="Chi riceve"
-              data-aiuto="documento.chi-riceve"
+              label={resoReparto ? 'Chi riporta' : 'Chi riceve'}
+              data-aiuto={resoReparto ? 'reso-reparto.chi-riporta' : 'documento.chi-riceve'}
               data-invio="testa"
-              description="Chi prende in carico la merce nel reparto"
+              description={resoReparto ? 'Chi riconsegna la merce al magazzino' : 'Chi prende in carico la merce nel reparto'}
               placeholder="nome e cognome"
               data={nomiRicevuti.map((n) => n.ricevuto_da)}
               value={ricevutoDa}
@@ -868,9 +926,9 @@ export function Documento() {
           <Text size="sm" c="dimmed" mb="xs">Scrivi codice o descrizione (o usa il lettore di codici a barre) e premi Invio, oppure tocca l'articolo: si aggiunge in fondo. Con ↑ ↓ scegli tra i risultati. Invio a ricerca vuota porta a Salva.</Text>
           <CercaArticolo
             onScelto={aggiungi}
-            autoFocus={nuovo && tipo !== 'spostamento' && !ddt}
+            autoFocus={nuovo && !conReparto && !ddt}
             giacenze={giacenzaServer}
-            filtroConsumo={tipo === 'scarico_consumo' ? 'solo' : tipo === 'spostamento' ? 'escludi' : null}
+            filtroConsumo={tipo === 'scarico_consumo' ? 'solo' : conReparto ? 'escludi' : null}
           />
           {ddt && (
             <Group mt="xs" gap="xs">
@@ -933,9 +991,30 @@ export function Documento() {
                 )}
                 {r.unita !== r.um_uscita && qU && <Text c="dimmed" pb={8}>= {fQuantita(qU)} {r.um_uscita}</Text>}
                 {!r.annullata && giacenze.get(r.id) && (
-                  <Giacenza g={giacenze.get(r.id)!} unita={r.um_uscita} nuovo={nuovo} carico={info.carico} />
+                  <Giacenza g={giacenze.get(r.id)!} unita={r.um_uscita} nuovo={nuovo} carico={info.carico || resoReparto} />
                 )}
-                {tipo === 'spostamento' && (
+                {resoReparto && (
+                  <Select
+                    label="Spostamento d'origine"
+                    data-aiuto="reso-reparto.origine"
+                    data-invio="riga"
+                    placeholder="nessuno = all'ultimo costo"
+                    data={originiDi(r.articolo_id).map((o) => ({
+                      value: o.id,
+                      label: `${o.numero ? `n. ${o.anno}/${String(o.numero).padStart(4, '0')}` : 'n. provvisorio'} del ${fData(o.data)} · ${fQuantita(o.quantita_uscita)} ${r.um_uscita} · da restituire ${fQuantita(restaDa(o, r.id))}`,
+                    }))}
+                    value={r.origine ?? null}
+                    onChange={(v) => {
+                      const o = origini.find((x) => x.id === v);
+                      cambia(r.id, { origine: v, ...(o ? { destinazione: o.destinazione } : {}) });
+                    }}
+                    clearable
+                    disabled={sola || r.annullata}
+                    size="md"
+                    w={330}
+                  />
+                )}
+                {conReparto && (
                   <Select
                     label="Destinazione (facoltativa)"
                     data-aiuto="documento.destinazione"
@@ -1012,9 +1091,24 @@ export function Documento() {
                 </Text>
               )}
               {reso && !r.annullata && <PerditaReso v={valori.find((v) => v.id === r.id)} salvata={r.originale === firma(r)} />}
-              {tipo === 'spostamento' && !r.destinazione && !r.annullata && (
+              {conReparto && !r.destinazione && !r.annullata && (
                 <Text size="xs" c="orange" mt={4}>Senza destinazione: conterà come «speso non attribuito».</Text>
               )}
+              {resoReparto && !r.annullata && (() => {
+                const o = r.origine ? origini.find((x) => x.id === r.origine) : undefined;
+                const q = quantitaUscita(r);
+                if (!r.origine) {
+                  return <Text size="xs" c="orange" mt={4} data-testid="reso-senza-origine">Senza spostamento d'origine: rientra all'ultimo costo d'acquisto.</Text>;
+                }
+                if (o && q && q.gt(restaDa(o, r.id))) {
+                  return (
+                    <Text size="xs" c="var(--mantine-color-red-text)" mt={4} data-testid="reso-oltre-uscito">
+                      Restituisci più di quanto resta da quello spostamento ({fQuantita(restaDa(o, r.id))} {r.um_uscita}): consentito, ma controlla.
+                    </Text>
+                  );
+                }
+                return null;
+              })()}
             </Paper>
           );
         })}

@@ -257,6 +257,7 @@ const righe_documento = new Table(
     importo: column.text,
     riga_fattura_id: column.text, // Fase 3d: riga della fattura abbinata (righe dei DDT)
     valore_nota: column.text, // Fase 3f: reso, valore riconosciuto dalla nota di credito
+    riga_origine_id: column.text, // Fase 4a: reso dal reparto, riga dello spostamento d'origine
     destinazione: column.text,
     scadenza: column.text,
     lotto: column.text,

@@ -144,7 +144,7 @@ export function modelloMagazzino(
   const nomeDest = (d: string | null) => etichettaDestinazione(d, opzioni.nomiDestinazioni);
   const attive = righe.filter((r) => !r.annullata);
   const estremi = estremiDocumento(doc);
-  const conDestinazione = doc.tipo === 'spostamento' || doc.tipo === 'distruzione';
+  const conDestinazione = doc.tipo === 'spostamento' || doc.tipo === 'distruzione' || doc.tipo === 'reso_reparto';
   const reso = doc.tipo === 'reso_fornitore' ? doc.reso ?? null : null;
   const conLotti = carico && attive.some((r) => r.scadenza || r.lotto);
 
@@ -206,10 +206,12 @@ export function modelloMagazzino(
         ]
       : []),
     ...sePresente('Motivo', doc.tipo === 'distruzione' ? doc.motivo : null),
-    ...(doc.reparto ? [{ etichetta: 'Reparto che riceve', valore: doc.reparto }] : []),
+    ...(doc.reparto ? [{ etichetta: doc.tipo === 'reso_reparto' ? 'Reparto che restituisce' : 'Reparto che riceve', valore: doc.reparto }] : []),
     ...(doc.tipo === 'spostamento' || doc.tipo === 'scarico_consumo'
       ? [{ etichetta: 'Consegna', valore: doc.consegnato_da ?? '' }, { etichetta: 'Riceve', valore: doc.ricevuto_da ?? '' }]
-      : []),
+      : doc.tipo === 'reso_reparto'
+        ? [{ etichetta: 'Riporta', valore: doc.ricevuto_da ?? '' }, { etichetta: 'Riceve in magazzino', valore: doc.consegnato_da ?? '' }]
+        : []),
     { etichetta: 'Righe', valore: `${attive.length}${righe.length > attive.length ? ` (più ${righe.length - attive.length} annullate, non stampate)` : ''}` },
   ];
 
@@ -218,7 +220,9 @@ export function modelloMagazzino(
   if (senzaPrezzo) {
     note.push(`${senzaPrezzo} ${senzaPrezzo === 1 ? 'riga senza prezzo' : 'righe senza prezzo'}: in magazzino valgono l'ultimo costo noto (provvisorio) fino alla fattura del fornitore. Totale parziale.`);
   }
-  if (conValori && !carico && !reso) {
+  if (conValori && doc.tipo === 'reso_reparto') {
+    note.push("Valori al costo con cui la merce era uscita verso il reparto (all'ultimo costo d'acquisto se manca lo spostamento d'origine), IVA esclusa: lo speso del reparto cala di tanto nel giorno del reso.");
+  } else if (conValori && !carico && !reso) {
     note.push('Valori al costo FIFO/FEFO calcolato dal server (IVA esclusa).');
     if (provvisori) note.push(`* ${provvisori} ${provvisori === 1 ? 'valore provvisorio' : 'valori provvisori'}: merce uscita oltre la giacenza, ricalcolata al prossimo carico.`);
     if (mancanti) note.push(`${mancanti} ${mancanti === 1 ? 'riga non ancora valorizzata' : 'righe non ancora valorizzate'} dal server (documento non ancora sincronizzato): totale parziale.`);
@@ -250,6 +254,8 @@ export function modelloMagazzino(
         ? [`Economo${doc.consegnato_da ? `: ${doc.consegnato_da}` : ''}`, `Trasportatore${reso?.trasportatore ? `: ${reso.trasportatore}` : ''}`]
         : doc.tipo === 'distruzione'
           ? [`Economo${doc.consegnato_da ? `: ${doc.consegnato_da}` : ''}`, 'Testimone']
+          : doc.tipo === 'reso_reparto'
+            ? [`Riporta${doc.ricevuto_da ? `: ${doc.ricevuto_da}` : ''}`, `Riceve in magazzino${doc.consegnato_da ? `: ${doc.consegnato_da}` : ''}`]
           : ['Merce ricevuta da'];
 
   return {

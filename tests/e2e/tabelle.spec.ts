@@ -130,8 +130,13 @@ test('categorie: ogni categoria si apre e mostra i suoi articoli, che portano al
   const articolo = page.locator('tbody tr').first();
   if (!(await articolo.innerText()).startsWith('Totale')) {
     // un tocco: si sceglie tra scheda (in sola lettura per l'economo) e storia dei movimenti
-    await articolo.click();
-    await page.getByRole('button', { name: /Scheda articolo/ }).click();
+    // se la tabella si ridisegna mentre arrivano i dati, il tocco può andare perso: si ritocca
+    const scheda = page.getByRole('button', { name: /Scheda articolo/ });
+    await expect(async () => {
+      if (!(await scheda.isVisible())) await articolo.click();
+      await expect(scheda).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await scheda.click();
     // dal 19/10/2026 l'economo la può correggere
     await expect(page.getByRole('textbox', { name: 'Descrizione' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Salva' })).toBeVisible();

@@ -229,6 +229,8 @@ export function Documenti() {
             {/* Fase 3d: merce arrivata con il DDT prima della fattura */}
             <Button size="md" variant="light" color="green" onClick={() => navigate('/magazzino/nuovo/carico_ddt')} data-aiuto="magazzino.carico-ddt">＋ Carico da DDT</Button>
             {/* Fase 3f: uscite che non sono consumo dei reparti */}
+            {/* Fase 4a: merce che torna da un reparto */}
+            <Button size="md" variant="light" color="teal" onClick={() => navigate('/magazzino/nuovo/reso_reparto')} data-aiuto="magazzino.reso-reparto">＋ Reso dal reparto</Button>
             <Button size="md" variant="light" color="orange" onClick={() => navigate('/magazzino/nuovo/reso_fornitore')} data-aiuto="magazzino.reso">＋ DDT di reso</Button>
             <Button size="md" variant="light" color="red" onClick={() => navigate('/magazzino/nuovo/distruzione')} data-aiuto="magazzino.distruzione">＋ Distruzione</Button>
             {/* dal 16/10/2026 anche il magazziniere */}

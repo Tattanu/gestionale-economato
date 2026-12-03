@@ -1,4 +1,5 @@
 import { db } from '../powersync/db';
+import { daDatabase } from '../decimale';
 import { TIPI_DOCUMENTO, type TipoDocumento } from '../dominio';
 import type { DdtLetto, RiepilogoIva, Sconto } from '../fatture/fatturapa';
 import { modelloFattura, modelloMagazzino, type DatiStruttura, type ModelloStampa } from './modello';
@@ -79,7 +80,9 @@ export async function modelloDocumentoMagazzino(id: string, opzioni: { conValori
       ...r,
       // carichi: il valore scritto nel documento; scarichi: quello calcolato dal server;
       // reso: il valore della nota, altrimenti quello scritto, altrimenti il costo (Fase 3f)
-      valore: carico ? r.importo : d.tipo === 'reso_fornitore' ? (r.valore_nota ?? r.importo ?? r.vimporto) : r.vimporto,
+      valore: carico ? r.importo : d.tipo === 'reso_fornitore' ? (r.valore_nota ?? r.importo ?? r.vimporto)
+        // reso dal reparto (Fase 4a): il valore che rientra (per il server è speso negativo)
+        : d.tipo === 'reso_reparto' ? (daDatabase(r.vimporto)?.abs().toFixed(2) ?? null) : r.vimporto,
       provvisorio: !carico && Boolean(r.vprovv),
       annullata: Boolean(r.annullata),
     })),

@@ -248,6 +248,44 @@ describe.skipIf(!attivo)('FIFO/FEFO sul server (database di prova)', () => {
     expect(await giacenza('TSTB', a)).toMatchObject({ quantita: 7, valore: 35 });
   });
 
+  it('reso dal reparto: rientra al costo con cui era uscito, speso negativo nel giorno del reso', async () => {
+    const a = await articolo('RR');
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 50 }]);
+    await documento('TSTB', 'carico_manuale', '2026-06-02', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 60 }]);
+    const s = await documento('TSTB', 'spostamento', '2026-06-03', [{ articolo_id: a, quantita: 12, unita: 'KG', destinazione: 'pranzo' }]);
+    expect((await valore(s.righe[0])).importo).toBe(62);
+    // 2 kg tornano dalla cucina: 62,00 / 12 × 2 = 10,33 €
+    const r = await documento('TSTB', 'reso_reparto', '2026-06-05',
+      [{ articolo_id: a, quantita: 2, unita: 'KG', destinazione: 'pranzo', riga_origine_id: s.righe[0] }],
+      { reparto_id: reparti.TSTB, ricevuto_da: 'Mario Rossi' });
+    expect(await valore(r.righe[0])).toEqual({ importo: -10.33, provvisorio: false, effetto: 'reso_reparto', destinazione: 'pranzo' });
+    const v = await ok(db.from('valorizzazioni').select('data, quantita_uscita, reparto_id').eq('id', r.righe[0]).single());
+    expect(v).toEqual({ data: '2026-06-05', quantita_uscita: -2, reparto_id: reparti.TSTB });
+    // lo spostamento d'origine non cambia (i giorni passati restano come sono)
+    expect((await valore(s.righe[0])).importo).toBe(62);
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 10, valore: 58.33 });
+    // reso senza origine: ultimo costo d'acquisto (6,00), che il reso precedente non ha cambiato
+    const r2 = await documento('TSTB', 'reso_reparto', '2026-06-06', [{ articolo_id: a, quantita: 1, unita: 'KG' }], { reparto_id: reparti.TSTB });
+    expect(await valore(r2.righe[0])).toMatchObject({ importo: -6, effetto: 'reso_reparto', destinazione: null });
+    // la merce rientrata riesce in FIFO dopo i lotti più vecchi: 8 kg a 6,00 + 1 kg a 62/12
+    const s2 = await documento('TSTB', 'spostamento', '2026-06-07', [{ articolo_id: a, quantita: 9, unita: 'KG', destinazione: 'cena' }]);
+    expect((await valore(s2.righe[0])).importo).toBe(53.17);
+  });
+
+  it('reso dal reparto: reparto obbligatorio e origine dello stesso articolo e reparto', async () => {
+    const a = await articolo('RR2');
+    const b = await articolo('RR3');
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 5, unita: 'KG', importo: 20 }]);
+    const s = await documento('TSTB', 'spostamento', '2026-06-02', [{ articolo_id: a, quantita: 5, unita: 'KG' }]);
+    await expect(documento('TSTB', 'reso_reparto', '2026-06-03', [])).rejects.toThrow();
+    await expect(
+      documento('TSTB', 'reso_reparto', '2026-06-03', [{ articolo_id: b, quantita: 1, unita: 'KG', riga_origine_id: s.righe[0] }], { reparto_id: reparti.TSTB }),
+    ).rejects.toThrow(/origine/);
+    // in un altro documento l'origine si azzera da sola
+    const c = await documento('TSTB', 'carico_manuale', '2026-06-04', [{ articolo_id: a, quantita: 1, unita: 'KG', importo: 4, riga_origine_id: s.righe[0] }]);
+    expect((await ok(db.from('righe_documento').select('riga_origine_id').eq('id', c.righe[0]).single())).riga_origine_id).toBeNull();
+  });
+
   it('carico da DDT: fornitore e numero obbligatori; senza prezzo solo nel DDT', async () => {
     const a = await articolo('DDT2');
     const senza = await db.from('documenti').insert({ struttura_id: strutture.TSTB, tipo: 'carico_ddt', data: '2026-06-01' });

@@ -239,6 +239,8 @@ export function Principale() {
         { etichetta: '＋ Nuovo spostamento', descrizione: 'Merce dal magazzino a un reparto', link: '/magazzino/nuovo/spostamento', crea: true, aiuto: 'principale.spostamento' },
         { etichetta: '＋ Scarico materiale di consumo', descrizione: 'Direttamente sul budget materiale di consumo', link: '/magazzino/nuovo/scarico_consumo', crea: true, aiuto: 'principale.scarico' },
         // Fase 3f: uscite che non sono consumo dei reparti
+        // Fase 4a: merce che torna da un reparto al magazzino centrale
+        { etichetta: '＋ Reso dal reparto', descrizione: 'Merce che un reparto riporta al magazzino', link: '/magazzino/nuovo/reso_reparto', aiuto: 'principale.reso-reparto' },
         { etichetta: '＋ DDT di reso al fornitore', descrizione: 'Merce restituita, poi la nota di credito', link: '/magazzino/nuovo/reso_fornitore', aiuto: 'principale.reso' },
         { etichetta: '＋ Distruzione merce', descrizione: 'Merce scaduta, avariata o rotta, con il motivo', link: '/magazzino/nuovo/distruzione', aiuto: 'principale.distruzione' },
       ]
