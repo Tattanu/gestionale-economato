@@ -2,6 +2,7 @@ import { Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon,
 import { useQuery } from '@powersync/react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { SchedaForfait } from '../components/SchedaForfait';
 import { useCodaInvio } from '../components/StatoSincronizzazione';
 import { passiAvvioStagione, prossimoPasso, type Passo } from '../lib/calcoli/promemoria';
 import { NESSUNA, linkDocumenti } from '../lib/dati/filtriDocumenti';
@@ -361,6 +362,9 @@ export function Principale() {
       {coda > 0 && (
         <Text fz="sm" c="dimmed">{coda === 1 ? '1 operazione' : `${coda} operazioni`} salvate su questo dispositivo in attesa di invio: partono da sole appena c'è la rete.</Text>
       )}
+
+      {/* Fase 4d: durante la pre-apertura, a tutti (anche il magazziniere sceglie la destinazione «Pre-apertura») */}
+      {q?.forfait?.fase === 'in_corso' && <SchedaForfait f={q.forfait} compatta />}
 
       {economo && (
         <Paper withBorder p="md" data-aiuto="principale.rivedere">

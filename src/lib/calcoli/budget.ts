@@ -172,3 +172,78 @@ export function forfait(importo: string | Big, giorniTotali: number, speso: stri
     scostamentoProiezione: proiezione.minus(tot),
   };
 }
+
+/** Stagione con il forfait di pre-apertura e le sue date (Fase 4d). */
+export interface StagioneForfait {
+  preapertura_inizio: string | null;
+  preapertura_fine: string | null;
+  forfait_importo: string | null;
+}
+
+export interface StatoForfait {
+  /** prima dell'inizio, durante la pre-apertura, dopo la fine (all'apertura il forfait si chiude) */
+  fase: 'prima' | 'in_corso' | 'chiusa';
+  inizio: string;
+  fine: string;
+  importo: Big;
+  giorniTotali: number;
+  /** giorni di pre-apertura fino alla data di riferimento compresa */
+  giorniTrascorsi: number;
+  giorniRestanti: number;
+  speso: Big;
+  residuo: Big;
+  /** residuo diviso i giorni che restano dopo la data di riferimento; null se non ne restano */
+  disponibileAlGiorno: Big | null;
+  mediaGiornaliera: Big;
+  /** speso previsto a fine pre-apertura al ritmo attuale (a pre-apertura chiusa: lo speso) */
+  proiezione: Big;
+  /** la proiezione (o lo speso, a periodo chiuso) supera il forfait */
+  oltre: boolean;
+  /** speso sulla destinazione pre-apertura con data fuori dal periodo (fino alla data di riferimento): da controllare */
+  fuoriPeriodo: Big;
+}
+
+const giorniTra = (dal: string, al: string) =>
+  Math.round((Date.parse(`${al}T12:00:00Z`) - Date.parse(`${dal}T12:00:00Z`)) / 86_400_000) + 1;
+
+/**
+ * Forfait di pre-apertura a una data (Fase 4d): speso progressivo sulla destinazione «pre_apertura» dall'inizio
+ * della pre-apertura alla data (o alla fine del periodo), residuo, disponibile al giorno, proiezione (T6).
+ * null se la stagione non ha forfait o date di pre-apertura.
+ */
+export function statoForfait(
+  st: StagioneForfait,
+  speso: { data: string; destinazione: string | null; importo: string | Big }[],
+  riferimento: string,
+): StatoForfait | null {
+  if (!st.forfait_importo || !st.preapertura_inizio || !st.preapertura_fine || st.preapertura_fine < st.preapertura_inizio) return null;
+  const inizio = st.preapertura_inizio;
+  const fine = st.preapertura_fine;
+  const fase = riferimento < inizio ? 'prima' : riferimento > fine ? 'chiusa' : 'in_corso';
+  const fino = fase === 'chiusa' ? fine : riferimento;
+  let nel = new Big(0);
+  let fuori = new Big(0);
+  for (const s of speso) {
+    if (s.destinazione !== 'pre_apertura' || s.data > riferimento) continue;
+    if (s.data >= inizio && s.data <= fino) nel = nel.plus(s.importo);
+    else fuori = fuori.plus(s.importo);
+  }
+  const totali = giorniTra(inizio, fine);
+  const trascorsi = fase === 'prima' ? 0 : giorniTra(inizio, fino);
+  const f = forfait(st.forfait_importo, totali, nel, trascorsi);
+  const proiezione = fase === 'chiusa' ? nel : f.proiezione;
+  const importo = new Big(st.forfait_importo);
+  return {
+    fase, inizio, fine, importo,
+    giorniTotali: totali,
+    giorniTrascorsi: trascorsi,
+    giorniRestanti: f.giorniRestanti,
+    speso: nel,
+    residuo: f.residuo,
+    disponibileAlGiorno: fase === 'chiusa' ? null : f.disponibileAlGiorno,
+    mediaGiornaliera: f.mediaGiornaliera,
+    proiezione,
+    oltre: proiezione.gt(importo) || nel.gt(importo),
+    fuoriPeriodo: fuori,
+  };
+}

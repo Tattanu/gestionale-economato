@@ -15,7 +15,7 @@ successiva. Le date sono quelle in cui la fase è stata completata.
 | 3d | Carico da DDT e abbinamento alla fattura | ✅ |
 | 3e | Note di credito di prezzo; barra di ricerca; manuale completo | ✅ |
 | 3f | DDT di reso al fornitore, distruzione motivata, regola delle perdite | ✅ |
-| **4** | **Resi dai reparti al centrale, inventari (completo nel centrale con differenza valorizzata, informativo nei reparti), report del forfait di pre-apertura** | ⏳ prossima |
+| **4** | **Resi dai reparti al centrale, inventari (completo nel centrale con differenza valorizzata, informativo nei reparti), report del forfait di pre-apertura** | ✅ 03/12/2026 (piano: `docs/piano-fase-4.md`) |
 | 5 | Allergeni, ricette, libro allergeni, cartellini del buffet | in programma |
 | 6 | Messa in produzione, backup, esportazione completa dei dati, guida d'uso | in programma |
 

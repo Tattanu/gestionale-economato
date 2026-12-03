@@ -252,7 +252,7 @@ function SchedaStagione({ stagione, onChiudi }: { stagione: Stag | null; onChiud
           <TextInput label="Al" type="date" value={preFine} onChange={(e) => setPreFine(e.currentTarget.value)} />
           <TextInput label="Forfait €" value={forfait} onChange={(e) => setForfait(e.currentTarget.value)} inputMode="decimal" />
         </SimpleGrid>
-        <Text size="sm" c="dimmed">Il report del forfait (residuo, disponibile al giorno, proiezione) arriva con la Fase 4.</Text>
+        <Text size="sm" c="dimmed">Durante la pre-apertura il Report budget e la pagina principale mostrano speso, residuo, disponibile al giorno e proiezione del forfait (merce spostata con destinazione «Pre-apertura»).</Text>
         <Radio.Group
           label="Perdite e distruzioni in questa stagione"
           description="Merce distrutta e differenze dei resi al fornitore. Vale per tutta la stagione."

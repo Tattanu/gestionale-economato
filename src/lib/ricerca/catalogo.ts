@@ -64,6 +64,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'p-magazzino', gruppo: 'Pagine', titolo: 'Magazzino · documenti', descrizione: 'Tutti i movimenti: spostamenti, scarichi, carichi, DDT', link: '/magazzino', parole: 'documenti movimenti' },
     { chiave: 'p-fatture', gruppo: 'Pagine', titolo: 'Fatture', descrizione: 'Fatture e note di credito importate', link: '/fatture' },
     { chiave: 'p-listini', gruppo: 'Pagine', titolo: 'Listini', descrizione: 'Prezzi dei fornitori e storico prezzi', link: '/listini' },
+    { chiave: 'p-forfait', gruppo: 'Pagine', titolo: 'Forfait di pre-apertura', descrizione: 'Speso, residuo, disponibile al giorno e proiezione del forfait (nel Report budget)', link: '/report', parole: 'forfait pre-apertura preapertura residuo disponibile proiezione' },
     { chiave: 'p-consumo-reparti', gruppo: 'Pagine', titolo: 'Consumo dei reparti', descrizione: 'Consumo reale di ogni reparto: inventario iniziale + trasferito − resi − inventario finale', link: '/consumo-reparti', parole: 'consumo reale reparto cucina bar inventario di reparto scorta consumato' },
     { chiave: 'p-giacenze', gruppo: 'Pagine', titolo: 'Giacenze', descrizione: 'Quanta merce c\'è in magazzino e quanto vale', link: '/giacenze', parole: 'scorte inventario valore magazzino' },
     { chiave: 'p-storia', gruppo: 'Pagine', titolo: 'Storia articolo', descrizione: 'Entrate, uscite e giacenza di un articolo', link: '/storia', parole: 'movimenti articolo' },

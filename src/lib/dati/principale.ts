@@ -1,13 +1,13 @@
 import { useQuery } from '@powersync/react';
 import { useMemo } from 'react';
-import { report, type TipoBudget } from '../calcoli/budget';
+import { report, statoForfait, type StatoForfait, type TipoBudget } from '../calcoli/budget';
 import { altrePresenzeMancanti, presenzeMancanti, stagioneAttuale, statoFattura, type BudgetSuTipo, type StatoFattura } from '../calcoli/promemoria';
 import type { ArticoloBase, Corrispondenza, RigaPerCarico } from '../fatture/carico';
 import { ddtInRitardo } from '../fatture/ddt';
 import { Big } from '../decimale';
 import {
   SQL_DA_STIMARE, SQL_IMPORTI, SQL_PRESENZE, SQL_PRESENZE_ALTRE, SQL_SPESO, SQL_STAGIONI, SQL_TIPI, aggiungiGiorni, giorni, giorniReport,
-  movimentiSpeso, type RigaDaStimare, type RigaImporto, type RigaPresenze, type RigaPresenzeAltre, type RigaSpeso, type RigaStagione,
+  movimentiSpeso, stagioneConForfait, type RigaDaStimare, type RigaImporto, type RigaPresenze, type RigaPresenzeAltre, type RigaSpeso, type RigaStagione,
 } from './report';
 
 // Dati della pagina principale guidata (16/10/2026), per una o più strutture: promemoria,
@@ -52,6 +52,8 @@ export interface QuadroStruttura {
   spostamenti: number;
   ieri: CostoPasto | null;
   stagioneFinoAIeri: CostoPasto | null;
+  /** Fase 4d: forfait di pre-apertura a oggi (null se la stagione non ce l'ha) */
+  forfait: StatoForfait | null;
 }
 
 type RigaFatturaQ = Pick<RigaPerCarico, 'codice' | 'descrizione' | 'unita_misura' | 'tipo_cessione' | 'prezzo_totale'> & { fattura_id: string };
@@ -64,7 +66,8 @@ export function useQuadro(ids: string[], oggi: string): { quadri: QuadroStruttur
   const { data: importi, isLoading: c2 } = useQuery<RigaImporto>(SQL_IMPORTI);
   const { data: tipiRighe, isLoading: c3 } = useQuery<TipoBudget & Partial<BudgetSuTipo> & { id: string }>(SQL_TIPI);
   // si legge dall'apertura più vecchia di quest'anno (o dal 1° gennaio)
-  const dal = stagioni.filter((s) => String(s.anno) === anno).map((s) => s.apertura).sort()[0] ?? `${anno}-01-01`;
+  // Fase 4d: anche dall'inizio della pre-apertura, che viene prima dell'apertura (forfait)
+  const dal = stagioni.filter((s) => String(s.anno) === anno).flatMap((s) => [s.apertura, s.preapertura_inizio ?? s.apertura]).sort()[0] ?? `${anno}-01-01`;
   const { data: presenze, isLoading: c4 } = useQuery<RigaPresenze>(SQL_PRESENZE, [dal, ieri]);
   const { data: presenzeAltre, isLoading: c12 } = useQuery<RigaPresenzeAltre>(SQL_PRESENZE_ALTRE, [dal, ieri]);
   const { data: tipiPresenza, isLoading: c13 } = useQuery<{ id: string; nome: string }>('SELECT id, nome FROM tipi_presenza WHERE attivo = 1');
@@ -162,6 +165,10 @@ export function useQuadro(ids: string[], oggi: string): { quadri: QuadroStruttur
         spostamenti: conta(id, 'spostamento'),
         ieri: st && st.apertura <= ieri && st.chiusura >= ieri ? costo(ieri, ieri) : null,
         stagioneFinoAIeri: st ? costo(st.apertura, fine) : null,
+        forfait: (() => {
+          const sf = stagioneConForfait(stagioni, id, oggi);
+          return sf ? statoForfait(sf, speso.filter((s) => s.struttura_id === id), oggi) : null;
+        })(),
       };
     });
   }, [chiaveIds, oggi, stagioni, importi, tipiRighe, presenze, presenzeAltre, tipiPresenza, ddtAperti, valorizzati, daStimare, fatture, righeFatture, corr, articoli, conteggi, resiAperti, noteReso]); // eslint-disable-line react-hooks/exhaustive-deps

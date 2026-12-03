@@ -1,6 +1,6 @@
 # Piano della Fase 4 — Resi dai reparti, inventari, forfait di pre-apertura
 
-Stato: **approvato il 03/12/2026**. 4a (reso dal reparto, migrazione 17) fatta e provata il 03/12/2026; 4b (inventario del centrale, migrazioni 18-19) fatta e provata il 03/12/2026; 4c (inventario di reparto e consumo reale, migrazione 20) fatta il 03/12/2026, da provare; poi 4d.
+Stato: **approvato il 03/12/2026**. 4a (reso dal reparto, migrazione 17) fatta e provata il 03/12/2026; 4b (inventario del centrale, migrazioni 18-19) fatta e provata il 03/12/2026; 4c (inventario di reparto e consumo reale, migrazione 20) fatta e provata il 03/12/2026; 4d (forfait di pre-apertura, senza migrazioni) fatta il 03/12/2026, da provare.
 Fonti: `docs/prompt-originale.md` (M4, T6), `docs/piano-fase-0.md` (modello dati), decisioni del 03/12/2026 in
 `docs/DECISIONI.md` e `CLAUDE.md`.
 

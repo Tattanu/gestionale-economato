@@ -995,6 +995,21 @@ export const CAPITOLI: Capitolo[] = [
         ],
       },
       {
+        id: 'forfait',
+        titolo: 'Forfait di pre-apertura',
+        blocchi: [
+          { tipo: 'p', testo: 'Se la stagione ha un **forfait di pre-apertura** (date e importo in «Budget e stagione»), dal primo giorno di pre-apertura il Report mostra in alto la sua sezione e la **pagina principale** una scheda, finché dura la pre-apertura. Conta la merce spostata con destinazione **«Pre-apertura»** nelle date del periodo.' },
+          { tipo: 'tabella', intestazioni: ['Voce', 'Cosa dice'], righe: [
+            ['Speso', 'Valore FIFO/FEFO della merce spostata sulla pre-apertura, dall’inizio del periodo fino alla data finale del Report'],
+            ['Residuo', 'Forfait meno speso (rosso se negativo)'],
+            ['Disponibile al giorno', 'Residuo diviso i giorni di pre-apertura che restano: quanto si può spendere ogni giorno per restare nel forfait'],
+            ['Proiezione', 'Media giornaliera finora × giorni di pre-apertura: dove si arriva al ritmo attuale'],
+          ] },
+          { tipo: 'attenzione', testo: 'Avviso arancione se la proiezione supera il forfait. All’apertura il forfait si chiude: la sezione resta nel Report come riepilogo (speso e residuo finali). Merce con destinazione «Pre-apertura» ma data fuori dal periodo non conta e viene segnalata.' },
+          { tipo: 'esempio', titolo: 'Forfait di 4.000 € per 30 giorni', testo: 'Dopo 12 giorni sono stati spesi 1.800 €: media 150 € al giorno, residuo 2.200 €, disponibili 122,22 € al giorno per i 18 giorni che restano. Al ritmo attuale si arriva a 4.500 €: 500 € oltre il forfait, avviso arancione.' },
+        ],
+      },
+      {
         id: 'consumo-reparti',
         titolo: 'Consumo reale dei reparti',
         blocchi: [
@@ -1233,6 +1248,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Forfait di pre-apertura nel Report budget e sulla pagina principale: speso, residuo, disponibile al giorno e proiezione, con avviso arancione se si va oltre'],
             ['03/12/2026', 'Inventario di reparto (facoltativo, solo informativo) e pagina «Consumo dei reparti»: consumo reale = inventario iniziale + trasferito − resi − inventario finale, accanto al trasferito'],
             ['03/12/2026', 'Inventario del magazzino centrale, completo o parziale, riferito a data e ora, con la giacenza teorica durante il conteggio; alla chiusura (economo) le differenze vanno su «Perdite e distruzioni»'],
             ['03/12/2026', 'Reso dal reparto al magazzino centrale: la merce rientra al costo con cui era uscita (spostamento d’origine proposto dal programma) e lo speso del reparto cala nel giorno del reso'],
@@ -1256,7 +1272,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Report del forfait di pre-apertura.',
+            'Allergeni, ricette, libro allergeni e cartellini del buffet (Fase 5).',
           ] },
         ],
       },

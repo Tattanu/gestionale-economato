@@ -5,7 +5,8 @@ import { Link } from 'react-router';
 import { TabellaDati, type Colonna } from '../components/TabellaDati';
 import { AIUTI } from '../lib/aiuto/testi';
 import { NESSUNA, SCARICO_DIRETTO, linkDocumenti } from '../lib/dati/filtriDocumenti';
-import { nelCostoPasto, report, type RigaReport, type TipoBudget } from '../lib/calcoli/budget';
+import { nelCostoPasto, report, statoForfait, type RigaReport, type TipoBudget } from '../lib/calcoli/budget';
+import { SchedaForfait } from '../components/SchedaForfait';
 import {
   SQL_DA_STIMARE,
   SQL_IMPORTI,
@@ -21,6 +22,7 @@ import {
   lunedi,
   movimentiSpeso,
   sommaPer,
+  stagioneConForfait,
   stagioneDelGiorno,
   type RigaDaStimare,
   type RigaImporto,
@@ -86,6 +88,9 @@ export function Report() {
     for (const id of ids) {
       const st = stagioneDelGiorno(stagioni, id, fineDati);
       if (st && st.apertura < min) min = st.apertura;
+      // Fase 4d: il forfait si segue dall'inizio della pre-apertura
+      const sf = stagioneConForfait(stagioni, id, fineDati);
+      if (sf?.preapertura_inizio && sf.preapertura_inizio < min && sf.preapertura_inizio <= fineDati) min = sf.preapertura_inizio;
     }
     return min;
   }, [dal, fineDati, stagioni, chiaveIds]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -142,6 +147,10 @@ export function Report() {
       budget: cp.budget.div(trascorsi).times(totali),
     };
   }
+
+  // Fase 4d: forfait di pre-apertura alla fine del periodo (una struttura)
+  const stForfait = ids.length === 1 ? stagioneConForfait(stagioni, ids[0], fineDati) : null;
+  const statoPre = stForfait && stForfait.preapertura_inizio! <= fineDati ? statoForfait(stForfait, speso, fineDati) : null;
 
   // anomalie: presenze senza trasferimenti, trasferimenti senza presenze
   const anomalie: Anomalia[] = [];
@@ -210,6 +219,8 @@ export function Report() {
           {conLink && <VediDocumenti a={linkDocumenti({ ...periodoLink, provv: true })} testo="Vedi i documenti con valori provvisori" />}
         </Alert>
       )}
+
+      {statoPre && <SchedaForfait f={statoPre} link={conLink} />}
 
       <TabellaDati
         titolo="Costo pasto"

@@ -148,6 +148,15 @@ export function lunedi(data: string): string {
   return aggiungiGiorni(data, -g);
 }
 
+/**
+ * Fase 4d: stagione con il forfait di pre-apertura per una data: quella dell'anno della data, della struttura, con
+ * forfait e date di pre-apertura (la pre-apertura viene prima dell'apertura, quindi non è «stagione del giorno»).
+ */
+export function stagioneConForfait(stagioni: RigaStagione[], struttura: string, data: string) {
+  const anno = Number(data.slice(0, 4));
+  return stagioni.find((s) => s.struttura_id === struttura && s.anno === anno && s.forfait_importo && s.preapertura_inizio && s.preapertura_fine) ?? null;
+}
+
 export function stagioneDelGiorno(stagioni: RigaStagione[], struttura: string, data: string) {
   return stagioni.find((s) => s.struttura_id === struttura && s.apertura <= data && s.chiusura >= data) ?? null;
 }
