@@ -368,6 +368,99 @@ export function modelloInventario(doc: DocInventarioStampa, righe: RigaInventari
 }
 
 // ---------------------------------------------------------------------
+// Inventario di reparto (Fase 4c)
+// ---------------------------------------------------------------------
+
+export interface DocInventarioRepartoStampa {
+  numero: number | null;
+  anno: number | null;
+  data: string;
+  ora_riferimento: string;
+  stato: string;
+  reparto: string;
+  ricevuto_da: string | null;
+  /** inventario precedente dello stesso reparto («n. 2026/0003 del …»), null se è il primo */
+  precedente: string | null;
+  note: string | null;
+  annullato: boolean;
+  motivo_annullo: string | null;
+}
+
+export interface RigaInventarioRepartoStampa {
+  codice: string;
+  descrizione: string;
+  um: string;
+  precedente: Big | null;
+  arrivati: Big;
+  contata: Big | null;
+  valore: Big | null;
+  consumo: Big | null;
+  consumoValore: Big | null;
+}
+
+/** Inventario di reparto: precedente, arrivati, contata e suo valore, consumo reale. Solo informativo. */
+export function modelloInventarioReparto(doc: DocInventarioRepartoStampa, righe: RigaInventarioRepartoStampa[], struttura: DatiStruttura): ModelloStampa {
+  const estremi = estremiDocumento(doc);
+  let valore = new Big(0);
+  let consumo = new Big(0);
+  for (const r of righe) {
+    valore = valore.plus(r.valore ?? 0);
+    consumo = consumo.plus(r.consumoValore ?? 0);
+  }
+  const note: string[] = [];
+  if (doc.note) note.push(`Note: ${doc.note}`);
+  note.push('Solo informativo: non cambia giacenze né budget. Merce contata all’ultimo costo d’acquisto, arrivi al costo FIFO/FEFO. Valori IVA esclusa.');
+  note.push(doc.precedente
+    ? 'Consumo reale = inventario precedente + arrivati − contata; un articolo non contato vale zero.'
+    : 'Primo inventario del reparto: arrivati negli ultimi 30 giorni; il consumo reale si calcola dal prossimo inventario.');
+  if (!doc.numero) note.push('Numero provvisorio: il numero definitivo lo assegna il server alla sincronizzazione.');
+  return {
+    titolo: TIPI_DOCUMENTO.inventario_reparto.etichetta,
+    estremi,
+    emittente: bloccoSocieta(struttura, 'Struttura'),
+    campi: [
+      { etichetta: 'Reparto', valore: doc.reparto },
+      { etichetta: 'Contato il', valore: `${dataOra(doc.ora_riferimento)}${doc.ricevuto_da ? ` da ${doc.ricevuto_da}` : ''}` },
+      { etichetta: 'Inventario precedente', valore: doc.precedente ?? 'nessuno' },
+      { etichetta: 'Stato', valore: doc.stato === 'chiuso' ? 'Chiuso' : 'Aperto (in corso)' },
+    ],
+    corpo: {
+      colonne: [
+        { titolo: 'Codice', larghezza: 22 },
+        { titolo: 'Descrizione' },
+        { titolo: 'U.M.', larghezza: 12 },
+        { titolo: 'Precedente', destra: true, larghezza: 20 },
+        { titolo: 'Arrivati', destra: true, larghezza: 20 },
+        { titolo: 'Contata', destra: true, larghezza: 20 },
+        { titolo: 'Valore', destra: true, larghezza: 22 },
+        { titolo: 'Consumo', destra: true, larghezza: 20 },
+        { titolo: 'Consumo €', destra: true, larghezza: 22 },
+      ],
+      righe: righe.map((r) => [
+        r.codice,
+        r.descrizione,
+        r.um,
+        r.precedente ? quantita(r.precedente) : '',
+        quantita(r.arrivati),
+        r.contata ? quantita(r.contata) : 'non contato',
+        r.valore ? euro(r.valore) : '',
+        r.consumo ? quantita(r.consumo) : '',
+        r.consumoValore ? euro(r.consumoValore) : '',
+      ]),
+    },
+    totali: [
+      { etichetta: 'Valore contato', valore: euro(valore) },
+      ...(doc.precedente ? [{ etichetta: 'Consumo reale', valore: euro(consumo), forte: true }] : []),
+    ],
+    riepiloghi: [],
+    note,
+    firme: ['Ha contato', 'Economo'],
+    annullato: doc.annullato ? (doc.motivo_annullo ?? '') : null,
+    nomeFile: nomeFile(`Inventario ${doc.reparto}`, estremi),
+  };
+}
+
+// ---------------------------------------------------------------------
 // Fatture
 // ---------------------------------------------------------------------
 

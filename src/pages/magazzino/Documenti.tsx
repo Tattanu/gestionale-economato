@@ -77,6 +77,7 @@ function origine(d: Riga): string {
     return [`Reso a ${d.fornitore ?? ''}`, fattura, d.nota_numero ? `nota di credito n. ${d.nota_numero}` : 'in attesa della nota di credito'].filter(Boolean).join(' · ');
   }
   if (d.tipo === 'distruzione') return d.motivo ? `Motivo: ${d.motivo}` : '';
+  if (d.tipo === 'inventario_reparto') return `${d.stato === 'chiuso' ? 'Chiuso' : 'Aperto'} · contato alle ${dataOra(d.ora_riferimento ?? '').slice(-5)}`;
   if (d.tipo === 'inventario') return `${d.stato === 'chiuso' ? 'Chiuso' : 'Aperto, in conteggio'} · riferito alle ${dataOra(d.ora_riferimento ?? '').slice(-5)}`;
   if (d.numero_ddt) return `DDT n. ${d.numero_ddt} · ${d.fornitore ?? ''} · ${fattura || 'in attesa di fattura'}`;
   if (fattura) return `${fattura[0].toUpperCase()}${fattura.slice(1)} · ${d.fattura_fornitore ?? ''}`;
@@ -239,6 +240,8 @@ export function Documenti() {
             <Button size="md" variant="light" color="red" onClick={() => navigate('/magazzino/nuovo/distruzione')} data-aiuto="magazzino.distruzione">＋ Distruzione</Button>
             {/* Fase 4b: conteggio del magazzino centrale */}
             <Button size="md" variant="light" color="grape" onClick={() => navigate('/magazzino/nuovo/inventario')} data-aiuto="magazzino.inventario">＋ Inventario</Button>
+            {/* Fase 4c: conteggio di un reparto, solo informativo */}
+            <Button size="md" variant="light" color="grape" onClick={() => navigate('/magazzino/nuovo/inventario_reparto')} data-aiuto="magazzino.inventario-reparto">＋ Inventario di reparto</Button>
             {/* dal 16/10/2026 anche il magazziniere */}
             <Button size="md" variant="light" color="green" onClick={() => navigate('/magazzino/nuovo/giacenza_iniziale')} data-aiuto="magazzino.giacenza-iniziale">＋ Giacenza iniziale</Button>
           </Group>

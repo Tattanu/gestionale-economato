@@ -499,6 +499,7 @@ export const CAPITOLI: Capitolo[] = [
             ['Carico da fattura', 'Creato dalla pagina della fattura, uno per data di arrivo; qui si consulta', 'Magazziniere, economo (dalla fattura)'],
             ['Giacenza iniziale', 'Rimanenze di inizio stagione, con il costo', 'Magazziniere, economo'],
             ['Carico manuale', 'Merce entrata senza fattura da importare', 'Economo'],
+            ['Inventario di reparto', 'Merce rimasta in un reparto, solo informativa: serve al consumo reale', 'Economo e magazziniere'],
             ['Inventario del magazzino', 'Conteggio della merce, completo o parziale, riferito a data e ora: le differenze vanno sulle perdite', 'Magazziniere ed economo contano; chiude l\'economo'],
             ['Reso dal reparto', 'Merce che un reparto riporta al magazzino: rientra al costo con cui era uscita, lo speso del reparto cala nel giorno del reso', 'Magazziniere, economo'],
             ['DDT di reso al fornitore', 'Merce restituita al fornitore: esce dal magazzino senza essere consumo dei reparti', 'Magazziniere, economo'],
@@ -607,6 +608,23 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'Se dopo la chiusura si registra un movimento con una data precedente (per esempio uno spostamento dimenticato), la differenza si ricalcola da sola. L\'economo può correggere un conteggio anche dopo la chiusura, o **riaprire** l\'inventario: finché è aperto le sue differenze non contano.' },
           { tipo: 'attenzione', testo: 'Lo stesso articolo contato in due punti del magazzino: scrivi il totale. Se due dispositivi lo scrivono insieme, vale l\'ultimo arrivato (resta nel registro).' },
           { tipo: 'esempio', titolo: 'Inventario delle bevande', testo: 'Alle 15:00 apri un inventario delle sole bevande. L\'acqua ha teorica 120 bottiglie, ne conti 114: ammanco di 6 a 0,25 € = 1,50 € sulle perdite. Il tè freddo ha teorica 30, ne conti 32: eccedenza di 2 all\'ultimo costo 0,60 € = 1,20 € che riduce le perdite. Alle 15:30 il bar prende altra acqua: è dopo l\'ora dell\'inventario e non cambia il conteggio.' },
+        ],
+      },
+      {
+        id: 'inventario-reparto',
+        titolo: 'Inventario di reparto',
+        blocchi: [
+          { tipo: 'p', testo: 'L\'**inventario di reparto** registra la merce rimasta in un reparto (cucina, bar…). È **facoltativo e solo informativo**: non cambia giacenze né budget e serve a calcolare il **consumo reale**. Di solito lo conta il personale del reparto (cuoco, barista) su richiesta dell\'economo, che lo controlla e lo scrive; lo possono scrivere e chiudere economo e magazziniere.' },
+          { tipo: 'passi', voci: [
+            '«＋ Inventario di reparto» (pagina Magazzino, pagina principale o barra di ricerca).',
+            'Scegli il **reparto**, la **data e l\'ora del conteggio** (la merce arrivata dopo non è compresa) e chi ha contato. «Apri inventario di reparto».',
+            'L\'elenco propone la merce arrivata al reparto dall\'inventario precedente (il primo: negli ultimi 30 giorni) e quella contata la volta prima. Scrivi la quantità (anche 0) e premi Invio: si registra subito, anche senza rete.',
+            'Merce trovata ma non in elenco: «＋ Articolo trovato nel reparto ma non nell\'elenco».',
+            '«Chiudi inventario». Per correggere: «Riapri per correggere», poi richiudi.',
+          ] },
+          { tipo: 'p', testo: 'Ogni riga mostra l\'inventario precedente, quanto è arrivato al reparto (spostamenti meno resi), la quantità contata con il suo valore all\'ultimo costo d\'acquisto e il **consumo reale** = precedente + arrivati − contata. Il primo inventario di un reparto non ha consumo: si vede dal secondo, e nella pagina «Consumo dei reparti».' },
+          { tipo: 'attenzione', testo: 'Senza inventario tutto ciò che arriva al reparto risulta consumato. Un articolo non contato vale zero: alla chiusura l\'avviso ricorda quanti articoli non sono stati contati.' },
+          { tipo: 'esempio', titolo: 'Bar', testo: 'Inventario del bar il 1° luglio: 10 bottiglie di sciroppo. Nel mese arrivano 40 bottiglie e ne tornano 2. Inventario del 31 luglio: 8 bottiglie. Consumo reale = 10 + 40 − 2 − 8 = 40 bottiglie; nel budget sono andate 38 bottiglie (trasferito netto).' },
         ],
       },
       {
@@ -976,6 +994,20 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'esempio', titolo: 'Sistemare lo speso non attribuito', testo: '«Vedi i documenti da attribuire» → apri un documento → scegli la destinazione sulle righe → «Salva modifiche» → «Indietro»: il documento sparisce dall\'elenco e il Report si aggiorna.' },
         ],
       },
+      {
+        id: 'consumo-reparti',
+        titolo: 'Consumo reale dei reparti',
+        blocchi: [
+          { tipo: 'p', testo: 'La pagina **«Consumo dei reparti»** (menu, pagina principale o barra di ricerca) mostra per ogni reparto e articolo, nel periodo scelto: **consumo reale = inventario di reparto iniziale + trasferito − resi − inventario finale**. Accanto c\'è il **trasferito netto**, cioè lo speso che va nel budget.' },
+          { tipo: 'elenco', voci: [
+            'Inventario iniziale: l\'ultimo inventario di reparto **chiuso prima** del periodo; finale: l\'ultimo chiuso **fino alla fine** del periodo.',
+            '**Senza inventari** di reparto tutto il trasferito risulta consumato. Un articolo non contato in un inventario vale zero.',
+            'Valori: trasferito e resi al costo FIFO/FEFO (quello del budget), merce contata all\'ultimo costo d\'acquisto.',
+            '«Scorta nel reparto €» = trasferito netto − consumo: positivo vuol dire che il reparto ha accumulato merce già spesa nel budget ma non ancora consumata.',
+          ] },
+          { tipo: 'attenzione', testo: 'È solo informativo: il budget e il costo pasto restano calcolati sul trasferito (trasferito = consumato). Un consumo negativo indica merce trovata nel reparto senza che risulti arrivata: controlla il conteggio o uno spostamento mancante.' },
+        ],
+      },
     ],
   },
 
@@ -1201,6 +1233,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Inventario di reparto (facoltativo, solo informativo) e pagina «Consumo dei reparti»: consumo reale = inventario iniziale + trasferito − resi − inventario finale, accanto al trasferito'],
             ['03/12/2026', 'Inventario del magazzino centrale, completo o parziale, riferito a data e ora, con la giacenza teorica durante il conteggio; alla chiusura (economo) le differenze vanno su «Perdite e distruzioni»'],
             ['03/12/2026', 'Reso dal reparto al magazzino centrale: la merce rientra al costo con cui era uscita (spostamento d’origine proposto dal programma) e lo speso del reparto cala nel giorno del reso'],
             ['03/12/2026', 'Smartphone: interfaccia compatta e distinta da quella del tablet (misure ridotte, barra in alto su una riga, menu compatto, campi a tutta larghezza, tabelle come schede, barre nascoste mentre si scrive, finestre a tutto schermo)'],
@@ -1223,7 +1256,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Inventari dei reparti (consumo reale), report del forfait di pre-apertura.',
+            'Report del forfait di pre-apertura.',
           ] },
         ],
       },

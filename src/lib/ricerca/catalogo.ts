@@ -38,6 +38,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'f-ddt', gruppo: 'Funzioni', titolo: 'Carico da DDT', descrizione: 'Merce arrivata con il documento di trasporto, prima della fattura', link: '/magazzino/nuovo/carico_ddt', parole: 'bolla documento di trasporto arrivo merce entrata consegna fornitore', se: movimenta },
     { chiave: 'f-reso', gruppo: 'Funzioni', titolo: 'Reso al fornitore (DDT di reso)', descrizione: 'Merce restituita al fornitore, poi abbinata alla nota di credito', link: '/magazzino/nuovo/reso_fornitore', parole: 'reso restituzione rendere fornitore non conforme uscita ddt', se: movimenta },
     { chiave: 'f-reso-reparto', gruppo: 'Funzioni', titolo: 'Reso dal reparto', descrizione: 'Merce che un reparto riporta al magazzino centrale: rientra al costo con cui era uscita', link: '/magazzino/nuovo/reso_reparto', parole: 'reso rientro restituzione riportare ritorno reparto cucina bar magazzino avanzo', se: movimenta },
+    { chiave: 'f-inventario-reparto', gruppo: 'Funzioni', titolo: 'Inventario di reparto', descrizione: 'Scrivi la merce contata in un reparto (cucina, bar…): serve al consumo reale', link: '/magazzino/nuovo/inventario_reparto', parole: 'inventario reparto cucina bar conta consumo reale rimanenze', se: movimenta },
     { chiave: 'f-inventario', gruppo: 'Funzioni', titolo: 'Inventario del magazzino', descrizione: 'Conta la merce del magazzino centrale (tutto o in parte): le differenze vanno sulle perdite', link: '/magazzino/nuovo/inventario', parole: 'inventario conta contare conteggio giacenza differenza ammanco eccedenza rettifica fine stagione chiusura', se: movimenta },
     { chiave: 'f-distruzione', gruppo: 'Funzioni', titolo: 'Distruzione merce', descrizione: 'Merce scaduta, avariata o rotta, con il motivo: va sulle perdite', link: '/magazzino/nuovo/distruzione', parole: 'distruggere eliminare scaduto avariato rotto perdita buttare smaltimento', se: movimenta },
     { chiave: 'f-giacenza', gruppo: 'Funzioni', titolo: 'Giacenza iniziale', descrizione: 'Rimanenze di inizio stagione, con il costo', link: '/magazzino/nuovo/giacenza_iniziale', parole: 'inventario apertura rimanenze entrata', se: movimenta },
@@ -63,6 +64,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'p-magazzino', gruppo: 'Pagine', titolo: 'Magazzino · documenti', descrizione: 'Tutti i movimenti: spostamenti, scarichi, carichi, DDT', link: '/magazzino', parole: 'documenti movimenti' },
     { chiave: 'p-fatture', gruppo: 'Pagine', titolo: 'Fatture', descrizione: 'Fatture e note di credito importate', link: '/fatture' },
     { chiave: 'p-listini', gruppo: 'Pagine', titolo: 'Listini', descrizione: 'Prezzi dei fornitori e storico prezzi', link: '/listini' },
+    { chiave: 'p-consumo-reparti', gruppo: 'Pagine', titolo: 'Consumo dei reparti', descrizione: 'Consumo reale di ogni reparto: inventario iniziale + trasferito − resi − inventario finale', link: '/consumo-reparti', parole: 'consumo reale reparto cucina bar inventario di reparto scorta consumato' },
     { chiave: 'p-giacenze', gruppo: 'Pagine', titolo: 'Giacenze', descrizione: 'Quanta merce c\'è in magazzino e quanto vale', link: '/giacenze', parole: 'scorte inventario valore magazzino' },
     { chiave: 'p-storia', gruppo: 'Pagine', titolo: 'Storia articolo', descrizione: 'Entrate, uscite e giacenza di un articolo', link: '/storia', parole: 'movimenti articolo' },
     { chiave: 'p-presenze', gruppo: 'Pagine', titolo: 'Presenze', descrizione: 'Presenze per giorno e per pasto', link: '/presenze' },
@@ -81,7 +83,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
 
 // pagina della Guida (e prefisso dei suggerimenti) → indirizzo
 const PAGINA: Record<string, string> = {
-  principale: '/', report: '/report', magazzino: '/magazzino', documento: '/magazzino', giacenze: '/giacenze', storia: '/storia',
+  principale: '/', report: '/report', 'consumo-reparti': '/consumo-reparti', magazzino: '/magazzino', documento: '/magazzino', giacenze: '/giacenze', storia: '/storia',
   presenze: '/presenze', budget: '/budget', articoli: '/articoli', articolo: '/articoli', fatture: '/fatture', fattura: '/fatture',
   carico: '/fatture', nota: '/fatture', listini: '/listini', categorie: '/categorie', reparti: '/reparti', strutture: '/strutture',
   utenti: '/utenti', registro: '/registro', respinti: '/respinti', ddt: '/magazzino/nuovo/carico_ddt', manuale: '/manuale',

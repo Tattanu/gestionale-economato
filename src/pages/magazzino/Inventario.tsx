@@ -9,7 +9,6 @@ import {
   SegmentedControl,
   SimpleGrid,
   Stack,
-  Table,
   Text,
   TextInput,
   Textarea,
@@ -20,6 +19,7 @@ import { useQuery } from '@powersync/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CercaArticolo, type ArticoloScelto } from '../../components/CercaArticolo';
+import { TabellaDati, type Colonna } from '../../components/TabellaDati';
 import { calcolaRiga, leggiAmbito, perCampoDataOra, riepiloga, type Ambito, type Calcolo, type ConteggioDb } from '../../lib/calcoli/inventario';
 import { Big, daDatabase, leggiInput } from '../../lib/decimale';
 import { TIPI_DOCUMENTO } from '../../lib/dominio';
@@ -200,7 +200,7 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
                       ELSE -rd.quantita_uscita END)
                 * (CASE WHEN d.numero IS NULL THEN (CASE WHEN dopo THEN 0 ELSE 1 END) ELSE (CASE WHEN dopo THEN -1 ELSE 0 END) END)) AS correzione
        FROM (SELECT d.*, (d.data > ?3 OR (d.data = ?3 AND julianday(coalesce(d.ora_riferimento, d.creato_il)) > julianday(?4))) AS dopo
-               FROM documenti d WHERE d.struttura_id = ?1 AND d.annullato = 0 AND d.id <> ?2
+               FROM documenti d WHERE d.struttura_id = ?1 AND d.annullato = 0 AND d.id <> ?2 AND d.tipo <> 'inventario_reparto'
                  AND (d.tipo <> 'inventario' OR d.stato = 'chiuso')) d
        JOIN righe_documento rd ON rd.documento_id = d.id
        LEFT JOIN valorizzazioni v ON v.id = rd.id
@@ -218,7 +218,6 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
   const puoScrivere = gestisceStruttura || ruolo === 'magazziniere';
   const sola = !puoScrivere || Boolean(doc.annullato) || (chiuso && !gestisceStruttura);
   const [vista, setVista] = useState<Vista>('tutti');
-  const [cerca, setCerca] = useState('');
   const [scritti, setScritti] = useState<Record<string, string>>({});
   const [aggiunti, setAggiunti] = useState<ArticoloScelto[]>([]);
   const [conferma, setConferma] = useState<'chiudi' | 'riapri' | null>(null);
@@ -247,10 +246,8 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
     [elenco, correzione, perArticolo, chiuso],
   );
   const riepilogo = riepiloga([...calcoli.values()]);
-  const t = cerca.trim().toLowerCase();
   const visibili = elenco.filter((a) => {
     const c = calcoli.get(a.id)!;
-    if (t && !`${a.codice} ${a.descrizione} ${a.categoria ?? ''}`.toLowerCase().includes(t)) return false;
     if (vista === 'da_contare') return !c.contata;
     if (vista === 'contati') return Boolean(c.contata);
     if (vista === 'differenze') return Boolean(c.differenza && !c.differenza.eq(0));
@@ -345,6 +342,8 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
     <TextInput
       aria-label={`Contato ${a.codice}`}
       data-testid={`conta-${a.codice}`}
+      data-conta
+      onClick={(e) => e.stopPropagation()}
       ref={(el) => { if (el) campi.current.set(a.id, el); else campi.current.delete(a.id); }}
       value={scritti[a.id] ?? testoQuantita(c.contata)}
       placeholder="da contare"
@@ -356,11 +355,10 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       onKeyDown={(e) => {
         if (e.key !== 'Enter') return;
         e.preventDefault();
-        // Invio: si registra e si passa all'articolo successivo dell'elenco
-        const i = visibili.findIndex((x) => x.id === a.id);
-        const dopo = visibili[i + 1];
-        if (dopo) setDaFuoco(dopo.id);
-        else e.currentTarget.blur();
+        // Invio: si registra e si passa al campo successivo, nell'ordine in cui la tabella mostra le righe
+        const tutti = [...document.querySelectorAll<HTMLInputElement>('input[data-conta]')];
+        const dopo = tutti[tutti.indexOf(e.currentTarget) + 1];
+        if (dopo) { dopo.focus(); dopo.select(); } else e.currentTarget.blur();
       }}
       rightSection={<Text size="xs" c="dimmed">{a.um_uscita}</Text>}
       rightSectionWidth={40}
@@ -368,6 +366,30 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       size="sm"
     />
   );
+
+  const colonne: Colonna<ArticoloInv>[] = [
+    { chiave: 'codice', titolo: 'Codice', valore: (a) => a.codice, nowrap: true },
+    { chiave: 'descrizione', titolo: 'Descrizione', valore: (a) => a.descrizione },
+    { chiave: 'categoria', titolo: 'Categoria', valore: (a) => a.categoria, filtro: 'elenco' },
+    {
+      chiave: 'teorica', titolo: 'Teorica', tipo: 'quantita', valore: (a) => calcoli.get(a.id)!.teorica.toString(),
+      aiuto: 'Giacenza teorica all’ora di riferimento, secondo i documenti.',
+      mostra: (a) => <Text span size="sm" style={{ whiteSpace: 'nowrap' }} data-testid={`teorica-${a.codice}`}>{fQuantita(calcoli.get(a.id)!.teorica)} {a.um_uscita}</Text>,
+    },
+    {
+      chiave: 'contata', titolo: 'Contata', valore: (a) => calcoli.get(a.id)!.contata?.toString() ?? null,
+      testo: (a) => (calcoli.get(a.id)!.contata ? fQuantita(calcoli.get(a.id)!.contata) : ''),
+      mostra: (a) => campoConta(a, calcoli.get(a.id)!),
+    },
+    {
+      chiave: 'differenza', titolo: 'Differenza', tipo: 'quantita', valore: (a) => calcoli.get(a.id)!.differenza?.toString() ?? null,
+      mostra: (a) => <span data-testid={`differenza-${a.codice}`}><ColoreDifferenza c={calcoli.get(a.id)!} um={a.um_uscita} /></span>,
+    },
+    {
+      chiave: 'valore', titolo: 'Valore differenza', tipo: 'euro', valore: (a) => calcoli.get(a.id)!.valore?.toFixed(2) ?? null, nascosta: true,
+      aiuto: 'Negativo = ammanco. Da aperto è una stima all’ultimo costo.',
+    },
+  ];
 
   return (
     <Stack maw={1100}>
@@ -431,7 +453,6 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
             onScelto={(a) => {
               setAggiunti((x) => (x.some((y) => y.id === a.id) ? x : [a, ...x]));
               setVista('tutti');
-              setCerca('');
               setDaFuoco(a.id);
             }}
           />
@@ -439,7 +460,6 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       )}
 
       <Group wrap="wrap" align="end">
-        <TextInput label="Cerca" placeholder="codice, descrizione, categoria" value={cerca} onChange={(e) => setCerca(e.currentTarget.value)} w={telefono ? '100%' : 260} />
         <SegmentedControl
           value={vista}
           onChange={(v) => setVista(v as Vista)}
@@ -453,52 +473,17 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
         />
       </Group>
 
-      {telefono ? (
-        <Stack gap="xs">
-          {visibili.map((a) => {
-            const c = calcoli.get(a.id)!;
-            return (
-              <Paper key={a.id} withBorder p="xs" data-testid="riga-inventario">
-                <Text size="sm" fw={600}>{a.codice} · {a.descrizione}</Text>
-                <Group justify="space-between" wrap="nowrap" mt={4}>
-                  <Text size="xs" c="dimmed">Teorica {fQuantita(c.teorica)} {a.um_uscita}</Text>
-                  <ColoreDifferenza c={c} um={a.um_uscita} />
-                </Group>
-                <div style={{ marginTop: 4 }}>{campoConta(a, c)}</div>
-              </Paper>
-            );
-          })}
-        </Stack>
-      ) : (
-        <Table striped withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Codice</Table.Th>
-              <Table.Th>Descrizione</Table.Th>
-              <Table.Th>Categoria</Table.Th>
-              <Table.Th ta="right" data-aiuto="inventario.teorica">Teorica</Table.Th>
-              <Table.Th>Contata</Table.Th>
-              <Table.Th>Differenza</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {visibili.map((a) => {
-              const c = calcoli.get(a.id)!;
-              return (
-                <Table.Tr key={a.id} data-testid="riga-inventario">
-                  <Table.Td>{a.codice}</Table.Td>
-                  <Table.Td>{a.descrizione}</Table.Td>
-                  <Table.Td>{a.categoria ?? ''}</Table.Td>
-                  <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }} data-testid={`teorica-${a.codice}`}>{fQuantita(c.teorica)} {a.um_uscita}</Table.Td>
-                  <Table.Td>{campoConta(a, c)}</Table.Td>
-                  <Table.Td data-testid={`differenza-${a.codice}`}><ColoreDifferenza c={c} um={a.um_uscita} /></Table.Td>
-                </Table.Tr>
-              );
-            })}
-          </Table.Tbody>
-        </Table>
-      )}
-      {visibili.length === 0 && <Text c="dimmed">Nessun articolo da mostrare.</Text>}
+      <TabellaDati
+        titolo={`Inventario del magazzino · ${dataOra(doc.ora_riferimento)}`}
+        id="inventario-magazzino"
+        colonne={colonne}
+        righe={visibili}
+        chiave={(a) => a.id}
+        limite={5000}
+        minWidth={900}
+        contesto={[`Riferito al ${dataOra(doc.ora_riferimento)}`, `Cosa si conta: ${descriviAmbito}`]}
+        vuoto="Nessun articolo da mostrare."
+      />
 
       <Modal opened={conferma !== null} onClose={() => setConferma(null)} title={conferma === 'chiudi' ? 'Chiudere l\'inventario?' : 'Riaprire l\'inventario?'}>
         {conferma === 'chiudi' ? (

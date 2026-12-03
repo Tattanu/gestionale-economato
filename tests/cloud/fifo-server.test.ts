@@ -343,6 +343,28 @@ describe.skipIf(!attivo)('FIFO/FEFO sul server (database di prova)', () => {
     expect((await giacenza('TSTB', a)).quantita).toBe(7);
   });
 
+  it('inventario di reparto: non tocca giacenze né valorizzazioni; valore all’ultimo costo; si conta anche zero (Fase 4c)', async () => {
+    const a = await articolo('INVR');
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 30 }]);
+    await documento('TSTB', 'spostamento', '2026-06-02', [{ articolo_id: a, quantita: 4, unita: 'KG' }]);
+    const prima = await giacenza('TSTB', a);
+    expect(prima).toEqual({ quantita: 6, valore: 18 });
+    // senza reparto non si registra
+    await expect(documento('TSTB', 'inventario_reparto', '2026-01-01', [], { ora_riferimento: '2026-06-03T08:00:00Z' })).rejects.toThrow(/documenti_check/);
+    const inv = await documento('TSTB', 'inventario_reparto', '2026-01-01',
+      [{ articolo_id: a, quantita: 1.5, unita: 'KG', importo: 999 }, { articolo_id: a, quantita: 0, unita: 'KG' }],
+      { ora_riferimento: '2026-06-03T08:00:00Z', stato: 'chiuso', reparto_id: reparti.TSTB });
+    const righe = await ok(db.from('righe_documento').select('id, importo').in('id', inv.righe).order('quantita', { ascending: false }));
+    expect(righe.map((r) => r.importo)).toEqual([4.5, 0]);
+    const d = await ok(db.from('documenti').select('data, stato, reparto_id').eq('id', inv.id).single());
+    expect(d).toEqual({ data: '2026-06-03', stato: 'chiuso', reparto_id: reparti.TSTB });
+    expect((await ok(db.from('valorizzazioni').select('id').in('id', inv.righe))).length).toBe(0);
+    expect(await giacenza('TSTB', a)).toEqual(prima);
+    // correzione della quantità: il valore si ricalcola
+    await ok(db.from('righe_documento').update({ quantita: 2 }).eq('id', righe[0].id).select('id'));
+    expect((await ok(db.from('righe_documento').select('importo').eq('id', righe[0].id).single())).importo).toBe(6);
+  });
+
   it('inventario: si conta anche zero (le altre righe no); più righe dello stesso articolo si sommano', async () => {
     const a = await articolo('INV3');
     await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 5, unita: 'KG', importo: 20 }]);

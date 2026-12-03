@@ -66,6 +66,19 @@ describe.skipIf(!migrazione9)('T12 — autonomia del magazziniere (database di p
     expect((await servizio!.from('documenti').select('stato').eq('id', doc.id).single()).data!.stato).toBe('chiuso');
   });
 
+  it('inventario di reparto: il magazziniere lo apre e lo chiude da solo (Fase 4c)', async () => {
+    if ((await servizio!.from('documenti').select('stato').limit(1)).error) return;
+    const { data: reparto } = await servizio!.from('reparti').select('id').eq('struttura_id', idAlfa).limit(1).single();
+    const doc = { id: crypto.randomUUID(), struttura_id: idAlfa, tipo: 'inventario_reparto', reparto_id: reparto!.id,
+      ora_riferimento: '2026-10-16T08:00:00Z', annullato: true, motivo_annullo: 'Prova automatica dei permessi (T12): non conta', note: 'T12 inventario reparto' };
+    const r = await magazziniere.from('documenti').insert(doc);
+    if (r.error?.message.includes('documenti_tipo_check')) return; // migrazione 20 non applicata
+    expect(r.error).toBeNull();
+    expect((await magazziniere.from('documenti').update({ stato: 'chiuso' }).eq('id', doc.id)).error).toBeNull();
+    expect((await magazziniere.from('documenti').update({ stato: 'aperto' }).eq('id', doc.id)).error).toBeNull();
+    expect((await controllore.from('documenti').insert({ ...doc, id: crypto.randomUUID() })).error?.code).toBe('42501');
+  });
+
   it('i colleghi si vedono solo con nome e ruolo (l\'email non scende sui dispositivi)', async () => {
     const regole = await import('node:fs').then((fs) => fs.readFileSync('powersync/sync-streams.yaml', 'utf8'));
     const riga = regole.split('\n').find((r) => r.includes('AS colleghi'))!;

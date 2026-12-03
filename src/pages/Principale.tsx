@@ -251,6 +251,7 @@ export function Principale() {
         inventariAperti[0]
           ? { etichetta: 'Inventario in corso', descrizione: 'Continua il conteggio del magazzino', link: `/magazzino/${inventariAperti[0].id}`, crea: true, badge: 'aperto', aiuto: 'principale.inventario' }
           : { etichetta: '＋ Inventario del magazzino', descrizione: 'Conta la merce, completo o parziale', link: '/magazzino/nuovo/inventario', aiuto: 'principale.inventario' },
+        { etichetta: '＋ Inventario di reparto', descrizione: 'Scrivi la merce contata in cucina, al bar…', link: '/magazzino/nuovo/inventario_reparto', aiuto: 'principale.inventario-reparto' },
       ]
     : [];
   const entrata: Tasto[] = scrive
@@ -274,7 +275,10 @@ export function Principale() {
       { etichetta: 'Listini', descrizione: 'Prezzi dei fornitori e storico', link: '/listini' },
     ]),
   ];
-  const consultazione: Tasto[] = [{ etichetta: 'Report budget', descrizione: 'Speso, budget e costo pasto per giorno e periodo', link: '/report' }];
+  const consultazione: Tasto[] = [
+    { etichetta: 'Report budget', descrizione: 'Speso, budget e costo pasto per giorno e periodo', link: '/report' },
+    { etichetta: 'Consumo dei reparti', descrizione: 'Consumo reale tra due inventari di reparto, accanto al trasferito', link: '/consumo-reparti', aiuto: 'principale.consumo-reparti' },
+  ];
   const gestione: Tasto[] = gestisceAnagrafica
     ? [
         { etichetta: 'Articoli', descrizione: 'Anagrafica di gruppo', link: '/articoli' },

@@ -15,6 +15,7 @@ import { StatoSincronizzazione } from './StatoSincronizzazione';
 const VOCI = [
   { percorso: '/', etichetta: 'Pagina principale' },
   { percorso: '/report', etichetta: 'Report budget' },
+  { percorso: '/consumo-reparti', etichetta: 'Consumo dei reparti' },
   { percorso: '/magazzino', etichetta: 'Magazzino' },
   { percorso: '/fatture', etichetta: 'Fatture' },
   { percorso: '/listini', etichetta: 'Listini' },

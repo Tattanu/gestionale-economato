@@ -16,6 +16,7 @@ import { StoriaArticolo } from './pages/magazzino/StoriaArticolo';
 import { Presenze } from './pages/Presenze';
 import { Principale } from './pages/Principale';
 import { Report } from './pages/Report';
+import { ConsumoReparti } from './pages/ConsumoReparti';
 import { Categorie } from './pages/Categorie';
 import { Categoria } from './pages/Categoria';
 import { Registro } from './pages/Registro';
@@ -58,6 +59,7 @@ export function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Principale />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/consumo-reparti" element={<ConsumoReparti />} />
           <Route path="/magazzino" element={<Documenti />} />
           <Route path="/magazzino/nuovo/:tipo" element={<Documento />} />
           <Route path="/magazzino/:id" element={<Documento />} />

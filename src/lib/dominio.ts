@@ -34,7 +34,7 @@ export const DESTINAZIONI = [
 
 export type TipoDocumento =
   | 'spostamento' | 'scarico_consumo' | 'carico_manuale' | 'giacenza_iniziale' | 'carico_fattura' | 'carico_ddt'
-  | 'reso_fornitore' | 'distruzione' | 'reso_reparto' | 'inventario';
+  | 'reso_fornitore' | 'distruzione' | 'reso_reparto' | 'inventario' | 'inventario_reparto';
 
 export const TIPI_DOCUMENTO: Record<TipoDocumento, {
   etichetta: string; breve: string; carico: boolean; soloEconomo: boolean; descrizione: string;
@@ -107,6 +107,14 @@ export const TIPI_DOCUMENTO: Record<TipoDocumento, {
     carico: false,
     soloEconomo: false,
     descrizione: 'Conteggio della merce nel magazzino centrale, completo o parziale, riferito a una data e un’ora (il lavoro non si ferma). Lo contano economo e magazzinieri, lo chiude l’economo: le giacenze si portano alle quantità contate e la differenza va su «Perdite e distruzioni».',
+  },
+  // Fase 4c (03/12/2026): inventario di reparto, solo informativo (pagina propria: InventarioReparto.tsx)
+  inventario_reparto: {
+    etichetta: 'Inventario di reparto',
+    breve: 'Inv. reparto',
+    carico: false,
+    soloEconomo: false,
+    descrizione: 'Merce contata in un reparto (cucina, bar…), di solito dal suo personale, scritta da economo o magazziniere. Facoltativo e solo informativo: non cambia giacenze né budget, serve al consumo reale (inventario precedente + arrivato − resi − contato). Senza inventario tutto quello che arriva al reparto è consumato.',
   },
   giacenza_iniziale: {
     etichetta: 'Giacenza iniziale',

@@ -26,7 +26,7 @@ const SQL_STORIA = `
   JOIN documenti d ON d.id = rd.documento_id
   LEFT JOIN reparti r ON r.id = d.reparto_id
   LEFT JOIN valorizzazioni v ON v.id = rd.id
-  WHERE rd.articolo_id = ? AND d.struttura_id = ?`;
+  WHERE rd.articolo_id = ? AND d.struttura_id = ? AND d.tipo <> 'inventario_reparto'`;
 
 const numeroDoc = (m: Movimento) => (m.numero ? `${m.anno}/${String(m.numero).padStart(4, '0')}` : 'provvisorio');
 

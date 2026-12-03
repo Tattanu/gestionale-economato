@@ -34,6 +34,7 @@ import { ArticoloNuovoDdt, CampoFornitore, type FornitoreDdt } from './Component
 import { TRASPORTO_VUOTO, ritiroPerCampo, trasportoPerDatabase, type Trasporto } from '../../lib/dati/trasporto';
 import { CampiTrasporto, CampoMotivo, SceltaFattura } from './ComponentiReso';
 import { Inventario } from './Inventario';
+import { InventarioReparto } from './InventarioReparto';
 
 interface RigaEdit {
   id: string;
@@ -197,7 +198,9 @@ function PerditaReso({ v, salvata }: { v?: { importo: string; perdita: string | 
 export function Documento() {
   const { id, tipo: tipoNuovo } = useParams();
   const { data: tipi } = useQuery<{ tipo: string }>('SELECT tipo FROM documenti WHERE id = ?', [id ?? '']);
-  if ((id ? tipi[0]?.tipo : tipoNuovo) === 'inventario') return <Inventario id={id} />;
+  const tipo = id ? tipi[0]?.tipo : tipoNuovo;
+  if (tipo === 'inventario') return <Inventario id={id} />;
+  if (tipo === 'inventario_reparto') return <InventarioReparto id={id} />;
   return <DocumentoMovimento key={id ?? tipoNuovo} />;
 }
 
