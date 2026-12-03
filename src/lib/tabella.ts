@@ -32,6 +32,8 @@ export interface Colonna<T> {
   spareggio?: (r: T) => Valore;
   /** Nascosta finché l'utente non la mostra con «Colonne». */
   nascosta?: boolean;
+  /** Sul telefono la scheda la mostra anche vuota (es. il campo dove scrivere la quantità contata). */
+  sempre?: boolean;
 }
 
 export type Filtro =

@@ -377,7 +377,7 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       mostra: (a) => <Text span size="sm" style={{ whiteSpace: 'nowrap' }} data-testid={`teorica-${a.codice}`}>{fQuantita(calcoli.get(a.id)!.teorica)} {a.um_uscita}</Text>,
     },
     {
-      chiave: 'contata', titolo: 'Contata', valore: (a) => calcoli.get(a.id)!.contata?.toString() ?? null,
+      chiave: 'contata', titolo: 'Contata', sempre: true, valore: (a) => calcoli.get(a.id)!.contata?.toString() ?? null,
       testo: (a) => (calcoli.get(a.id)!.contata ? fQuantita(calcoli.get(a.id)!.contata) : ''),
       mostra: (a) => campoConta(a, calcoli.get(a.id)!),
     },

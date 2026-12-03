@@ -54,6 +54,13 @@ test('inventario di reparto: consumo reale dal precedente, chiude il magazzinier
   await expect(page.getByTestId('stato-inventario')).toHaveText('Aperto');
   const campo = page.getByTestId(`conta-${codice}`);
   await expect(campo).toBeVisible({ timeout: 30_000 });
+  // sul telefono le righe sono schede: il campo dove scrivere deve esserci anche prima di contare (03/12/2026)
+  const schermo = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId('tabella-schede')).toBeVisible();
+  await expect(campo).toBeVisible();
+  await page.setViewportSize(schermo);
+  await expect(campo).toBeVisible();
   await campo.fill('3');
   await campo.press('Enter');
   // solo l'articolo contato entra nel consumo finché l'inventario è aperto

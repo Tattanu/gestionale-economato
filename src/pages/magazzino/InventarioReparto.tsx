@@ -338,7 +338,7 @@ function SchedaInventarioReparto({ doc }: { doc: DocReparto }) {
       aiuto: 'Spostato dal magazzino al reparto meno i resi, dall\'inventario precedente (il primo: negli ultimi 30 giorni) all\'ora di questo conteggio.',
     },
     {
-      chiave: 'contata', titolo: 'Contata', valore: (r) => (r.contata ? r.contata.toString() : null),
+      chiave: 'contata', titolo: 'Contata', sempre: true, valore: (r) => (r.contata ? r.contata.toString() : null),
       testo: (r) => (r.contata ? fQuantita(r.contata) : ''),
       mostra: (r) => (
         <TextInput

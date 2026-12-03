@@ -226,7 +226,7 @@ export function TabellaDati<T>({
    *  le colonne senza titolo (pulsanti) in fondo. Le celle vuote non si mostrano. */
   const scheda = (r: T, k: string, totale = false) => {
     // senza testo la colonna non si mostra (le colonne di soli pulsanti, senza titolo, restano sempre)
-    const piene = colonne.filter((c) => !c.titolo || testoCella(c, r) !== '');
+    const piene = colonne.filter((c) => !c.titolo || c.sempre || testoCella(c, r) !== '');
     const testa = piene.filter((c) => c.titolo).slice(0, 2);
     const altre = piene.filter((c) => c.titolo && !testa.includes(c));
     const pulsanti = piene.filter((c) => !c.titolo);
