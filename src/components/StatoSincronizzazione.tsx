@@ -1,4 +1,5 @@
 import { Badge, Button, Group, Tooltip } from '@mantine/core';
+import { useTelefono } from '../lib/schermo';
 import { useQuery, useStatus } from '@powersync/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -45,6 +46,8 @@ function operazioni(n: number): string {
 
 /** Stato della sincronizzazione, sempre visibile in testata. Testo, non solo colore. */
 export function StatoSincronizzazione() {
+  // smartphone (03/12/2026): stesso stato con parole più brevi, per stare su una riga sola con la barra in alto
+  const telefono = useTelefono();
   const stato = useStatus();
   const coda = useCodaInvio();
   const inRete = useInRete();
@@ -58,15 +61,18 @@ export function StatoSincronizzazione() {
   const nonRaggiungibile = inRete && !stato.connected && !stato.connecting;
   let testo: string;
   let colore: string;
+  const inAttesa = telefono ? `${coda} in attesa di invio` : operazioni(coda);
   if (!inRete) {
-    testo = coda > 0 ? `Senza rete · ${operazioni(coda)}` : 'Senza rete · dati salvati sul dispositivo';
+    testo = coda > 0 ? `Senza rete · ${inAttesa}` : telefono ? 'Senza rete' : 'Senza rete · dati salvati sul dispositivo';
     colore = 'orange';
   } else if (!collegato) {
-    const stato_ = stato.connecting ? 'Collegamento al server…' : 'Server non raggiungibile';
-    testo = coda > 0 ? `${stato_} · ${operazioni(coda)}` : stato_;
+    const stato_ = stato.connecting
+      ? telefono ? 'Collegamento…' : 'Collegamento al server…'
+      : telefono ? 'Server assente' : 'Server non raggiungibile';
+    testo = coda > 0 ? `${stato_} · ${inAttesa}` : stato_;
     colore = stato.connecting ? 'gray' : 'orange';
   } else if (coda > 0 || stato.dataFlowStatus.uploading) {
-    testo = coda > 0 ? `Invio in corso · ${operazioni(coda)}` : 'Invio in corso';
+    testo = coda > 0 ? `${telefono ? 'Invio' : 'Invio in corso'} · ${inAttesa}` : 'Invio in corso';
     colore = 'blue';
   } else {
     testo = 'Sincronizzato';
@@ -80,9 +86,18 @@ export function StatoSincronizzazione() {
   ].filter(Boolean).join(' · ');
 
   return (
-    <Group gap="xs" wrap="wrap">
+    <Group gap={telefono ? 4 : 'xs'} wrap={telefono ? 'nowrap' : 'wrap'}>
       <Tooltip label={ultimo}>
-        <Badge color={colore} variant="light" size="lg" data-testid="stato-sync" data-coda={coda}>
+        <Badge
+          color={colore}
+          variant="light"
+          size={telefono ? 'md' : 'lg'}
+          maw={telefono ? 150 : undefined}
+          style={telefono ? { textTransform: 'none' } : undefined}
+          title={ultimo}
+          data-testid="stato-sync"
+          data-coda={coda}
+        >
           {testo}
         </Badge>
       </Tooltip>
@@ -97,11 +112,12 @@ export function StatoSincronizzazione() {
           to="/respinti"
           color="red"
           variant="filled"
-          size="lg"
+          size={telefono ? 'md' : 'lg'}
           style={{ cursor: 'pointer' }}
           data-aiuto="respinte"
         >
-          {nRespinti === 1 ? '1 operazione respinta' : `${nRespinti} operazioni respinte`} · vedi
+          {telefono ? `${nRespinti} respint${nRespinti === 1 ? 'a' : 'e'}` : nRespinti === 1 ? '1 operazione respinta' : `${nRespinti} operazioni respinte`}
+          {!telefono && ' · vedi'}
         </Badge>
       )}
     </Group>

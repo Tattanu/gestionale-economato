@@ -1,5 +1,5 @@
 import {
-  ActionIcon, Badge, Button, Checkbox, Group, MultiSelect, Popover, Stack, Table, Text, TextInput, Title, UnstyledButton,
+  ActionIcon, Badge, Button, Checkbox, Group, MultiSelect, Paper, Popover, Select, Stack, Table, Text, TextInput, Title, UnstyledButton,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router';
 import { etichettaRuolo } from '../lib/dominio';
 import { esportaExcel, esportaPdf } from '../lib/esporta';
 import { useLayoutTabella } from '../lib/preferenze';
+import { useTelefono } from '../lib/schermo';
 import { useSessione } from '../lib/sessione';
 import {
   NUMERICI,
@@ -81,6 +82,8 @@ export function TabellaDati<T>({
   evidenzia,
 }: Props<T>) {
   const { struttura, profilo, ruolo } = useSessione();
+  // smartphone (03/12/2026): righe come schede, niente scorrimento di lato
+  const telefono = useTelefono();
   const [cerca, setCerca] = useState('');
   const [filtri, setFiltri] = useState<Record<string, Filtro>>({});
   const [mostraFiltri, setMostraFiltri] = useState(false);
@@ -105,7 +108,7 @@ export function TabellaDati<T>({
   const daEvidenziare = parametri.get('evidenzia');
   const [lampo, setLampo] = useState<string | null>(null);
   const giaEvidenziata = useRef<string | null>(null);
-  const rigaLampo = useRef<HTMLTableRowElement | null>(null);
+  const rigaLampo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!daEvidenziare || giaEvidenziata.current === daEvidenziare) return;
     const i = filtrate.findIndex((r) => chiave(r) === daEvidenziare);
@@ -218,6 +221,59 @@ export function TabellaDati<T>({
     );
   };
 
+  const valore = (c: Colonna<T>, r: T) => (c.mostra ? c.mostra(r) : testoCella(c, r));
+  /** Smartphone: una riga = una scheda. In grassetto le prime due colonne, sotto le altre come «titolo valore»;
+   *  le colonne senza titolo (pulsanti) in fondo. Le celle vuote non si mostrano. */
+  const scheda = (r: T, k: string, totale = false) => {
+    // senza testo la colonna non si mostra (le colonne di soli pulsanti, senza titolo, restano sempre)
+    const piene = colonne.filter((c) => !c.titolo || testoCella(c, r) !== '');
+    const testa = piene.filter((c) => c.titolo).slice(0, 2);
+    const altre = piene.filter((c) => c.titolo && !testa.includes(c));
+    const pulsanti = piene.filter((c) => !c.titolo);
+    const lampeggia = lampo === k;
+    return (
+      <Paper
+        key={k}
+        withBorder
+        px="xs"
+        py={6}
+        className={lampeggia ? 'scheda-riga riga-lampo' : 'scheda-riga'}
+        ref={lampeggia ? (el: HTMLDivElement | null) => { rigaLampo.current = el; } : undefined}
+        data-testid={lampeggia ? 'riga-lampo' : 'scheda-riga'}
+        onClick={onRiga && !totale ? () => onRiga(r) : undefined}
+        style={{
+          ...(onRiga && !totale ? { cursor: 'pointer' } : {}),
+          ...(evidenzia?.(r) ? { backgroundColor: 'var(--mantine-color-orange-light)' } : {}),
+          ...(totale ? { borderWidth: 2 } : {}),
+        }}
+      >
+        <Group gap={6} wrap="wrap" fw={700} fz="sm">
+          {totale && <span>Totale</span>}
+          {testa.map((c, i) => (
+            <span key={c.chiave}>{i > 0 && <Text span c="dimmed" fz="sm">· </Text>}{valore(c, r)}</span>
+          ))}
+        </Group>
+        {altre.length > 0 && (
+          <Group gap="2px 12px" wrap="wrap" mt={2}>
+            {altre.map((c) => (
+              <Text key={c.chiave} className="campo-scheda" fz="sm" fw={totale ? 700 : undefined} lineClamp={testoCella(c, r).length > 70 ? 2 : undefined}
+                style={testoCella(c, r).length > 40 ? { flexBasis: '100%' } : undefined}>
+                <Text span c="dimmed" fz="xs">{c.titolo} </Text>
+                <span className="valore-scheda">{valore(c, r)}</span>
+              </Text>
+            ))}
+          </Group>
+        )}
+        {pulsanti.length > 0 && (
+          <Group gap={6} mt={4} onClick={(e) => e.stopPropagation()}>
+            {pulsanti.map((c) => <span key={c.chiave}>{valore(c, r)}</span>)}
+          </Group>
+        )}
+      </Paper>
+    );
+  };
+  const ordinabili = colonne.filter((c) => !c.soloVideo && c.titolo);
+
   const cella = (c: Colonna<T>, r: T) => {
     const w = larghezza(c);
     const unaRiga = c.nowrap || destra(c) || c.tipo === 'data' || c.tipo === 'dataOra';
@@ -227,7 +283,7 @@ export function TabellaDati<T>({
           ...(unaRiga ? { whiteSpace: 'nowrap' } : {}),
           ...(w ? { maxWidth: w, overflow: 'hidden', textOverflow: 'ellipsis', overflowWrap: 'anywhere' } : {}),
         }}>
-        {c.mostra ? c.mostra(r) : testoCella(c, r)}
+        {valore(c, r)}
       </Table.Td>
     );
   };
@@ -237,20 +293,21 @@ export function TabellaDati<T>({
       {titoloVisibile && (
         <Title order={3} data-aiuto={aiuto ? '' : undefined} data-aiuto-titolo={titolo} data-aiuto-testo={aiuto}>{titolo}</Title>
       )}
-      <Group justify="space-between" wrap="wrap" gap="xs">
-        <Group wrap="wrap" gap="xs" style={{ flex: '1 1 320px' }}>
+      <Group justify={telefono ? "flex-start" : "space-between"} wrap="wrap" gap="xs">
+        {/* sullo smartphone i due gruppi si sciolgono: ricerca su una riga, tutti i pulsanti insieme sotto */}
+        <Group wrap="wrap" gap="xs" style={telefono ? { display: 'contents' } : { flex: '1 1 320px' }}>
           <TextInput placeholder="Cerca nella tabella" value={cerca} onChange={(e) => setCerca(e.currentTarget.value)}
-            aria-label={`Cerca in ${titolo}`} style={{ flex: '1 1 200px' }} data-aiuto="tabella.cerca" />
-          <Button variant={mostraFiltri ? 'filled' : 'light'} color="violet" onClick={() => setMostraFiltri((m) => !m)} data-aiuto="tabella.filtri"
+            aria-label={`Cerca in ${titolo}`} style={{ flex: '1 1 200px' }} data-aiuto="tabella.cerca" size={telefono ? 'xs' : undefined} />
+          <Button size={telefono ? 'xs' : undefined} variant={mostraFiltri ? 'filled' : 'light'} color="violet" onClick={() => setMostraFiltri((m) => !m)} data-aiuto="tabella.filtri"
             rightSection={nFiltri > 0 ? <Badge size="sm" circle>{nFiltri}</Badge> : null}>
             Filtri
           </Button>
-          {nFiltri > 0 && <Button variant="subtle" color="violet" onClick={azzera} data-aiuto="tabella.azzera">Azzera filtri</Button>}
+          {nFiltri > 0 && <Button size={telefono ? 'xs' : undefined} variant="subtle" color="violet" onClick={azzera} data-aiuto="tabella.azzera">Azzera filtri</Button>}
         </Group>
-        <Group gap="xs">
+        <Group gap="xs" style={telefono ? { display: 'contents' } : undefined}>
           <Popover width={320} position="bottom-end" shadow="md" withinPortal>
             <Popover.Target>
-              <Button variant="default" data-aiuto="tabella.colonne">⚙ Colonne</Button>
+              <Button size={telefono ? 'xs' : undefined} variant="default" data-aiuto="tabella.colonne">⚙ Colonne</Button>
             </Popover.Target>
             <Popover.Dropdown>
               <Stack gap={4}>
@@ -273,7 +330,7 @@ export function TabellaDati<T>({
                     </Group>
                   );
                 })}
-                <Text size="xs" c="dimmed">Larghezza: trascina la barretta grigia tra i titoli (doppio clic: automatica).</Text>
+                {!telefono && <Text size="xs" c="dimmed">Larghezza: trascina la barretta grigia tra i titoli (doppio clic: automatica).</Text>}
                 <Button variant="subtle" color="red" size="compact-sm" onClick={() => { setOrdineLocale(ordineIniziale); cambiaLayout({}); }}
                   data-aiuto="tabella.ripristina">
                   Ripristina come in origine
@@ -281,16 +338,69 @@ export function TabellaDati<T>({
               </Stack>
             </Popover.Dropdown>
           </Popover>
-          <Button variant="light" color="green" onClick={() => esporta('excel')} loading={esportando === 'excel'} disabled={!!esportando} data-aiuto="tabella.excel">⤓ Excel</Button>
-          <Button variant="light" color="red" onClick={() => esporta('pdf')} loading={esportando === 'pdf'} disabled={!!esportando} data-aiuto="tabella.pdf">⤓ PDF</Button>
+          <Button size={telefono ? 'xs' : undefined} variant="light" color="green" onClick={() => esporta('excel')} loading={esportando === 'excel'} disabled={!!esportando} data-aiuto="tabella.excel">⤓ Excel</Button>
+          <Button size={telefono ? 'xs' : undefined} variant="light" color="red" onClick={() => esporta('pdf')} loading={esportando === 'pdf'} disabled={!!esportando} data-aiuto="tabella.pdf">⤓ PDF</Button>
         </Group>
       </Group>
-      {aiutoBreve && (
+      {aiutoBreve && !telefono && (
         <Text size="xs" c="dimmed" mt={-4}>
           Tocca un titolo per ordinare · Filtri per restringere · Colonne per disporle a piacere · Excel e PDF esportano le righe che vedi
         </Text>
       )}
 
+      {telefono ? (
+        <Stack gap={6} data-testid="tabella-schede">
+          {/* ordinamento e filtri senza i titoli delle colonne */}
+          <Group gap={6} wrap="nowrap">
+            <Select
+              size="xs"
+              style={{ flex: 1 }}
+              aria-label="Ordina per"
+              placeholder="Ordina per…"
+              clearable
+              data={ordinabili.map((c) => ({ value: c.chiave, label: c.titolo }))}
+              value={ordine?.chiave ?? null}
+              onChange={(v) => {
+                const nuovo: Ordine | null = v ? { chiave: v, verso: ordine?.chiave === v ? ordine.verso : 'asc' } : null;
+                setOrdineLocale(nuovo);
+                cambiaLayout({ ...layout, ordine: nuovo });
+              }}
+              data-aiuto="tabella.ordina"
+            />
+            {ordine && (
+              <Button
+                size="xs"
+                variant="default"
+                aria-label="Inverti l'ordine"
+                onClick={() => {
+                  const nuovo: Ordine = { chiave: ordine.chiave, verso: ordine.verso === 'asc' ? 'desc' : 'asc' };
+                  setOrdineLocale(nuovo);
+                  cambiaLayout({ ...layout, ordine: nuovo });
+                }}
+              >
+                {ordine.verso === 'asc' ? '▲ crescente' : '▼ decrescente'}
+              </Button>
+            )}
+          </Group>
+          {mostraFiltri && (
+            <Paper withBorder p="xs">
+              <Stack gap={6}>
+                {colonne.map((c) => {
+                  const ctrl = controlloFiltro(c);
+                  return ctrl ? (
+                    <div key={c.chiave}>
+                      <Text fz="xs" fw={600}>{c.titolo}</Text>
+                      {ctrl}
+                    </div>
+                  ) : null;
+                })}
+              </Stack>
+            </Paper>
+          )}
+          {filtrate.slice(0, limite).map((r) => scheda(r, chiave(r)))}
+          {righePiede.map((r, i) => scheda(r, `piede-${i}`, true))}
+        </Stack>
+      ) : (
       <Table.ScrollContainer minWidth={minWidth}>
         <Table striped highlightOnHover={!!onRiga} verticalSpacing="xs">
           <Table.Thead>
@@ -329,7 +439,7 @@ export function TabellaDati<T>({
             {filtrate.slice(0, limite).map((r) => (
               <Table.Tr key={chiave(r)} onClick={onRiga ? () => onRiga(r) : undefined}
                 data-evidenziata={evidenzia?.(r) || undefined}
-                {...(lampo === chiave(r) ? { ref: rigaLampo, className: 'riga-lampo', 'data-testid': 'riga-lampo' } : {})}
+                {...(lampo === chiave(r) ? { ref: (el: HTMLTableRowElement | null) => { rigaLampo.current = el; }, className: 'riga-lampo', 'data-testid': 'riga-lampo' } : {})}
                 style={{
                   ...(onRiga ? { cursor: 'pointer' } : {}),
                   ...(evidenzia?.(r) ? { backgroundColor: 'var(--mantine-color-orange-light)' } : {}),
@@ -345,6 +455,7 @@ export function TabellaDati<T>({
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+      )}
 
       {filtrate.length === 0 ? (
         <Text c="dimmed">{righe.length === 0 ? vuoto : 'Nessuna riga corrisponde ai filtri.'}</Text>

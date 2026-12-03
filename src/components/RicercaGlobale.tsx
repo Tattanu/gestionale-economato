@@ -81,7 +81,8 @@ function useDati(testo: string, strutturaId: string): Risultato[] {
   ];
 }
 
-export function RicercaGlobale() {
+/** `autoFocus`: sullo smartphone la ricerca si apre in una finestra e il cursore è già nel campo. */
+export function RicercaGlobale({ autoFocus = false }: { autoFocus?: boolean } = {}) {
   const sessione = useSessione();
   const navigate = useNavigate();
   const [testo, setTesto] = useState('');
@@ -122,6 +123,7 @@ export function RicercaGlobale() {
       <Combobox.Target>
         <TextInput
           ref={campo}
+          autoFocus={autoFocus}
           value={testo}
           onChange={(e) => {
             setTesto(e.currentTarget.value);
@@ -147,7 +149,7 @@ export function RicercaGlobale() {
         />
       </Combobox.Target>
       <Combobox.Dropdown hidden={testo.trim() === ''}>
-        <Combobox.Options mah={460} style={{ overflowY: 'auto' }}>
+        <Combobox.Options mah={autoFocus ? '60dvh' : 460} style={{ overflowY: 'auto' }}>
           {risultati.length === 0 ? (
             <Combobox.Empty>Nessun risultato per «{testo}». Prova con un'altra parola.</Combobox.Empty>
           ) : (

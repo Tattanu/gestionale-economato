@@ -28,7 +28,7 @@ export interface Capitolo {
   sezioni: Sezione[];
 }
 
-export const AGGIORNATO_IL = '27/10/2026';
+export const AGGIORNATO_IL = '03/12/2026';
 
 export const CAPITOLI: Capitolo[] = [
   // ---------------------------------------------------------------------------------------------
@@ -117,6 +117,15 @@ export const CAPITOLI: Capitolo[] = [
             '**? Guida**: la spiegazione rapida della pagina in cui sei. **📖 Manuale**: questo manuale.',
             '**Aspetto**: tema chiaro, scuro o automatico (segue il dispositivo). La scelta vale solo per quel dispositivo.',
             '**Stato della sincronizzazione**: «Sincronizzato», «Senza rete», «Server non raggiungibile» o il numero di operazioni in attesa di invio.',
+          ] },
+          { tipo: 'p', testo: '**Sullo smartphone** il programma ha un aspetto suo, più compatto (tablet e PC restano come sono):' },
+          { tipo: 'elenco', voci: [
+            'la barra in alto sta su **una riga**: ☰, sigla della struttura, **←** (Indietro), **🔍** (apre la ricerca a tutto schermo) e lo stato della sincronizzazione in breve (es. «Senza rete · 2 in attesa di invio»);',
+            '**? Guida** e **Aspetto** sono nel menu ☰, in fondo, sopra «Esci»;',
+            'i campi stanno **uno sotto l’altro, a tutta larghezza**: si leggono per intero;',
+            'mentre scrivi in un campo (tastiera a schermo aperta) **la barra in alto e quella di salvataggio si nascondono**, per lasciarti vedere il resto; riappaiono appena chiudi la tastiera o tocchi fuori dal campo;',
+            'le finestre (conferme, import, articolo nuovo…) occupano tutto lo schermo;',
+            '**le tabelle diventano schede** da scorrere in verticale (niente scorrimento di lato): in grassetto i primi due dati (es. numero e data), sotto gli altri con il loro nome; i dati vuoti non compaiono. Si ordina con «Ordina per…» e il pulsante ▲/▼; «Filtri» mostra i filtri uno sotto l’altro; Colonne, Excel e PDF funzionano come sul tablet.',
           ] },
         ],
       },
@@ -1153,6 +1162,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Smartphone: interfaccia compatta e distinta da quella del tablet (misure ridotte, barra in alto su una riga, menu compatto, campi a tutta larghezza, tabelle come schede, barre nascoste mentre si scrive, finestre a tutto schermo)'],
             ['27/10/2026', 'DDT di reso al fornitore (con la nota di credito per merce resa) e distruzione motivata; budget «Perdite e distruzioni» con la regola della stagione'],
             ['27/10/2026', 'Magazzino: colonna «Documento di origine» (fattura o DDT da cui nasce il carico), cercabile per numero di fattura'],
             ['20/10/2026', 'Manuale completo (questa pagina), raggiungibile da ogni pagina e dalla barra di ricerca'],

@@ -1,8 +1,10 @@
-import { AppShell, Burger, Button, Group, NavLink, ScrollArea, Select, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, AppShell, Burger, Button, Group, Modal, NavLink, ScrollArea, Select, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
+import { useEffect } from 'react';
 import { NavLink as RouterLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { etichettaRuolo } from '../lib/dominio';
+import { useScriveSulTelefono, useTelefono } from '../lib/schermo';
 import { useSessione } from '../lib/sessione';
 import { AiutoProlungato } from './AiutoProlungato';
 import { Aspetto } from './Aspetto';
@@ -41,6 +43,16 @@ export function Layout() {
   const puoTornare = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
   const indietro = () => (puoTornare ? navigate(-1) : navigate('/'));
 
+  // smartphone (03/12/2026): barra in alto su una riga, ricerca dietro 🔍, Guida e Aspetto nel menu;
+  // mentre si scrive in un campo (tastiera a schermo aperta) la barra in alto si nasconde
+  const telefono = useTelefono();
+  const scrive = useScriveSulTelefono();
+  const [cerca, { open: apriCerca, close: chiudiCerca }] = useDisclosure();
+  // scelto un risultato della ricerca si cambia pagina: la finestra si chiude da sola
+  useEffect(() => {
+    chiudiCerca();
+  }, [posizione.pathname, posizione.search, chiudiCerca]);
+
   const voci = VOCI.filter(
     (v) => (!v.soloGestori || gestisceStruttura) && (!v.soloAmministratore || gestisceAnagrafica),
   );
@@ -56,11 +68,44 @@ export function Layout() {
   return (
     <AppShell
       // la barra di ricerca (20/10/2026): su schermi stretti va su una riga sua
-      header={{ height: { base: 158, sm: 112, lg: 64 } }}
+      header={{ height: telefono ? 52 : { base: 158, sm: 112, lg: 64 }, collapsed: scrive }}
       navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !aperto } }}
-      padding="md"
+      padding={telefono ? 'xs' : 'md'}
     >
-      <AppShell.Header px="md" py={8}>
+      <AppShell.Header px={telefono ? 'xs' : 'md'} py={telefono ? 6 : 8}>
+        {telefono ? (
+          <Group justify="space-between" wrap="nowrap" gap={6} h="100%">
+            <Group gap={6} wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
+              <Burger opened={aperto} onClick={toggle} size="sm" aria-label="Menu" />
+              {strutture.length > 0 && (
+                <Select
+                  aria-label="Struttura"
+                  data={strutture.map((s) => ({ value: s.id, label: s.codice ?? s.nome ?? '' }))}
+                  value={struttura?.id ?? null}
+                  onChange={(v) => v && scegliStruttura(v)}
+                  allowDeselect={false}
+                  size="sm"
+                  style={{ flex: '0 1 110px', minWidth: 72 }}
+                  comboboxProps={{ width: 260 }}
+                  renderOption={({ option }) => {
+                    const s = strutture.find((x) => x.id === option.value);
+                    return `${option.label}${s ? ' · ' + s.nome : ''}`;
+                  }}
+                  data-aiuto="struttura"
+                />
+              )}
+              {(puoTornare || posizione.pathname !== '/') && (
+                <ActionIcon variant="default" size="lg" onClick={indietro} aria-label="Indietro" data-aiuto="indietro">
+                  ←
+                </ActionIcon>
+              )}
+              <ActionIcon variant="default" size="lg" onClick={apriCerca} aria-label="Cerca nel programma" data-aiuto="ricerca">
+                🔍
+              </ActionIcon>
+            </Group>
+            <span data-aiuto="stato-sync" style={{ flexShrink: 0 }}><StatoSincronizzazione /></span>
+          </Group>
+        ) : (
         <Group justify="space-between" wrap="wrap" gap="xs" h="100%">
           <Group gap="sm" wrap="nowrap">
             <Burger opened={aperto} onClick={toggle} hiddenFrom="sm" size="md" aria-label="Menu" />
@@ -95,7 +140,13 @@ export function Layout() {
             <span data-aiuto="stato-sync"><StatoSincronizzazione /></span>
           </Group>
         </Group>
+        )}
       </AppShell.Header>
+      {telefono && (
+        <Modal opened={cerca} onClose={chiudiCerca} title="Cerca nel programma" fullScreen closeOnClickOutside>
+          <RicercaGlobale autoFocus />
+        </Modal>
+      )}
 
       <AppShell.Navbar p="sm">
         {/* le voci scorrono; utente ed «Esci» restano sempre visibili in fondo, anche su schermi bassi */}
@@ -110,7 +161,7 @@ export function Layout() {
                 data-aiuto={v.percorso === '/' ? 'menu.principale' : `menu${v.percorso.replace('/', '.')}`}
                 active={v.percorso === '/' ? posizione.pathname === '/' : posizione.pathname.startsWith(v.percorso)}
                 onClick={close}
-                py="md"
+                py={telefono ? 6 : 'md'}
               />
             ))}
           </Stack>
@@ -123,6 +174,12 @@ export function Layout() {
             <Text size="sm" c="dimmed">
               {etichettaRuolo(ruolo)}
             </Text>
+            {telefono && (
+              <Group gap="xs" grow>
+                <Guida />
+                <Aspetto />
+              </Group>
+            )}
             <Button variant="default" onClick={uscita} data-aiuto="esci">
               Esci
             </Button>

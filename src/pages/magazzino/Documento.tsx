@@ -1027,6 +1027,7 @@ export function Documento() {
         withBorder
         shadow="md"
         p="sm"
+        className="barra-salva"
         style={{ position: 'sticky', bottom: 8, zIndex: 5, borderColor: modificato && !sola ? 'var(--mantine-color-orange-filled)' : undefined }}
       >
         <Group justify="space-between" wrap="wrap" gap="xs">
