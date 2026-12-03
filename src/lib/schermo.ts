@@ -22,9 +22,15 @@ function apreTastiera(el: Element | null): boolean {
   return ['text', 'search', 'email', 'number', 'tel', 'password', 'url', ''].includes(el.type);
 }
 
+/** Altezza visibile della pagina: con la tastiera a schermo aperta si accorcia. */
+const altezzaVisibile = () => Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+
 /**
- * Vero mentre sullo smartphone si scrive in un campo della pagina (tastiera a schermo aperta): in quel momento la
- * barra in alto e quella di salvataggio si nascondono, per lasciare vedere i campi. Tornano appena si esce dal campo.
+ * Vero mentre sullo smartphone si scrive in un campo della pagina con la tastiera a schermo aperta: in quel momento la
+ * barra in alto e quella di salvataggio si nascondono, per lasciare vedere i campi.
+ * La tastiera si riconosce dall'altezza visibile, più bassa di almeno un quarto rispetto alla massima vista con la stessa
+ * larghezza (03/12/2026): su Android la tastiera si chiude con «indietro» lasciando il cursore nel campo, e le barre
+ * devono tornare subito (prima si guardava solo il campo attivo e «Salva» restava nascosto).
  * Aggiunge anche la classe `scrive` a <html>, usata dagli stili.
  */
 export function useScriveSulTelefono(): boolean {
@@ -35,23 +41,34 @@ export function useScriveSulTelefono(): boolean {
       setScrive(false);
       return;
     }
+    // altezza massima per larghezza dello schermo (verticale e orizzontale sono diverse)
+    const massime = new Map<number, number>();
     let attesa: number | undefined;
     const controlla = () => {
       window.clearTimeout(attesa);
       // un attimo di attesa: passando da un campo all'altro la barra non lampeggia
       attesa = window.setTimeout(() => {
+        const h = altezzaVisibile();
+        const w = window.innerWidth;
+        const max = Math.max(massime.get(w) ?? 0, h);
+        massime.set(w, max);
+        const tastiera = h < max * 0.75;
         const el = document.activeElement;
         // i campi della barra in alto non contano: nasconderla mentre ci si scrive la farebbe sparire sotto il dito
-        setScrive(apreTastiera(el) && !el?.closest('.mantine-AppShell-header'));
+        setScrive(tastiera && apreTastiera(el) && !el?.closest('.mantine-AppShell-header'));
       }, 120);
     };
     document.addEventListener('focusin', controlla);
     document.addEventListener('focusout', controlla);
+    window.addEventListener('resize', controlla);
+    window.visualViewport?.addEventListener('resize', controlla);
     controlla();
     return () => {
       window.clearTimeout(attesa);
       document.removeEventListener('focusin', controlla);
       document.removeEventListener('focusout', controlla);
+      window.removeEventListener('resize', controlla);
+      window.visualViewport?.removeEventListener('resize', controlla);
     };
   }, [telefono]);
   useEffect(() => {

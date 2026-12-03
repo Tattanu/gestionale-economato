@@ -171,7 +171,7 @@ th:last-child > .divisore-colonna {
   .barra-salva .mantine-Text-root {
     font-size: var(--mantine-font-size-sm) !important;
   }
-  /* mentre si scrive (tastiera a schermo aperta) sparisce: riappare uscendo dal campo */
+  /* mentre la tastiera a schermo è aperta sparisce: riappare appena la tastiera si chiude */
   html.scrive .barra-salva {
     display: none;
   }
