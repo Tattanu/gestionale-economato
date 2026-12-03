@@ -11,6 +11,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { StrictMode, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { AvvisoAggiornamento } from './components/AvvisoAggiornamento';
 import { QUERY_TELEFONO } from './lib/schermo';
 import { ProviderSessione } from './lib/sessione';
 
@@ -34,6 +35,7 @@ function Radice() {
   return (
     <MantineProvider theme={tema} defaultColorScheme="auto">
       <Notifications position="top-center" />
+      <AvvisoAggiornamento />
       <ProviderSessione>
         <App />
       </ProviderSessione>

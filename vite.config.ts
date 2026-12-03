@@ -8,7 +8,8 @@ export default defineConfig({
     react(),
     // PWA: l'app si installa su PC e tablet e si apre anche senza rete
     VitePWA({
-      registerType: 'autoUpdate',
+      // 03/12/2026: la versione nuova si installa solo dopo «Aggiorna ora» (components/AvvisoAggiornamento.tsx)
+      registerType: 'prompt',
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Economato',

@@ -1201,6 +1201,7 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'esempio', titolo: 'Ho fatto un documento che non dovevo fare.', testo: '«Annulla documento» con il motivo. Non si cancella, ma smette di contare.' },
           { tipo: 'esempio', titolo: 'Devo rendere merce al fornitore ma non so ancora quanto mi riconosce.', testo: 'Fai il «DDT di reso» lasciando il valore proposto (il costo). Quando arriva la nota di credito la abbini al reso: vale la nota e l\'eventuale differenza va sulle perdite.' },
           { tipo: 'esempio', titolo: 'Un cartone di uova si è rotto durante la colazione.', testo: 'Fai una «Distruzione» con motivo «Rotto o danneggiato» e, sulla riga, «Dove va il costo» = Colazione: conta come speso della colazione invece che sulle perdite.' },
+          { tipo: 'esempio', titolo: 'In basso è comparso «È disponibile una versione nuova del programma».', testo: 'Salva il lavoro in corso e tocca «Aggiorna ora»: l\'app si ricarica in pochi secondi con le novità, i dati salvati restano. Con «Più tardi» l\'avviso torna dopo mezz\'ora; la versione nuova si installa comunque alla prossima apertura dell\'app.' },
           { tipo: 'esempio', titolo: 'Perché il numero del documento dice «provvisorio»?', testo: 'Il numero lo dà il server quando il documento arriva. Senza rete resta provvisorio; con la rete arriva in pochi secondi.' },
         ],
       },
@@ -1292,6 +1293,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Avviso «È disponibile una versione nuova del programma»: l\'app controlla da sola e si aggiorna con «Aggiorna ora», senza chiuderla e riaprirla'],
             ['03/12/2026', 'Menu più semplici: ogni ruolo vede solo le pagine del suo lavoro (magazziniere: lavoro quotidiano; direzione e controllori: report, giacenze, ingredienti e allergeni). Il ricevimento vede ingredienti e allergeni in sola lettura; il controllore (anche l’F&B manager) rivede gli ingredienti dello chef'],
             ['03/12/2026', 'Allergeni dei prodotti (14 di legge, «da verificare» finché nessuno controlla la scheda tecnica), ingredienti come gruppi di prodotti equivalenti, ruoli Chef e Ricevimento con interfaccia ridotta e senza dati di costo'],
             ['03/12/2026', 'Forfait di pre-apertura nel Report budget e sulla pagina principale: speso, residuo, disponibile al giorno e proiezione, con avviso arancione se si va oltre'],
