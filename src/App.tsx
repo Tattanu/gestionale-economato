@@ -27,6 +27,8 @@ import { Strutture } from './pages/Strutture';
 import { Utenti } from './pages/Utenti';
 import { Allergeni } from './pages/Allergeni';
 import { Ingredienti } from './pages/Ingredienti';
+import { Ricetta } from './pages/Ricetta';
+import { Ricette } from './pages/Ricette';
 
 // Fase 5a: pagine di gestione (costi, magazzino, fatture…) solo per chi vede i costi; chef e ricevimento tornano alla
 // pagina principale anche se scrivono l'indirizzo a mano
@@ -96,6 +98,9 @@ export function App() {
           <Route element={<Solo se={vedeRicette} />}>
             <Route path="/allergeni" element={<Allergeni />} />
             <Route path="/ingredienti" element={<Ingredienti />} />
+            {/* Fase 5b: ricettario della struttura per stagione */}
+            <Route path="/ricette" element={<Ricette />} />
+            <Route path="/ricette/:id" element={<Ricetta />} />
           </Route>
           <Route path="/respinti" element={<Respinti />} />
           <Route path="/manuale" element={<Manuale />} />

@@ -10,6 +10,7 @@ import { TabellaDati, type Colonna } from '../components/TabellaDati';
 
 interface UtenteServer {
   id: string;
+  scrive_ricette?: boolean;
   nome: string;
   email: string;
   ruolo: Ruolo;
@@ -28,7 +29,7 @@ export function Utenti() {
     setErrore(null);
     const { data, error } = await supabase
       .from('utenti')
-      .select('id, nome, email, ruolo, tutte_le_strutture, attivo, utenti_strutture!utenti_strutture_utente_id_fkey(struttura_id, attivo)')
+      .select('id, nome, email, ruolo, tutte_le_strutture, attivo, scrive_ricette, utenti_strutture!utenti_strutture_utente_id_fkey(struttura_id, attivo)')
       .order('nome');
     if (error) setErrore(navigator.onLine ? error.message : 'La gestione utenti richiede la connessione internet.');
     else setUtenti(data as unknown as UtenteServer[]);
@@ -103,6 +104,8 @@ function SchedaUtente({ utente, onChiudi }: { utente: UtenteServer | null; onChi
     utente ? utente.utenti_strutture.filter((x) => x.attivo).map((x) => x.struttura_id) : struttura ? [struttura.id] : [],
   );
   const [attivo, setAttivo] = useState(utente?.attivo ?? true);
+  // Fase 5b: il ricevimento scrive le ricette solo con questo permesso (lo danno economo e amministratore)
+  const [scriveRicette, setScriveRicette] = useState(utente?.scrive_ricette ?? false);
   const [errore, setErrore] = useState<string | null>(null);
   const [attesa, setAttesa] = useState(false);
 
@@ -127,7 +130,7 @@ function SchedaUtente({ utente, onChiudi }: { utente: UtenteServer | null; onChi
       } else {
         const { error } = await supabase
           .from('utenti')
-          .update({ nome: nome.trim(), ruolo, tutte_le_strutture: tutte, attivo })
+          .update({ nome: nome.trim(), ruolo, tutte_le_strutture: tutte, attivo, scrive_ricette: ruolo === 'ricevimento' && scriveRicette })
           .eq('id', utente.id);
         if (error) throw error;
         if (gestisceAnagrafica && !vedeTutte && !tutte) {
@@ -185,6 +188,10 @@ function SchedaUtente({ utente, onChiudi }: { utente: UtenteServer | null; onChi
           </Stack>
         )}
         {!gestisceAnagrafica && <Text size="sm" c="dimmed">Struttura: {struttura?.nome}</Text>}
+        {utente && modificabile && ruolo === 'ricevimento' && (
+          <Switch label="Può scrivere le ricette" description="Per la segreteria che costruisce il ricettario con le ricette dello chef" data-aiuto="utenti.scrive-ricette"
+            checked={scriveRicette} onChange={(e) => setScriveRicette(e.currentTarget.checked)} />
+        )}
         {utente && modificabile && (
           <Switch label="Attivo (un utente non si cancella: si disattiva)" checked={attivo} onChange={(e) => setAttivo(e.currentTarget.checked)} />
         )}

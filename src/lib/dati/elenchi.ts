@@ -88,3 +88,15 @@ export async function creaReparto(testo: string, tipo: string, strutturaId: stri
   );
   return inserisci('reparti', utenteId, { nome, tipo, destinazioni_ammesse: '[]', attivo: 1, struttura_id: strutturaId });
 }
+
+/** Fase 5b: categorie dei piatti (antipasti, primi…), nell'ordine scelto; chi scrive le ricette ne crea di nuove. */
+export function useCategoriePiatti(): Voce[] {
+  const { data } = useQuery<{ id: string; nome: string }>('SELECT id, nome FROM categorie_piatti WHERE attivo = 1 ORDER BY ordine, nome');
+  return data.map((c) => ({ value: c.id, label: c.nome ?? '' }));
+}
+
+export async function creaCategoriaPiatto(testo: string, utenteId: string): Promise<string> {
+  const nome = pulisciVoce(testo);
+  controllaDoppione(nome, await db.getAll('SELECT nome, attivo FROM categorie_piatti'), 'la categoria');
+  return inserisci('categorie_piatti', utenteId, { nome, ordine: 100, attivo: 1 });
+}

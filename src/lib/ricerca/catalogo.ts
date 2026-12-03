@@ -68,6 +68,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'f-da-rivedere', gruppo: 'Funzioni', titolo: 'Da rivedere', descrizione: 'Quello che magazzinieri e chef hanno fatto da soli (pagina principale)', link: '/', parole: 'controllo magazziniere chef ingredienti visto', se: p.ruolo === 'economo' },
     { chiave: 'f-rivedere-ingredienti', gruppo: 'Funzioni', titolo: 'Ingredienti da rivedere', descrizione: 'Ingredienti creati o cambiati dallo chef (pagina principale)', link: '/', parole: 'controllo chef ingredienti allergeni visto revisione', se: p.ruolo === 'controllore' },
     { chiave: 'f-aggiorna', gruppo: 'Funzioni', titolo: 'Aggiornare il programma', descrizione: 'Quando c\'è una versione nuova compare l\'avviso in basso: «Aggiorna ora». Altrimenti chiudi e riapri l\'app', link: '/manuale', parole: 'aggiornamento versione nuova ricarica aggiornare app vecchia' },
+    { chiave: 'f-ricetta', gruppo: 'Funzioni', titolo: 'Nuova ricetta', descrizione: 'Nel Ricettario: «＋ Nuova ricetta» (nome, ingredienti; quantità facoltative)', link: '/ricette', parole: 'ricetta piatto nuovo scrivere aggiungere chef', se: p.scriveRicette },
     { chiave: 'f-stampa', gruppo: 'Funzioni', titolo: 'Stampare un documento in PDF', descrizione: 'Apri il documento o la fattura e premi «Stampa documento (PDF)»', link: '/magazzino', parole: 'stampa pdf firma' },
     { chiave: 'f-excel', gruppo: 'Funzioni', titolo: 'Esportare una tabella in Excel o PDF', descrizione: 'Pulsanti «Excel» e «PDF» sopra ogni tabella: righe filtrate, nell\'ordine a video', link: '/giacenze', parole: 'esporta excel pdf tabella' },
     // --- pagine ---
@@ -76,6 +77,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'p-magazzino', gruppo: 'Pagine', titolo: 'Magazzino · documenti', descrizione: 'Tutti i movimenti: spostamenti, scarichi, carichi, DDT', link: '/magazzino', parole: 'documenti movimenti' },
     { chiave: 'p-fatture', gruppo: 'Pagine', titolo: 'Fatture', descrizione: 'Fatture e note di credito importate', link: '/fatture' },
     { chiave: 'p-listini', gruppo: 'Pagine', titolo: 'Listini', descrizione: 'Prezzi dei fornitori e storico prezzi', link: '/listini' },
+    { chiave: 'p-ricette', gruppo: 'Pagine', titolo: 'Ricettario', descrizione: 'Le ricette della struttura per stagione, con gli allergeni dei piatti', link: '/ricette', parole: 'ricetta ricette piatto piatti menu buffet cucina chef semilavorato allergeni' },
     { chiave: 'p-ingredienti', gruppo: 'Pagine', titolo: 'Ingredienti', descrizione: 'Gruppi di prodotti equivalenti (es. «Panna da cucina») con i loro allergeni', link: '/ingredienti', parole: 'ingrediente ricetta marca equivalente panna allergeni' },
     { chiave: 'p-allergeni', gruppo: 'Pagine', titolo: 'Allergeni dei prodotti', descrizione: 'I 14 allergeni di ogni prodotto dalla scheda tecnica; da verificare', link: '/allergeni', parole: 'allergeni allergene glutine latte uova scheda tecnica tracce celiaco intolleranze' },
     { chiave: 'p-forfait', gruppo: 'Pagine', titolo: 'Forfait di pre-apertura', descrizione: 'Speso, residuo, disponibile al giorno e proiezione del forfait (nel Report budget)', link: '/report', parole: 'forfait pre-apertura preapertura residuo disponibile proiezione' },
@@ -102,7 +104,7 @@ const PAGINA: Record<string, string> = {
   presenze: '/presenze', budget: '/budget', articoli: '/articoli', articolo: '/articoli', fatture: '/fatture', fattura: '/fatture',
   carico: '/fatture', nota: '/fatture', listini: '/listini', categorie: '/categorie', reparti: '/reparti', strutture: '/strutture',
   utenti: '/utenti', registro: '/registro', respinti: '/respinti', ddt: '/magazzino/nuovo/carico_ddt', manuale: '/manuale',
-  allergeni: '/allergeni', ingredienti: '/ingredienti',
+  allergeni: '/allergeni', ingredienti: '/ingredienti', ricette: '/ricette', ricetta: '/ricette',
 };
 
 /** Spiegazioni della Guida e dei suggerimenti, come voci «Come si fa» (non quelle delle pagine che il ruolo non vede). */

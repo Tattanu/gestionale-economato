@@ -36,6 +36,8 @@ const utenti = new Table({
   email: column.text,
   ruolo: column.text,
   tutte_le_strutture: column.integer,
+  // Fase 5b: permesso «Può scrivere le ricette» per il ricevimento
+  scrive_ricette: column.integer,
   attivo: column.integer,
   ...traccia,
 });
@@ -130,6 +132,82 @@ const ingredienti_articoli = new Table(
     ...traccia,
   },
   { indexes: { ingrediente: ['ingrediente_id'] } },
+);
+
+// Fase 5b: categorie dei piatti e lingue dei nomi (anagrafica di gruppo)
+const categorie_piatti = new Table({
+  nome: column.text,
+  ordine: column.integer,
+  attivo: column.integer,
+  ...traccia,
+});
+
+const lingue = new Table({
+  codice: column.text,
+  nome: column.text,
+  ordine: column.integer,
+  attivo: column.integer,
+  ...traccia,
+});
+
+// Fase 5b: ricettario di struttura e stagione, ricette e loro righe
+const ricettari = new Table(
+  {
+    struttura_id: column.text,
+    anno: column.integer,
+    stato: column.text,
+    chiuso_il: column.text,
+    chiuso_da: column.text,
+    note: column.text,
+    ...traccia,
+  },
+  { indexes: { struttura: ['struttura_id'] } },
+);
+
+const ricette = new Table(
+  {
+    ricettario_id: column.text,
+    struttura_id: column.text,
+    nome: column.text,
+    nomi: column.text,
+    categoria_id: column.text,
+    porzioni: column.text,
+    procedimento: column.text,
+    allergeni_aggiunti: column.text,
+    nota_aggiunti: column.text,
+    origine_id: column.text,
+    attivo: column.integer,
+    ...traccia,
+  },
+  { indexes: { ricettario: ['ricettario_id'] } },
+);
+
+const righe_ricetta = new Table(
+  {
+    ricetta_id: column.text,
+    struttura_id: column.text,
+    ingrediente_id: column.text,
+    semilavorato_id: column.text,
+    quantita: column.text,
+    unita: column.text,
+    note: column.text,
+    ordine: column.integer,
+    attivo: column.integer,
+    ...traccia,
+  },
+  { indexes: { ricetta: ['ricetta_id'] } },
+);
+
+// Fase 5b: prodotti presenti nel magazzino della struttura e data dell'ultimo carico (senza importi, dal server)
+const marche_in_casa = new Table(
+  {
+    struttura_id: column.text,
+    articolo_id: column.text,
+    in_casa: column.integer,
+    ultimo_carico_il: column.text,
+    aggiornato_il: column.text,
+  },
+  { indexes: { struttura: ['struttura_id'] } },
 );
 
 const reparti = new Table(
@@ -540,6 +618,12 @@ export const AppSchema = new Schema({
   invii_respinti,
   ingredienti,
   ingredienti_articoli,
+  categorie_piatti,
+  lingue,
+  ricettari,
+  ricette,
+  righe_ricetta,
+  marche_in_casa,
 });
 
 export type Database = (typeof AppSchema)['types'];

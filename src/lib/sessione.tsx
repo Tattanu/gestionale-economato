@@ -52,7 +52,7 @@ interface Sessione {
   scrivePresenze: boolean;
   /** Fase 5a: vede costi, fatture, listini, budget e magazzino (tutti tranne chef e ricevimento) */
   vedeCosti: boolean;
-  /** Fase 5a: scrive ricette e ingredienti (amministratore, economo, chef) */
+  /** Fase 5a: scrive ricette e ingredienti (amministratore, economo, chef; dalla 5b anche il ricevimento con il permesso) */
   scriveRicette: boolean;
   /** revisione dei menu (03/12/2026): legge ingredienti e allergeni (anche ricevimento, direzione, controllori) */
   vedeRicette: boolean;
@@ -174,7 +174,9 @@ function ContenutoSessione({ children }: { children: ReactNode }) {
       lavoraFatture: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'magazziniere',
       scrivePresenze: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'magazziniere',
       vedeCosti: !!ruolo && !RUOLI_SENZA_COSTI.includes(ruolo),
-      scriveRicette: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'chef',
+      // Fase 5b: anche il ricevimento con il permesso «Può scrivere le ricette»
+      scriveRicette: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'chef'
+        || (ruolo === 'ricevimento' && !!Number((profilo as { scrive_ricette?: number | null } | null)?.scrive_ricette)),
       scriveAllergeni: ruolo === 'amministratore' || ruolo === 'economo',
       vedeRicette: !!ruolo && ruolo !== 'magazziniere',
     }),

@@ -1067,6 +1067,24 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'esempio', titolo: 'Panna da cucina', testo: 'Panna A: latte. Panna B: latte e soia. L’ingrediente «Panna da cucina» ha latte e soia. Se si aggiunge una panna C non ancora verificata, l’ingrediente mostra «1 da verificare» finché l’economo non controlla la scheda.' },
         ],
       },
+      {
+        id: 'ricettario',
+        titolo: 'Ricettario e ricette',
+        blocchi: [
+          { tipo: 'p', testo: 'Ogni struttura ha un **ricettario per stagione** (es. «Struttura A 2027»), che si può preparare anche prima dell’apertura. Lo scrivono economo e chef; il ricevimento solo se economo o amministratore gli danno il permesso «Può scrivere le ricette». Controllori e direzione lo leggono.' },
+          { tipo: 'passi', voci: [
+            'Menu → «Ricettario». In alto scegli l’anno; se è «(da aprire)», premi **«Apri il ricettario»**.',
+            '**«Nuova ricetta»**: nome in italiano (obbligatorio) e, se vuoi, in inglese; categoria (antipasti, primi…).',
+            '**«Aggiungi un ingrediente»** per ogni ingrediente; **«Aggiungi un semilavorato»** per usare un’altra ricetta dello stesso ricettario (es. il ragù nelle lasagne).',
+            'Quantità, unità, porzioni e procedimento sono **facoltativi**: si scrivono anche dopo, quando c’è tempo.',
+            '**«Salva»**. Per togliere un piatto: «Togli dal ricettario» (non si cancella).',
+          ] },
+          { tipo: 'p', testo: '**Come si calcolano gli allergeni del piatto**: per ogni ingrediente contano le marche **presenti in magazzino** nella struttura; se non ce n’è nessuna, quella dell’**ultimo carico**; se nessuna è mai stata caricata, **tutte** le marche collegate (per prudenza). Si aggiungono gli allergeni dei semilavorati e quelli **aggiunti a mano** (viola), che servono per ciò che non è negli ingredienti, come una guarnizione: si aggiungono soltanto, quelli calcolati non si tolgono mai.' },
+          { tipo: 'attenzione', testo: 'Il piatto è **«da verificare»** (arancione, con il motivo) se una marca usata non ha la scheda verificata, se un ingrediente non ha prodotti collegati o se il piatto non ha ancora ingredienti. Non vuol dire «senza allergeni».' },
+          { tipo: 'esempio', titolo: 'Lasagne', testo: 'Ingredienti: pasta all’uovo (glutine, uova), besciamella (semilavorato: latte, glutine), ragù (semilavorato: sedano). Allergeni delle lasagne: glutine, uova, latte, sedano. Se arriva una marca di pasta diversa con soia, quando è in magazzino la soia compare da sola.' },
+          { tipo: 'nota', testo: 'Ricettario chiuso = sola lettura; lo riapre l’economo. In arrivo: ricettario comune di tutte le strutture e di tutti gli anni da cui importare, e avvisi quando gli allergeni di un piatto cambiano.' },
+        ],
+      },
     ],
   },
 
@@ -1293,6 +1311,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Ricettario di struttura per stagione: ricette con nomi in più lingue, categoria, ingredienti e semilavorati (quantità facoltative), allergeni del piatto calcolati dalle marche in magazzino, allergeni aggiunti a mano con il motivo; permesso «Può scrivere le ricette» per il ricevimento'],
             ['03/12/2026', 'Avviso «È disponibile una versione nuova del programma»: l\'app controlla da sola e si aggiorna con «Aggiorna ora», senza chiuderla e riaprirla'],
             ['03/12/2026', 'Menu più semplici: ogni ruolo vede solo le pagine del suo lavoro (magazziniere: lavoro quotidiano; direzione e controllori: report, giacenze, ingredienti e allergeni). Il ricevimento vede ingredienti e allergeni in sola lettura; il controllore (anche l’F&B manager) rivede gli ingredienti dello chef'],
             ['03/12/2026', 'Allergeni dei prodotti (14 di legge, «da verificare» finché nessuno controlla la scheda tecnica), ingredienti come gruppi di prodotti equivalenti, ruoli Chef e Ricevimento con interfaccia ridotta e senza dati di costo'],

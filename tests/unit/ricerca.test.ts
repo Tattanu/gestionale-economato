@@ -72,32 +72,32 @@ describe('ricerca per chef e ricevimento', () => {
   it('lo chef trova ingredienti e allergeni, mai fatture, report o magazzino', () => {
     const link = new Set([...funzioni(chef), ...comeSiFa(chef)].map((v) => v.link.split('?')[0]));
     expect(link.has('/ingredienti') && link.has('/allergeni')).toBe(true);
-    for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni']).toContain(l);
+    for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni', '/ricette']).toContain(l);
   });
   it('il ricevimento trova ingredienti e allergeni (sola lettura), niente di costi', () => {
     const link = new Set(funzioni(ricevimento).map((v) => v.link));
-    expect([...link].sort()).toEqual(['/', '/allergeni', '/ingredienti', '/manuale', '/respinti']);
+    expect([...link].sort()).toEqual(['/', '/allergeni', '/ingredienti', '/manuale', '/respinti', '/ricette']);
   });
 });
 
 // Revisione dei menu per ruolo (decisione dell'utente del 03/12/2026)
 describe('menu per ruolo', () => {
   const vede = (ruolo: string) => ['/', '/report', '/consumo-reparti', '/magazzino', '/fatture', '/listini', '/giacenze', '/storia',
-    '/presenze', '/budget', '/articoli', '/ingredienti', '/allergeni', '/categorie', '/reparti', '/strutture', '/utenti', '/registro',
+    '/presenze', '/budget', '/articoli', '/ricette', '/ingredienti', '/allergeni', '/categorie', '/reparti', '/strutture', '/utenti', '/registro',
     '/respinti', '/manuale'].filter((p) => vedePagina(ruolo, p));
   it('magazziniere: solo il lavoro quotidiano', () => {
     expect(vede('magazziniere')).toEqual(['/', '/consumo-reparti', '/magazzino', '/fatture', '/giacenze', '/storia', '/presenze', '/articoli', '/respinti', '/manuale']);
   });
   it('direzione e controllore: report, giacenze, ingredienti e allergeni', () => {
-    const attese = ['/', '/report', '/consumo-reparti', '/giacenze', '/ingredienti', '/allergeni', '/respinti', '/manuale'];
+    const attese = ['/', '/report', '/consumo-reparti', '/giacenze', '/ricette', '/ingredienti', '/allergeni', '/respinti', '/manuale'];
     expect(vede('direzione')).toEqual(attese);
     expect(vede('controllore')).toEqual(attese);
   });
   it('economo tutto tranne il registro; amministratore tutto; nessun ruolo = niente', () => {
     expect(vede('economo')).not.toContain('/registro');
-    expect(vede('economo').length).toBe(19);
-    expect(vede('amministratore').length).toBe(20);
-    expect(vede('chef')).toEqual(['/', '/ingredienti', '/allergeni', '/respinti', '/manuale']);
+    expect(vede('economo').length).toBe(20);
+    expect(vede('amministratore').length).toBe(21);
+    expect(vede('chef')).toEqual(['/', '/ricette', '/ingredienti', '/allergeni', '/respinti', '/manuale']);
     expect(vedePagina(null, '/')).toBe(false);
   });
   it('indirizzi con sottopagine, domande e ancore', () => {

@@ -11,6 +11,9 @@ export const COLONNE_BOOLEANE = new Set([
   'anomalia_vista',
   'anomalia_quantita',
   'da_ddt',
+  // Fase 5b
+  'scrive_ricette',
+  'in_casa',
 ]);
 
 // Colonne calcolate dal server, per tabella: il dispositivo non le invia mai.
@@ -18,6 +21,8 @@ export const COLONNE_BOOLEANE = new Set([
 export const COLONNE_SOLO_SERVER: Record<string, Set<string>> = {
   documenti: new Set(['numero', 'anno']),
   righe_documento: new Set(['quantita_uscita']),
+  // Fase 5b: le mette il server (chiusura del ricettario)
+  ricettari: new Set(['chiuso_il', 'chiuso_da']),
 };
 
 // Converte una riga locale (SQLite) nel formato atteso da Supabase:

@@ -26,6 +26,9 @@ streams:
       # Fase 5a: ingredienti (gruppi di prodotti equivalenti) per ricette e allergeni
       - SELECT * FROM ingredienti
       - SELECT * FROM ingredienti_articoli
+      # Fase 5b: categorie dei piatti e lingue dei nomi
+      - SELECT * FROM categorie_piatti
+      - SELECT * FROM lingue
 
   # Fase 5a: anagrafica con i prezzi, solo a chi vede i costi (non a chef e ricevimento).
   # utenti.ambito_costi = 'costi' o null (dal ruolo, sul server); le tabelle hanno ambito = 'costi'.
@@ -80,6 +83,11 @@ streams:
     queries:
       - SELECT * FROM strutture WHERE id IN mie
       - SELECT * FROM reparti WHERE struttura_id IN mie
+      # Fase 5b: ricettari della struttura e marche in casa (senza importi)
+      - SELECT * FROM ricettari WHERE struttura_id IN mie
+      - SELECT * FROM ricette WHERE struttura_id IN mie
+      - SELECT * FROM righe_ricetta WHERE struttura_id IN mie
+      - SELECT * FROM marche_in_casa WHERE struttura_id IN mie
 
   # 16/10/2026: nomi e ruoli dei colleghi delle proprie strutture (per «fatto da» e per l'elenco
   # «da rivedere» dell'economo). Solo id, nome, ruolo, attivo: niente email.

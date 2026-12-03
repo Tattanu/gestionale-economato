@@ -13,6 +13,11 @@ export function PrincipaleCucina() {
     'SELECT count(*) AS n FROM articoli WHERE attivo = 1 AND materiale_consumo = 0 AND allergeni_verificati_il IS NULL',
   );
   const { data: ingredienti } = useQuery<{ n: number }>('SELECT count(*) AS n FROM ingredienti WHERE attivo = 1');
+  // Fase 5b: ricettario della stagione della struttura
+  const { data: ricettari } = useQuery<{ anno: number; n: number }>(
+    'SELECT rc.anno, (SELECT count(*) FROM ricette r WHERE r.ricettario_id = rc.id AND r.attivo = 1) AS n FROM ricettari rc WHERE rc.struttura_id = ? ORDER BY rc.anno DESC LIMIT 1',
+    [struttura?.id ?? ''],
+  );
   const { data: respinti } = useQuery<{ n: number }>('SELECT count(*) AS n FROM invii_respinti WHERE visto = 0');
   const nRespinti = respinti[0]?.n ?? 0;
 
@@ -30,6 +35,13 @@ export function PrincipaleCucina() {
           </Group>
         </Paper>
       )}
+      <Paper withBorder p="md" data-aiuto="principale.ricettario">
+        <Stack gap="xs">
+          <Title order={4}>Ricettario</Title>
+          <Text size="sm">{ricettari[0] ? `${struttura?.nome ?? ''} ${ricettari[0].anno}: ${ricettari[0].n} ricette` : 'Nessun ricettario aperto per questa struttura.'}</Text>
+          <Button component={Link} to="/ricette" size="lg">Apri il ricettario</Button>
+        </Stack>
+      </Paper>
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         <Paper withBorder p="md" data-aiuto="principale.ingredienti">
           <Stack gap="xs">
@@ -52,7 +64,7 @@ export function PrincipaleCucina() {
       </SimpleGrid>
       {!scriveRicette && (
         <Paper withBorder p="md">
-          <Text>Ingredienti e allergeni sono in sola lettura. Libro allergeni e cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
+          <Text>Ricettario, ingredienti e allergeni sono in sola lettura (l'economo può darti il permesso di scrivere le ricette). Libro allergeni e cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
         </Paper>
       )}
     </Stack>

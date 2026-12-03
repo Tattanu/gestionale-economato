@@ -355,6 +355,31 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       ] },
     ],
   },
+  ricette: {
+    titolo: 'Ricettario',
+    intro: 'Le ricette della struttura per la stagione scelta, con gli allergeni di ogni piatto calcolati dagli ingredienti.',
+    sezioni: [
+      { titolo: 'Uso', punti: [
+        'In alto scegli l’anno: ogni struttura ha un ricettario per stagione, che si può preparare anche prima dell’apertura («Apri il ricettario»).',
+        '«Nuova ricetta» apre la scheda; tocca un piatto per vederlo o cambiarlo.',
+        'Allergeni: valgono le marche presenti in magazzino; se non ce n’è nessuna, quella dell’ultimo carico. In viola quelli aggiunti a mano, arancione «da verificare».',
+        'Ricettario chiuso = sola lettura: lo riapre l’economo.',
+      ] },
+    ],
+  },
+  ricetta: {
+    titolo: 'Ricetta',
+    intro: 'Nome del piatto, ingredienti e allergeni. Basta il nome con gli ingredienti: quantità, porzioni e procedimento si aggiungono quando c’è tempo.',
+    sezioni: [
+      { titolo: 'Uso', punti: [
+        'Scrivi il nome in italiano (obbligatorio) e, se vuoi, nelle altre lingue.',
+        '«Aggiungi un ingrediente» per ogni ingrediente; «Aggiungi un semilavorato» per usare un’altra ricetta (es. il ragù nelle lasagne).',
+        'Sotto ogni ingrediente vedi quale marca conta e i suoi allergeni; in alto gli allergeni del piatto, aggiornati mentre scrivi.',
+        '«Allergeni aggiunti a mano» per quello che non è negli ingredienti (es. sesamo nella guarnizione), con il motivo.',
+        '«Salva» (verde) registra; «Togli dal ricettario» (rosso) la toglie senza cancellarla.',
+      ] },
+    ],
+  },
   respinti: {
     titolo: 'Operazioni respinte',
     intro: 'Operazioni fatte su questo dispositivo che il server non ha accettato (es. permesso mancante, codice doppio). Non sono perse.',
@@ -366,6 +391,7 @@ export function chiavePagina(percorso: string): string {
   if (percorso === '/') return 'principale';
   if (percorso.startsWith('/magazzino/')) return 'documento';
   if (percorso.startsWith('/fatture/')) return 'fattura';
+  if (percorso.startsWith('/ricette/')) return 'ricetta';
   const k = percorso.split('/')[1] ?? '';
   return GUIDA_PAGINE[k] ? k : 'report';
 }
@@ -540,6 +566,22 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'allergeni.salva': { titolo: 'Salva e conferma', testo: 'Salva gli allergeni e segna il prodotto come verificato, con il tuo nome e l’ora.' },
   'ingredienti.nuovo': { titolo: 'Nuovo ingrediente', testo: 'Un gruppo di prodotti equivalenti (es. «Panna da cucina»): le ricette useranno l’ingrediente, così se cambia la marca gli allergeni dei piatti si aggiornano da soli.' },
   'ingredienti.prodotto': { titolo: 'Aggiungi un prodotto', testo: 'Cerca il prodotto per nome o codice: entra nell’ingrediente con i suoi allergeni.' },
+  'ricette.anno': { titolo: 'Anno del ricettario', testo: 'Ogni struttura ha un ricettario per stagione. «(da aprire)» = non c’è ancora: si apre con «Apri il ricettario», anche prima dell’apertura della stagione.' },
+  'ricette.apri': { titolo: 'Apri il ricettario', testo: 'Crea il ricettario della struttura per l’anno scelto. Poi si aggiungono le ricette.' },
+  'ricette.nuova': { titolo: 'Nuova ricetta', testo: 'Apre la scheda di un piatto nuovo: basta il nome e gli ingredienti, il resto si aggiunge quando c’è tempo.' },
+  'ricetta.allergeni': { titolo: 'Allergeni del piatto', testo: 'Calcolati dagli ingredienti e dai semilavorati, più quelli aggiunti a mano (viola). «Da verificare» (arancione) con il motivo: una marca senza scheda verificata, un ingrediente senza prodotti, nessun ingrediente.' },
+  'ricetta.nome': { titolo: 'Nome del piatto', testo: 'In italiano, obbligatorio. Nello stesso ricettario due piatti non possono avere lo stesso nome.' },
+  'ricetta.lingue': { titolo: 'Nome nelle altre lingue', testo: 'Servirà al libro allergeni e ai cartellini del buffet. Le lingue le aggiunge l’amministratore.' },
+  'ricetta.categoria': { titolo: 'Categoria', testo: 'Antipasti, primi, secondi… Se manca, scrivila e scegli «＋ Crea»: vale subito per tutti.' },
+  'ricetta.porzioni': { titolo: 'Porzioni', testo: 'Facoltativo: per quante porzioni sono le quantità scritte sotto.' },
+  'ricetta.ingrediente': { titolo: 'Aggiungi un ingrediente', testo: 'Cerca l’ingrediente (es. «Panna da cucina»). Se non c’è, crealo nella pagina «Ingredienti».' },
+  'ricetta.semilavorato': { titolo: 'Aggiungi un semilavorato', testo: 'Un’altra ricetta dello stesso ricettario (es. il ragù dentro le lasagne): i suoi allergeni passano al piatto. Non compaiono le ricette che creerebbero un giro chiuso.' },
+  'ricetta.quantita': { titolo: 'Quantità', testo: 'Facoltativa, mai obbligatoria: si può scrivere anche dopo. Numeri all’italiana (0,25).' },
+  'ricetta.aggiunti': { titolo: 'Allergeni aggiunti a mano', testo: 'Solo per aggiungere (es. guarnizione, contaminazione in cucina), con il motivo. Quelli calcolati dagli ingredienti non si tolgono mai.' },
+  'ricetta.procedimento': { titolo: 'Procedimento', testo: 'Facoltativo: come si prepara il piatto.' },
+  'ricetta.togli': { titolo: 'Togli dal ricettario', testo: 'La ricetta non si cancella: esce dal ricettario. Se è un semilavorato di un altro piatto, prima va tolta da lì.' },
+  'principale.ricettario': { titolo: 'Ricettario', testo: 'Le ricette della tua struttura per la stagione, con gli allergeni dei piatti.' },
+  'utenti.scrive-ricette': { titolo: 'Può scrivere le ricette', testo: 'Per un account del ricevimento (segreteria, assistente alla direzione) che costruisce il ricettario con le ricette passate dallo chef. Lo danno economo e amministratore.' },
   'principale.ingredienti': { titolo: 'Ingredienti', testo: 'Gruppi di prodotti equivalenti con i loro allergeni.' },
   'principale.allergeni': { titolo: 'Allergeni dei prodotti', testo: 'Allergeni di ogni prodotto dalla scheda tecnica; quelli da verificare li controlla l’economo.' },
   aggiornamento: { titolo: 'Versione nuova del programma', testo: 'Il programma controlla da solo se c\'è una versione nuova: all\'apertura, ogni 30 minuti e quando torni sull\'app. Se la trova compare questo avviso: salva il lavoro in corso e tocca «Aggiorna ora» (l\'app si ricarica in pochi secondi, i dati salvati restano). «Più tardi» lo nasconde per mezz\'ora; la versione nuova si installa comunque alla prossima apertura dell\'app.' },
