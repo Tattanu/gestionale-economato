@@ -79,6 +79,8 @@ function NuovoInventario() {
   const navigate = useNavigate();
   const { struttura, utenteId, ruolo, gestisceStruttura } = useSessione();
   const [ora, setOra] = useState(perCampoDataOra(new Date()));
+  // ora lasciata com'è proposta: vale l'istante esatto dell'apertura (con i secondi), non il minuto mostrato
+  const [oraCambiata, setOraCambiata] = useState(false);
   const [tipo, setTipo] = useState<Ambito['tipo']>('tutto');
   const [ids, setIds] = useState<string[]>([]);
   const [note, setNote] = useState('');
@@ -92,7 +94,7 @@ function NuovoInventario() {
   const apri = async () => {
     setErrore(null);
     if (!struttura) return setErrore('Scegli prima la struttura.');
-    const istante = new Date(ora);
+    const istante = oraCambiata ? new Date(ora) : new Date();
     if (!ora || Number.isNaN(istante.getTime())) return setErrore('Indica data e ora di riferimento.');
     if (istante.getTime() > Date.now() + 5 * 60_000) return setErrore("L'ora di riferimento non può essere nel futuro.");
     if (tipo !== 'tutto' && ids.length === 0) return setErrore(tipo === 'categorie' ? 'Scegli almeno una categoria.' : 'Scegli almeno un articolo.');
@@ -103,7 +105,7 @@ function NuovoInventario() {
       `INSERT INTO documenti (id, struttura_id, tipo, data, ora_riferimento, stato, ambito, note, consegnato_da, annullato,
                               creato_il, creato_da, modificato_il, modificato_da)
        VALUES (?, ?, 'inventario', ?, ?, 'aperto', ?, ?, ?, 0, ?, ?, ?, ?)`,
-      [id, struttura.id, ora.slice(0, 10), istante.toISOString(), JSON.stringify(ambito), note.trim() || null, utenteId, adesso, utenteId, adesso, utenteId],
+      [id, struttura.id, perCampoDataOra(istante).slice(0, 10), istante.toISOString(), JSON.stringify(ambito), note.trim() || null, utenteId, adesso, utenteId, adesso, utenteId],
     );
     notifications.show({ color: 'green', message: 'Inventario aperto: ora si conta.' });
     navigate(`/magazzino/${id}`, { replace: true });
@@ -124,7 +126,7 @@ function NuovoInventario() {
             label="Data e ora di riferimento"
             description="Il momento a cui si riferisce il conteggio: i movimenti registrati dopo non lo toccano"
             value={ora}
-            onChange={(e) => setOra(e.currentTarget.value)}
+            onChange={(e) => { setOra(e.currentTarget.value); setOraCambiata(true); }}
             data-aiuto="inventario.ora"
             size="md"
           />

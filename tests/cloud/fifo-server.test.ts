@@ -329,6 +329,20 @@ describe.skipIf(!attivo)('FIFO/FEFO sul server (database di prova)', () => {
     expect((await giacenza('TSTB', a)).quantita).toBe(5);
   });
 
+  it('inventario: due nello stesso giorno con un movimento in mezzo (ordine per ora)', async () => {
+    const a = await articolo('INV4');
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 50 }]);
+    const i1 = await documento('TSTB', 'inventario', '2026-01-01', [{ articolo_id: a, quantita: 9, unita: 'KG' }],
+      { ora_riferimento: '2026-06-02T08:00:00Z', stato: 'chiuso' });
+    await documento('TSTB', 'spostamento', '2026-06-02', [{ articolo_id: a, quantita: 1, unita: 'KG' }], { creato_il: '2026-06-02T09:00:00Z' });
+    const i2 = await documento('TSTB', 'inventario', '2026-01-01', [{ articolo_id: a, quantita: 7, unita: 'KG' }],
+      { ora_riferimento: '2026-06-02T10:00:00Z', stato: 'chiuso' });
+    // 10 → 9 (ammanco 1), spostamento → 8, contati 7 (ammanco 1)
+    expect((await ok(db.from('valorizzazioni').select('quantita_uscita').eq('id', i1.righe[0]).single())).quantita_uscita).toBe(1);
+    expect((await ok(db.from('valorizzazioni').select('quantita_uscita').eq('id', i2.righe[0]).single())).quantita_uscita).toBe(1);
+    expect((await giacenza('TSTB', a)).quantita).toBe(7);
+  });
+
   it('inventario: si conta anche zero (le altre righe no); più righe dello stesso articolo si sommano', async () => {
     const a = await articolo('INV3');
     await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 5, unita: 'KG', importo: 20 }]);

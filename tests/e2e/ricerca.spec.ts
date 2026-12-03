@@ -1,6 +1,7 @@
 // Barra di ricerca fissa in alto (richiesta del 20/10/2026): funzioni secondo il ruolo, dati della struttura
 // (articoli, fatture, documenti), Invio apre il primo risultato, Ctrl+K ci porta il cursore. Non cambia dati.
 import { expect, test } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
 
@@ -40,9 +41,15 @@ test('magazziniere: cerca funzioni e dati dalla barra in alto', async ({ page })
   await articolo.click();
   await expect(page).toHaveURL(/\/storia\/[0-9a-f-]{36}/);
 
-  // una fattura per numero
-  await barra.fill('26/045227');
-  const fattura = page.getByRole('option', { name: /Fattura 26\/045227/ });
+  // una fattura per numero: una qualunque della struttura (i dati di prova cambiano da un ambiente all'altro)
+  if (!env?.SUPABASE_SECRET_KEY) return;
+  const s = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const { data: alfa } = await s.from('strutture').select('id').eq('codice', 'ALFA').single();
+  const { data: fatture } = await s.from('fatture').select('numero').eq('struttura_id', alfa!.id).neq('stato', 'annullata').limit(1);
+  if (!fatture?.length) return;
+  const numero = fatture[0].numero as string;
+  await barra.fill(numero);
+  const fattura = page.getByRole('option', { name: `Fattura ${numero}` }).first();
   await expect(fattura).toBeVisible({ timeout: 15_000 });
   await fattura.click();
   await expect(page).toHaveURL(/\/fatture\/[0-9a-f-]{36}/);
