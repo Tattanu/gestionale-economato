@@ -22,7 +22,9 @@ export interface RicettaRiga {
   allergeni_aggiunti: string | null;
   nota_aggiunti: string | null;
   origine_id: string | null;
+  solo_semilavorato: number | null;
   attivo: number;
+  modificato_il: string;
 }
 
 export const SQL_RICETTE = `SELECT r.*, c.nome AS categoria, c.ordine AS ordine_categoria

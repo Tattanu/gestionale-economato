@@ -1,5 +1,5 @@
 import {
-  ActionIcon, Alert, Autocomplete, Badge, Button, Chip, Group, List, Paper, Select, SimpleGrid, Stack, Text, TextInput, Textarea, Title,
+  ActionIcon, Alert, Autocomplete, Badge, Button, Checkbox, Chip, Group, List, Paper, Select, SimpleGrid, Stack, Text, TextInput, Textarea, Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
@@ -86,6 +86,7 @@ export function Ricetta() {
   const [nomi, setNomi] = useState<Record<string, string>>({});
   const [categoria, setCategoria] = useState<string | null>(null);
   const [porzioni, setPorzioni] = useState('');
+  const [soloSemilavorato, setSoloSemilavorato] = useState(false);
   const [procedimento, setProcedimento] = useState('');
   const [aggiunti, setAggiunti] = useState<string[]>([]);
   const [notaAggiunti, setNotaAggiunti] = useState('');
@@ -99,6 +100,7 @@ export function Ricetta() {
     setNomi(leggiNomi(ricetta.nomi));
     setCategoria(ricetta.categoria_id);
     setPorzioni(ricetta.porzioni ? formatoQuantita(daDatabase(ricetta.porzioni)) : '');
+    setSoloSemilavorato(!!ricetta.solo_semilavorato);
     setProcedimento(ricetta.procedimento ?? '');
     setAggiunti(leggiAllergeni(ricetta.allergeni_aggiunti));
     setNotaAggiunti(ricetta.nota_aggiunti ?? '');
@@ -152,6 +154,7 @@ export function Ricetta() {
         categoria_id: categoria,
         porzioni: porz ? perDatabase(porz) : null,
         procedimento: procedimento.trim() || null,
+        solo_semilavorato: soloSemilavorato ? 1 : 0,
         allergeni_aggiunti: aggiunti.length ? scriviAllergeni(aggiunti) : null,
         // motivo facoltativo (richiesta dell'utente del 03/12/2026: mai bloccare il salvataggio)
         nota_aggiunti: aggiunti.length ? notaAggiunti.trim() || null : null,
@@ -227,6 +230,10 @@ export function Ricetta() {
           nuovaVoce={modifica ? { titolo: 'Nuova categoria di piatti', crea: (t) => creaCategoriaPiatto(t, utenteId!) } : undefined} />
         <TextInput label="Porzioni (facoltativo)" placeholder="es. 10" value={porzioni} onChange={(e) => setPorzioni(e.currentTarget.value)} disabled={!modifica} size="md" inputMode="decimal" data-aiuto="ricetta.porzioni" />
       </SimpleGrid>
+      <Checkbox
+        label="Solo semilavorato (non si serve da solo): non entra nel libro allergeni né tra i piatti del giorno"
+        checked={soloSemilavorato} disabled={!modifica} onChange={(e) => setSoloSemilavorato(e.currentTarget.checked)} data-aiuto="ricetta.solo-semilavorato"
+      />
 
       <Title order={4}>Ingredienti</Title>
       {!righe.length && <Text c="dimmed" size="sm">Nessun ingrediente: aggiungili qui sotto. Le quantità si possono scrivere anche dopo.</Text>}

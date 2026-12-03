@@ -72,12 +72,13 @@ describe('ricerca per chef e ricevimento', () => {
   it('lo chef trova ingredienti e allergeni, mai fatture, report o magazzino', () => {
     const link = new Set([...funzioni(chef), ...comeSiFa(chef)].map((v) => v.link.split('?')[0]));
     expect(link.has('/ingredienti') && link.has('/allergeni')).toBe(true);
-    for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni', '/ricette', '/ricette/comune']).toContain(l);
+    for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni', '/ricette', '/ricette/comune', '/libro-allergeni']).toContain(l);
+    expect(link.has('/libro-allergeni')).toBe(true);
     expect(link.has('/ricette/comune')).toBe(true);
   });
   it('il ricevimento trova ingredienti e allergeni (sola lettura), niente di costi', () => {
     const link = new Set(funzioni(ricevimento).map((v) => v.link));
-    expect([...link].sort()).toEqual(['/', '/allergeni', '/ingredienti', '/manuale', '/respinti', '/ricette']);
+    expect([...link].sort()).toEqual(['/', '/allergeni', '/ingredienti', '/libro-allergeni', '/manuale', '/respinti', '/ricette']);
   });
 });
 

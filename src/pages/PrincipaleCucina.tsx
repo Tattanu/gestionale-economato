@@ -41,7 +41,10 @@ export function PrincipaleCucina() {
         <Stack gap="xs">
           <Title order={4}>Ricettario</Title>
           <Text size="sm">{ricettari[0] ? `${struttura?.nome ?? ''} ${ricettari[0].anno}: ${ricettari[0].n} ricette` : 'Nessun ricettario aperto per questa struttura.'}</Text>
-          <Button component={Link} to="/ricette" size="lg">Apri il ricettario</Button>
+          <Group>
+            <Button component={Link} to="/ricette" size="lg">Apri il ricettario</Button>
+            <Button component={Link} to="/libro-allergeni" size="lg" variant="light" data-aiuto="principale.libro">Libro allergeni</Button>
+          </Group>
         </Stack>
       </Paper>
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
@@ -66,7 +69,7 @@ export function PrincipaleCucina() {
       </SimpleGrid>
       {!scriveRicette && (
         <Paper withBorder p="md">
-          <Text>Ricettario, ingredienti e allergeni sono in sola lettura (l'economo può darti il permesso di scrivere le ricette). Libro allergeni e cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
+          <Text>Ricettario, ingredienti e allergeni sono in sola lettura (l'economo può darti il permesso di scrivere le ricette). Il libro allergeni lo stampi tu; i cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
         </Paper>
       )}
     </Stack>

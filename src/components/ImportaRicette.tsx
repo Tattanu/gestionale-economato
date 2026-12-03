@@ -78,7 +78,7 @@ export function ImportaRicette({ destinazione, nomeDestinazione, onChiudi }: { d
       {
         for (const id of piano.daCopiare) {
           const r = await db.get<Record<string, string | number | null>>(
-            'SELECT nome, nomi, categoria_id, porzioni, procedimento, allergeni_aggiunti, nota_aggiunti FROM ricette WHERE id = ?', [id],
+            'SELECT nome, nomi, categoria_id, porzioni, procedimento, allergeni_aggiunti, nota_aggiunti, coalesce(solo_semilavorato, 0) AS solo_semilavorato FROM ricette WHERE id = ?', [id],
           );
           const nuovo = await inserisci('ricette', utenteId, {
             ...r, ricettario_id: destinazione.id, struttura_id: destinazione.struttura_id, origine_id: id, attivo: 1,

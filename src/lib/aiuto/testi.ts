@@ -368,6 +368,19 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       ] },
     ],
   },
+  'libro-allergeni': {
+    titolo: 'Libro allergeni',
+    intro: 'Tutti i piatti del ricettario della stagione con i 14 allergeni: una riga per piatto, un pallino dove l’allergene c’è (anche in tracce).',
+    sezioni: [
+      { titolo: 'Uso', punti: [
+        'In alto scegli l’anno del ricettario. Il libro è sempre quello di adesso: gli allergeni si calcolano dalle ricette con le marche presenti in magazzino.',
+        '«Lingue del libro»: l’italiano c’è sempre; aggiungi o togli l’inglese e le altre lingue (nome del piatto, se scritto nella ricetta, e nome degli allergeni). La scelta resta ricordata.',
+        '«Stampa il libro (PDF)»: A4 orizzontale, piatti divisi per categoria, data dell’ultimo cambio in ogni pagina. «Libro in Excel» dà lo stesso libro in un foglio.',
+        'I piatti in rosso sono «da verificare» (un prodotto con la scheda allergeni da confermare o un ingrediente senza prodotti): restano nel libro con gli allergeni noti finora; prima di stampare un avviso dice quanti sono.',
+        'Le ricette segnate «Solo semilavorato» (es. una besciamella) non compaiono. Tocca un piatto per aprire la ricetta.',
+      ] },
+    ],
+  },
   'ricettario-comune': {
     titolo: 'Ricettario comune',
     intro: 'Le ricette di tutte le strutture e di tutti gli anni, una riga per ogni ricetta diversa.',
@@ -389,6 +402,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
         '«Aggiungi un ingrediente» per ogni ingrediente; «Aggiungi un semilavorato» per usare un’altra ricetta (es. il ragù nelle lasagne).',
         'Sotto ogni ingrediente vedi quale marca conta e i suoi allergeni; in alto gli allergeni del piatto, aggiornati mentre scrivi.',
         '«Allergeni aggiunti a mano» per quello che non è negli ingredienti (es. sesamo nella guarnizione); il motivo è facoltativo.',
+        '«Solo semilavorato»: spuntalo per le ricette che non si servono da sole (es. besciamella, fondo bruno): non entrano nel libro allergeni.',
         '«Salva» (verde) registra; «Togli dal ricettario» (rosso) la toglie senza cancellarla.',
       ] },
     ],
@@ -405,6 +419,7 @@ export function chiavePagina(percorso: string): string {
   if (percorso.startsWith('/magazzino/')) return 'documento';
   if (percorso.startsWith('/fatture/')) return 'fattura';
   if (percorso === '/ricette/comune') return 'ricettario-comune';
+  if (percorso === '/libro-allergeni') return 'libro-allergeni';
   if (percorso.startsWith('/ricette/')) return 'ricetta';
   const k = percorso.split('/')[1] ?? '';
   return GUIDA_PAGINE[k] ? k : 'report';
@@ -596,6 +611,13 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'ricetta.nome': { titolo: 'Nome del piatto', testo: 'In italiano, obbligatorio. Nello stesso ricettario due piatti non possono avere lo stesso nome.' },
   'ricetta.lingue': { titolo: 'Nome nelle altre lingue', testo: 'Servirà al libro allergeni e ai cartellini del buffet. Le lingue le aggiunge l’amministratore.' },
   'ricetta.categoria': { titolo: 'Categoria', testo: 'Antipasti, primi, secondi… Se manca, scrivila e scegli «＋ Crea»: vale subito per tutti.' },
+  'ricetta.solo-semilavorato': { titolo: 'Solo semilavorato', testo: 'Spunta se la ricetta non si serve da sola (es. besciamella): non entra nel libro allergeni né tra i piatti del giorno. I piatti che la usano prendono comunque i suoi allergeni.' },
+  'libro.anno': { titolo: 'Anno', testo: 'Il ricettario della stagione da cui si fa il libro.' },
+  'libro.lingue': { titolo: 'Lingue del libro', testo: 'L’italiano c’è sempre. Le altre lingue aggiungono il nome del piatto (se scritto nella ricetta) e il nome degli allergeni. La scelta resta ricordata per te.' },
+  'libro.aggiornato': { titolo: 'Aggiornato al', testo: 'L’ultimo cambio tra ricette, ingredienti dei piatti e allergeni dei prodotti usati. Il libro si calcola sempre al momento.' },
+  'libro.pdf': { titolo: 'Stampa il libro', testo: 'PDF A4 orizzontale: piatti per categoria, un pallino per ogni allergene, data di aggiornamento in ogni pagina. I piatti da verificare sono in rosso.' },
+  'libro.excel': { titolo: 'Excel', testo: 'Lo stesso libro in un foglio Excel, con una colonna per allergene, i piatti da verificare in rosso e il perché.' },
+  'principale.libro': { titolo: 'Libro allergeni', testo: 'Tutti i piatti della stagione con i 14 allergeni, da stampare o esportare in Excel.' },
   'ricetta.porzioni': { titolo: 'Porzioni', testo: 'Facoltativo: per quante porzioni sono le quantità scritte sotto.' },
   'ricetta.ingrediente': { titolo: 'Aggiungi un ingrediente', testo: 'Cerca l’ingrediente (es. «Panna da cucina»). Se non c’è, crealo nella pagina «Ingredienti».' },
   'ricetta.semilavorato': { titolo: 'Aggiungi un semilavorato', testo: 'Un’altra ricetta dello stesso ricettario (es. il ragù dentro le lasagne): i suoi allergeni passano al piatto. Non compaiono le ricette che creerebbero un giro chiuso.' },

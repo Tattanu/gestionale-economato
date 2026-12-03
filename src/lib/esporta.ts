@@ -17,13 +17,13 @@ export interface Esportazione<T> {
 
 const ESCLUSI = /[\\/:*?"<>|]+/g;
 
-function nomeFile(titolo: string, estensione: string): string {
+export function nomeFile(titolo: string, estensione: string): string {
   const adesso = fDataOra(new Date()); // GG/MM/AAAA hh:mm
   const quando = `${adesso.slice(6, 10)}-${adesso.slice(3, 5)}-${adesso.slice(0, 2)} ${adesso.slice(11, 13)}.${adesso.slice(14, 16)}`;
   return `${titolo.replace(ESCLUSI, '-').trim()} ${quando}.${estensione}`;
 }
 
-function scarica(blob: Blob, nome: string) {
+export function scarica(blob: Blob, nome: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -121,7 +121,7 @@ export function perPdf(s: string): string {
     .replace(/−/g, '-')
     .replace(/→/g, '->')
     .replace(/[…]/g, '...')
-    .replace(/[^\u0000-ÿ€‘’“”–—•]/g, '?');
+    .replace(/[^\u0000-ÿ€‘’“”–—•Œœ]/g, '?');
 }
 
 export async function esportaPdf<T>(e: Esportazione<T>): Promise<void> {

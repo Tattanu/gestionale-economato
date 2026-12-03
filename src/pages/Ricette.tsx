@@ -99,6 +99,7 @@ export function Ricette() {
           )}
         </Group>
         <Group gap="xs">
+          {ricettario && <Button size="md" variant="light" component={Link} to={`/libro-allergeni?anno=${annoScelto}`} data-aiuto="principale.libro">Libro allergeni</Button>}
           {vedeComune && <Button size="md" variant="light" component={Link} to="/ricette/comune" data-aiuto="ricette.comune">Ricettario comune</Button>}
           {modifica && <Button size="md" variant="light" onClick={() => setImporta(true)} data-aiuto="ricette.importa">Importa ricette</Button>}
           {modifica && (
@@ -134,6 +135,7 @@ export function Ricette() {
               { chiave: 'inglese', titolo: 'Inglese', valore: (r) => r.inglese, filtro: 'testo' },
               { chiave: 'allergeni', titolo: 'Allergeni', valore: (r) => testoAllergeniPiatto(r.a), mostra: (r) => <AllergeniPiattoBadge a={r.a} />, filtro: 'testo', sempre: true },
               { chiave: 'ingredienti', titolo: 'Righe', valore: (r) => String(r.ingredienti), nascosta: true },
+              { chiave: 'semilavorato', titolo: 'Solo semilavorato', valore: (r) => (r.solo_semilavorato ? 'Sì' : ''), filtro: 'elenco', nascosta: true },
             ] satisfies Colonna<Riga>[]}
             righe={righe}
             chiave={(r) => r.id}

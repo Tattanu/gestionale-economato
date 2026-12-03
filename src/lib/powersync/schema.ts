@@ -202,6 +202,8 @@ const ricette = new Table(
     allergeni_aggiunti: column.text,
     nota_aggiunti: column.text,
     origine_id: column.text,
+    // Fase 5c-1: non entra nel libro allergeni né tra i piatti del giorno
+    solo_semilavorato: column.integer,
     attivo: column.integer,
     ...traccia,
   },

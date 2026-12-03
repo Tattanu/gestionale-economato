@@ -28,7 +28,7 @@ export interface Capitolo {
   sezioni: Sezione[];
 }
 
-export const AGGIORNATO_IL = '03/12/2026';
+export const AGGIORNATO_IL = '04/12/2026';
 
 export const CAPITOLI: Capitolo[] = [
   // ---------------------------------------------------------------------------------------------
@@ -1096,6 +1096,21 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: '**Chiusura a fine stagione**: dalla data di chiusura della stagione (Budget e stagione) la pagina principale dell’economo chiede «Chiudere il ricettario?». «Chiudi il ricettario» lo mette in sola lettura; «Tienilo aperto» lo lascia com’è e la domanda torna dopo 30 giorni. Economo e amministratore possono anche chiuderlo o riaprirlo quando vogliono dalla pagina Ricettario.' },
         ],
       },
+      {
+        id: 'libro-allergeni',
+        titolo: 'Libro allergeni',
+        blocchi: [
+          { tipo: 'p', testo: 'Il **libro allergeni** elenca tutti i piatti del ricettario della stagione con i 14 allergeni di legge (Regolamento UE n. 1169/2011, Allegato II): una riga per piatto, una colonna per allergene, un **pallino** dove l’allergene c’è, anche solo in tracce. I piatti sono divisi per categoria. Lo preparano e lo stampano economo, chef e ricevimento; controllori e direzione lo consultano.' },
+          { tipo: 'passi', voci: [
+            'Menu → **«Libro allergeni»** (oppure dal Ricettario o dalla pagina principale dello chef). In alto scegli l’anno del ricettario.',
+            '**«Lingue del libro»**: l’italiano c’è sempre; di base c’è anche l’inglese. Puoi toglierlo o aggiungere le altre lingue: compaiono il nome del piatto (se scritto nella ricetta) e il nome degli allergeni. La scelta resta ricordata.',
+            '**«Stampa il libro (PDF)»**: A4 orizzontale, con la data «aggiornato al» e il numero di pagina in ogni foglio. **«Libro in Excel»** dà lo stesso libro in un foglio di calcolo, con il perché dei piatti da verificare.',
+          ] },
+          { tipo: 'p', testo: 'Il libro è **sempre quello di adesso**: gli allergeni si calcolano dalle ricette con le marche presenti in magazzino, come nel Ricettario. «Aggiornato al» è l’ultimo cambio tra ricette, ingredienti dei piatti e allergeni dei prodotti usati: se è più recente della copia appesa, ristampala.' },
+          { tipo: 'attenzione', testo: 'I piatti **«da verificare»** restano nel libro, in **rosso**, con gli allergeni noti finora: prima di stampare o esportare il programma dice quanti sono. Toccando il piatto si vede il perché (di solito un prodotto con la scheda da confermare in «Allergeni dei prodotti»).' },
+          { tipo: 'p', testo: 'Le ricette che non si servono da sole (besciamella, fondo bruno…) si segnano nella scheda con **«Solo semilavorato»**: non entrano nel libro, ma i piatti che le usano ne prendono gli allergeni.' },
+        ],
+      },
     ],
   },
 
@@ -1322,6 +1337,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['04/12/2026', 'Libro allergeni: tutti i piatti della stagione con i 14 allergeni, per categoria; stampa PDF ed Excel in italiano e inglese (o altre lingue); piatti da verificare in rosso. Nelle ricette, la spunta «Solo semilavorato»'],
             ['03/12/2026', 'Avvisi «Allergeni dei piatti cambiati» (calcolo sul server, «Visto» personale); domanda di chiusura del ricettario a fine stagione; «Chiudi» e «Riapri il ricettario»'],
             ['03/12/2026', 'Ricettario comune di tutte le strutture e di tutti gli anni, senza doppioni (versioni cambiate con struttura e anno); «Importa ricette»: un ricettario intero o singole ricette, con i semilavorati'],
             ['03/12/2026', 'Ricettario di struttura per stagione: ricette con nomi in più lingue, categoria, ingredienti e semilavorati (quantità facoltative), allergeni del piatto calcolati dalle marche in magazzino, allergeni aggiunti a mano (motivo facoltativo); permesso «Può scrivere le ricette» per il ricevimento'],
@@ -1352,7 +1368,8 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Allergeni, ricette, libro allergeni e cartellini del buffet (Fase 5).',
+            'Piatti del giorno per servizio e libro allergeni del giorno; esportazione per i cartellini elettronici (Fase 5c).',
+            'Cartellini del buffet da stampare, con modelli, logo e colori della struttura (Fase 5d).',
           ] },
         ],
       },

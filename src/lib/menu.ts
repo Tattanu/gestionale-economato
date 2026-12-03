@@ -31,6 +31,7 @@ export const PAGINE_PER_RUOLO: Record<string, Ruolo[]> = {
   '/registro': ['amministratore'],
   // Fase 5: chef e ricevimento; direzione e controllori in sola lettura (controllo allergeni)
   '/ricette': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
+  '/libro-allergeni': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
   '/ingredienti': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
   '/allergeni': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
   '/respinti': TUTTI,

@@ -43,6 +43,39 @@ export function nomeAllergene(codice: string): string {
   return ALLERGENI.find((a) => a.codice === codice)?.nome ?? codice;
 }
 
+/**
+ * Nomi brevi dei 14 allergeni in altre lingue, per il libro allergeni e i cartellini (Fase 5c). Per le lingue senza
+ * traduzione qui si mostra solo l'italiano.
+ */
+export const ALLERGENI_TRADOTTI: Record<string, Record<CodiceAllergene, string>> = {
+  en: {
+    glutine: 'Gluten', crostacei: 'Crustaceans', uova: 'Eggs', pesce: 'Fish', arachidi: 'Peanuts', soia: 'Soybeans',
+    latte: 'Milk', frutta_guscio: 'Nuts', sedano: 'Celery', senape: 'Mustard', sesamo: 'Sesame', solfiti: 'Sulphites',
+    lupini: 'Lupin', molluschi: 'Molluscs',
+  },
+  de: {
+    glutine: 'Gluten', crostacei: 'Krebstiere', uova: 'Eier', pesce: 'Fisch', arachidi: 'Erdnüsse', soia: 'Soja',
+    latte: 'Milch', frutta_guscio: 'Schalenfrüchte', sedano: 'Sellerie', senape: 'Senf', sesamo: 'Sesam', solfiti: 'Sulfite',
+    lupini: 'Lupinen', molluschi: 'Weichtiere',
+  },
+  fr: {
+    glutine: 'Gluten', crostacei: 'Crustacés', uova: 'Œufs', pesce: 'Poissons', arachidi: 'Arachides', soia: 'Soja',
+    latte: 'Lait', frutta_guscio: 'Fruits à coque', sedano: 'Céleri', senape: 'Moutarde', sesamo: 'Sésame', solfiti: 'Sulfites',
+    lupini: 'Lupin', molluschi: 'Mollusques',
+  },
+  es: {
+    glutine: 'Gluten', crostacei: 'Crustáceos', uova: 'Huevos', pesce: 'Pescado', arachidi: 'Cacahuetes', soia: 'Soja',
+    latte: 'Leche', frutta_guscio: 'Frutos de cáscara', sedano: 'Apio', senape: 'Mostaza', sesamo: 'Sésamo', solfiti: 'Sulfitos',
+    lupini: 'Altramuces', molluschi: 'Moluscos',
+  },
+};
+
+/** Nome dell'allergene nella lingua indicata ('it' o un codice di ALLERGENI_TRADOTTI); null se manca la traduzione. */
+export function nomeAllergeneIn(codice: string, lingua: string): string | null {
+  if (lingua === 'it') return nomeAllergene(codice);
+  return ALLERGENI_TRADOTTI[lingua]?.[codice as CodiceAllergene] ?? null;
+}
+
 export function etichettaRuolo(r: string | null | undefined): string {
   return RUOLI.find((x) => x.valore === r)?.etichetta ?? r ?? '';
 }

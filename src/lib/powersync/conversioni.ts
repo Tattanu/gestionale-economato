@@ -14,6 +14,8 @@ export const COLONNE_BOOLEANE = new Set([
   // Fase 5b
   'scrive_ricette',
   'in_casa',
+  // Fase 5c
+  'solo_semilavorato',
 ]);
 
 // Colonne calcolate dal server, per tabella: il dispositivo non le invia mai.
