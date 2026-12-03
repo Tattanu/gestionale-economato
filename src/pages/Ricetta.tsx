@@ -20,7 +20,7 @@ import { AllergeniPiattoBadge } from './Ricette';
 
 // Fase 5b — scheda della ricetta (decisioni del 03/12/2026): nome in italiano (obbligatorio) e nelle altre lingue,
 // categoria, ingredienti o semilavorati con quantità e unità FACOLTATIVE (mai bloccanti), allergeni aggiunti a mano con
-// una nota (solo aggiungere), procedimento. Gli allergeni del piatto si ricalcolano a ogni modifica, prima di salvare.
+// una nota facoltativa (solo aggiungere), procedimento. Gli allergeni del piatto si ricalcolano a ogni modifica, prima di salvare.
 
 const UNITA = ['g', 'kg', 'ml', 'l', 'pz', 'cucchiaio', 'cucchiaino', 'q.b.'];
 const NUOVA = 'nuova';
@@ -132,7 +132,6 @@ export function Ricetta() {
       const q = leggiInput(r.quantita);
       if (r.quantita.trim() && (!q || q.lte(0))) return setErrore(`Quantità di «${nomeDi(r)}»: scrivi un numero (es. 0,25) oppure lascia vuoto.`);
     }
-    if (aggiunti.length && !notaAggiunti.trim()) return setErrore('Allergeni aggiunti a mano: scrivi il motivo nella nota (es. «sesamo nella guarnizione»).');
     setSalvo(true);
     try {
       const datiRicetta = {
@@ -142,7 +141,8 @@ export function Ricetta() {
         porzioni: porz ? perDatabase(porz) : null,
         procedimento: procedimento.trim() || null,
         allergeni_aggiunti: aggiunti.length ? scriviAllergeni(aggiunti) : null,
-        nota_aggiunti: aggiunti.length ? notaAggiunti.trim() : null,
+        // motivo facoltativo (richiesta dell'utente del 03/12/2026: mai bloccare il salvataggio)
+        nota_aggiunti: aggiunti.length ? notaAggiunti.trim() || null : null,
       };
       let rid = id;
       if (rid) await aggiorna('ricette', rid, utenteId!, datiRicetta);
@@ -278,7 +278,7 @@ export function Ricetta() {
             </Group>
           </Chip.Group>
           {aggiunti.length > 0 && (
-            <TextInput label="Perché li aggiungi" placeholder="es. sesamo nella guarnizione" value={notaAggiunti} disabled={!modifica} onChange={(e) => setNotaAggiunti(e.currentTarget.value)} />
+            <TextInput label="Motivo (facoltativo)" placeholder="es. sesamo nella guarnizione" value={notaAggiunti} disabled={!modifica} onChange={(e) => setNotaAggiunti(e.currentTarget.value)} />
           )}
         </Stack>
       </Paper>

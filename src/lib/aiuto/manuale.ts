@@ -1311,7 +1311,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
-            ['03/12/2026', 'Ricettario di struttura per stagione: ricette con nomi in più lingue, categoria, ingredienti e semilavorati (quantità facoltative), allergeni del piatto calcolati dalle marche in magazzino, allergeni aggiunti a mano con il motivo; permesso «Può scrivere le ricette» per il ricevimento'],
+            ['03/12/2026', 'Ricettario di struttura per stagione: ricette con nomi in più lingue, categoria, ingredienti e semilavorati (quantità facoltative), allergeni del piatto calcolati dalle marche in magazzino, allergeni aggiunti a mano (motivo facoltativo); permesso «Può scrivere le ricette» per il ricevimento'],
             ['03/12/2026', 'Avviso «È disponibile una versione nuova del programma»: l\'app controlla da sola e si aggiorna con «Aggiorna ora», senza chiuderla e riaprirla'],
             ['03/12/2026', 'Menu più semplici: ogni ruolo vede solo le pagine del suo lavoro (magazziniere: lavoro quotidiano; direzione e controllori: report, giacenze, ingredienti e allergeni). Il ricevimento vede ingredienti e allergeni in sola lettura; il controllore (anche l’F&B manager) rivede gli ingredienti dello chef'],
             ['03/12/2026', 'Allergeni dei prodotti (14 di legge, «da verificare» finché nessuno controlla la scheda tecnica), ingredienti come gruppi di prodotti equivalenti, ruoli Chef e Ricevimento con interfaccia ridotta e senza dati di costo'],

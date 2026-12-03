@@ -70,9 +70,12 @@ test('chef: ricetta con semilavorato, quantità facoltative e allergene aggiunto
   await page.getByRole('textbox', { name: 'Nome in inglese' }).fill(`Ragout test ${sigla}`);
   await scegli(page, 'Aggiungi un ingrediente', sedano);
   await expect(page.getByTestId('riga-ricetta')).toContainText('mai caricato: tutte le marche');
+  // allergene aggiunto a mano SENZA motivo: si salva lo stesso (il motivo è facoltativo)
+  await page.locator('[data-aiuto="ricetta.aggiunti"]').getByText('Latte', { exact: true }).click();
   await page.getByRole('button', { name: 'Salva' }).click();
   await expect(page).toHaveURL(/\/ricette\?anno=/);
   await expect(page.getByRole('row', { name: new RegExp(ragu) })).toContainText('Sedano');
+  await expect(page.getByRole('row', { name: new RegExp(ragu) })).toContainText('Latte');
 
   // lasagne: pasta in casa + ragù semilavorato + sesamo aggiunto a mano (con il motivo)
   await page.getByRole('link', { name: '＋ Nuova ricetta' }).click();
@@ -81,9 +84,7 @@ test('chef: ricetta con semilavorato, quantità facoltative e allergene aggiunto
   await scegli(page, 'Aggiungi un semilavorato', ragu);
   await page.getByRole('textbox', { name: `Quantità di ${pasta}` }).fill('0,25');
   await page.locator('[data-aiuto="ricetta.aggiunti"]').getByText('Sesamo', { exact: true }).click();
-  await page.getByRole('button', { name: 'Salva' }).click();
-  await expect(page.getByText('scrivi il motivo nella nota')).toBeVisible();
-  await page.getByRole('textbox', { name: 'Perché li aggiungi' }).fill('sesamo nella guarnizione');
+  await page.getByRole('textbox', { name: 'Motivo (facoltativo)' }).fill('sesamo nella guarnizione');
   const allergeni = page.locator('[data-aiuto="ricetta.allergeni"]');
   for (const a of ['Glutine', 'Uova', 'Sedano', 'Sesamo']) await expect(allergeni.getByText(a, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Salva' }).click();
