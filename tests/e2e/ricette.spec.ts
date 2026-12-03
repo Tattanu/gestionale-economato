@@ -59,6 +59,13 @@ test.beforeAll(async () => {
   if (!esiste.length) await ok(s.from('ricettari').insert({ struttura_id: alfa.id, anno }));
 });
 
+// i dati di prova non restano negli elenchi (si disattivano, non si cancellano)
+test.afterAll(async () => {
+  const s = servizio();
+  await s.from('ricette').update({ attivo: false }).like('nome', `%prova ${sigla}%`);
+  await s.from('ingredienti').update({ attivo: false }).like('nome', `%prova ${sigla}%`);
+});
+
 test('chef: ricetta con semilavorato, quantità facoltative e allergene aggiunto a mano', async ({ page }) => {
   await accedi(page, 'chefAlfa');
   await page.goto(`/ricette?anno=${anno}`);

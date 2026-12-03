@@ -364,6 +364,19 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
         '«Nuova ricetta» apre la scheda; tocca un piatto per vederlo o cambiarlo.',
         'Allergeni: valgono le marche presenti in magazzino; se non ce n’è nessuna, quella dell’ultimo carico. In viola quelli aggiunti a mano, arancione «da verificare».',
         'Ricettario chiuso = sola lettura: lo riapre l’economo.',
+        '«Importa ricette»: prendi un ricettario intero di un’altra struttura o di un altro anno, oppure singole ricette dal ricettario comune.',
+      ] },
+    ],
+  },
+  'ricettario-comune': {
+    titolo: 'Ricettario comune',
+    intro: 'Le ricette di tutte le strutture e di tutti gli anni, una riga per ogni ricetta diversa.',
+    sezioni: [
+      { titolo: 'Uso', punti: [
+        'Una ricetta importata e non cambiata compare una volta sola: «Usata in» dice in quali ricettari.',
+        'Se una copia è stata cambiata (ingredienti, quantità, procedimento o allergeni aggiunti) compare come «Nome · Struttura anno», con l’etichetta «versione cambiata». Nel suo ricettario il nome resta quello.',
+        'Tocca un piatto per vederlo (le ricette delle altre strutture sono in sola lettura).',
+        'Per prendere una ricetta: Ricettario della tua struttura → «Importa ricette» → «Ricettario comune».',
       ] },
     ],
   },
@@ -391,6 +404,7 @@ export function chiavePagina(percorso: string): string {
   if (percorso === '/') return 'principale';
   if (percorso.startsWith('/magazzino/')) return 'documento';
   if (percorso.startsWith('/fatture/')) return 'fattura';
+  if (percorso === '/ricette/comune') return 'ricettario-comune';
   if (percorso.startsWith('/ricette/')) return 'ricetta';
   const k = percorso.split('/')[1] ?? '';
   return GUIDA_PAGINE[k] ? k : 'report';
@@ -568,6 +582,11 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'ingredienti.prodotto': { titolo: 'Aggiungi un prodotto', testo: 'Cerca il prodotto per nome o codice: entra nell’ingrediente con i suoi allergeni.' },
   'ricette.anno': { titolo: 'Anno del ricettario', testo: 'Ogni struttura ha un ricettario per stagione. «(da aprire)» = non c’è ancora: si apre con «Apri il ricettario», anche prima dell’apertura della stagione.' },
   'ricette.apri': { titolo: 'Apri il ricettario', testo: 'Crea il ricettario della struttura per l’anno scelto. Poi si aggiungono le ricette.' },
+  'ricette.comune': { titolo: 'Ricettario comune', testo: 'Le ricette di tutte le strutture e di tutti gli anni, senza doppioni: da qui si vede cosa si può importare.' },
+  'ricette.importa': { titolo: 'Importa ricette', testo: 'Copia nel ricettario aperto un ricettario intero (di qualsiasi struttura e anno) oppure singole ricette del ricettario comune. Le copie sono indipendenti: cambiarle non tocca l’originale.' },
+  'ricette.importa-origine': { titolo: 'Da dove', testo: 'Ricettario comune: scegli le singole ricette. Un ricettario: arriva tutto spuntato, tranne i piatti che ci sono già («già c’è»). I semilavorati arrivano da soli; se nel ricettario ce n’è già uno con lo stesso nome si usa quello.' },
+  'ricette.importa-conferma': { titolo: 'Importa', testo: 'Copia le ricette spuntate (e i loro semilavorati) nel ricettario. Ogni copia ricorda da dove viene.' },
+  'ricetta.origine': { titolo: 'Provenienza', testo: 'Il ricettario della ricetta e, se è stata importata, da quale struttura e anno viene. Le ricette di altre strutture si leggono soltanto.' },
   'ricette.nuova': { titolo: 'Nuova ricetta', testo: 'Apre la scheda di un piatto nuovo: basta il nome e gli ingredienti, il resto si aggiunge quando c’è tempo.' },
   'ricetta.allergeni': { titolo: 'Allergeni del piatto', testo: 'Calcolati dagli ingredienti e dai semilavorati, più quelli aggiunti a mano (viola). «Da verificare» (arancione) con il motivo: una marca senza scheda verificata, un ingrediente senza prodotti, nessun ingrediente.' },
   'ricetta.nome': { titolo: 'Nome del piatto', testo: 'In italiano, obbligatorio. Nello stesso ricettario due piatti non possono avere lo stesso nome.' },

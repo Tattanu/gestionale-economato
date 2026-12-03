@@ -65,6 +65,13 @@ const colleghi = new Table({
   attivo: column.integer,
 });
 
+// Fase 5b-2: codice e nome di tutte le strutture, per il ricettario comune (sola lettura)
+const strutture_comune = new Table({
+  codice: column.text,
+  nome: column.text,
+  attivo: column.integer,
+});
+
 // Disposizione delle colonne scelta dall'utente (16/10/2026); id = utente_id + ':' + tabella
 const preferenze_utente = new Table({
   utente_id: column.text,
@@ -179,7 +186,7 @@ const ricette = new Table(
     attivo: column.integer,
     ...traccia,
   },
-  { indexes: { ricettario: ['ricettario_id'] } },
+  { indexes: { ricettario: ['ricettario_id'], origine: ['origine_id'] } },
 );
 
 const righe_ricetta = new Table(
@@ -615,6 +622,7 @@ export const AppSchema = new Schema({
   motivi_distruzione,
   preferenze_utente,
   colleghi,
+  strutture_comune,
   invii_respinti,
   ingredienti,
   ingredienti_articoli,

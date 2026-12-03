@@ -12,7 +12,8 @@ const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD || !env?.SUPABASE_SECRET_KEY, 'Serve .env.prova (vedi README)');
 const email = (chiave: string) => UTENTI_PROVA.find((u: { chiave: string }) => u.chiave === chiave).email as string;
 const servizio = () => createClient(env!.SUPABASE_URL, env!.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-const euro = (n: number) => `${n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`;
+// come formato.ts: segno meno tipografico «−» (residuo negativo quando lo speso supera il forfait)
+const euro = (n: number) => `${n.toFixed(2).replace('.', ',').replace('-', '−').replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €`;
 
 async function ok<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await p;

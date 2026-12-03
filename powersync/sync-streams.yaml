@@ -89,6 +89,20 @@ streams:
       - SELECT * FROM righe_ricetta WHERE struttura_id IN mie
       - SELECT * FROM marche_in_casa WHERE struttura_id IN mie
 
+  # Fase 5b-2: ricettario comune (tutte le strutture, tutti gli anni) a chi lo vede: amministratore, direzione,
+  # controllori, economi, chef, ricevimento con il permesso. utenti.ambito_ricette = 'ricette' o null (sul server).
+  # Senza importi. Delle altre strutture arrivano solo codice e nome.
+  ricettario_comune:
+    auto_subscribe: true
+    with:
+      comune: SELECT ambito_ricette FROM utenti WHERE id = auth.user_id()
+    queries:
+      - SELECT id, codice, nome, attivo FROM strutture AS strutture_comune WHERE ambito_ricette IN comune
+      - SELECT * FROM ricettari WHERE ambito_ricette IN comune
+      - SELECT * FROM ricette WHERE ambito_ricette IN comune
+      - SELECT * FROM righe_ricetta WHERE ambito_ricette IN comune
+      - SELECT * FROM marche_in_casa WHERE ambito_ricette IN comune
+
   # 16/10/2026: nomi e ruoli dei colleghi delle proprie strutture (per «fatto da» e per l'elenco
   # «da rivedere» dell'economo). Solo id, nome, ruolo, attivo: niente email.
   colleghi:

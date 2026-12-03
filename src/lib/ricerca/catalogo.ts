@@ -31,6 +31,8 @@ export interface Permessi {
   vedeCosti?: boolean;
   /** Fase 5a: amministratore, economo, chef */
   scriveRicette?: boolean;
+  /** Fase 5b-2: vede il ricettario comune */
+  vedeComune?: boolean;
 }
 
 /** Revisione dei menu (03/12/2026): si trovano solo le pagine che il ruolo vede nel menu (lib/menu.ts). */
@@ -68,6 +70,8 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'f-da-rivedere', gruppo: 'Funzioni', titolo: 'Da rivedere', descrizione: 'Quello che magazzinieri e chef hanno fatto da soli (pagina principale)', link: '/', parole: 'controllo magazziniere chef ingredienti visto', se: p.ruolo === 'economo' },
     { chiave: 'f-rivedere-ingredienti', gruppo: 'Funzioni', titolo: 'Ingredienti da rivedere', descrizione: 'Ingredienti creati o cambiati dallo chef (pagina principale)', link: '/', parole: 'controllo chef ingredienti allergeni visto revisione', se: p.ruolo === 'controllore' },
     { chiave: 'f-aggiorna', gruppo: 'Funzioni', titolo: 'Aggiornare il programma', descrizione: 'Quando c\'è una versione nuova compare l\'avviso in basso: «Aggiorna ora». Altrimenti chiudi e riapri l\'app', link: '/manuale', parole: 'aggiornamento versione nuova ricarica aggiornare app vecchia' },
+    { chiave: 'f-comune', gruppo: 'Funzioni', titolo: 'Ricettario comune', descrizione: 'Le ricette di tutte le strutture e di tutti gli anni', link: '/ricette/comune', parole: 'ricettario comune ricette altre strutture anni precedenti chef', se: !!p.vedeComune },
+    { chiave: 'f-importa-ricette', gruppo: 'Funzioni', titolo: 'Importare ricette', descrizione: 'Ricettario → «Importa ricette»: un ricettario intero o singole ricette dal comune', link: '/ricette', parole: 'importa importare copiare ricettario anno scorso altra struttura chef', se: p.scriveRicette },
     { chiave: 'f-ricetta', gruppo: 'Funzioni', titolo: 'Nuova ricetta', descrizione: 'Nel Ricettario: «＋ Nuova ricetta» (nome, ingredienti; quantità facoltative)', link: '/ricette', parole: 'ricetta piatto nuovo scrivere aggiungere chef', se: p.scriveRicette },
     { chiave: 'f-stampa', gruppo: 'Funzioni', titolo: 'Stampare un documento in PDF', descrizione: 'Apri il documento o la fattura e premi «Stampa documento (PDF)»', link: '/magazzino', parole: 'stampa pdf firma' },
     { chiave: 'f-excel', gruppo: 'Funzioni', titolo: 'Esportare una tabella in Excel o PDF', descrizione: 'Pulsanti «Excel» e «PDF» sopra ogni tabella: righe filtrate, nell\'ordine a video', link: '/giacenze', parole: 'esporta excel pdf tabella' },

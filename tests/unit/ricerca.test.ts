@@ -67,12 +67,13 @@ describe('ricerca: reso e distruzione', () => {
 
 // Fase 5a: chef e ricevimento trovano solo le loro pagine (regola «semplificare», 03/12/2026)
 describe('ricerca per chef e ricevimento', () => {
-  const chef: Permessi = { ruolo: 'chef', gestisceStruttura: false, gestisceAnagrafica: false, lavoraFatture: false, scrivePresenze: false, vedeCosti: false, scriveRicette: true };
-  const ricevimento: Permessi = { ...chef, ruolo: 'ricevimento', scriveRicette: false };
+  const chef: Permessi = { ruolo: 'chef', gestisceStruttura: false, gestisceAnagrafica: false, lavoraFatture: false, scrivePresenze: false, vedeCosti: false, scriveRicette: true, vedeComune: true };
+  const ricevimento: Permessi = { ...chef, ruolo: 'ricevimento', scriveRicette: false, vedeComune: false };
   it('lo chef trova ingredienti e allergeni, mai fatture, report o magazzino', () => {
     const link = new Set([...funzioni(chef), ...comeSiFa(chef)].map((v) => v.link.split('?')[0]));
     expect(link.has('/ingredienti') && link.has('/allergeni')).toBe(true);
-    for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni', '/ricette']).toContain(l);
+    for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni', '/ricette', '/ricette/comune']).toContain(l);
+    expect(link.has('/ricette/comune')).toBe(true);
   });
   it('il ricevimento trova ingredienti e allergeni (sola lettura), niente di costi', () => {
     const link = new Set(funzioni(ricevimento).map((v) => v.link));

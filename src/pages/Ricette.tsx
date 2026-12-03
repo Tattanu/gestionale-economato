@@ -1,8 +1,9 @@
 import { Alert, Badge, Button, Group, Select, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { ImportaRicette } from '../components/ImportaRicette';
 import { TabellaDati, type Colonna } from '../components/TabellaDati';
 import { allergeniPiatto, leggiNomi, type AllergeniPiatto } from '../lib/calcoli/ricette';
 import { useDatiPiatti, useRicettari, SQL_RICETTE, type RicettaRiga } from '../lib/dati/ricette';
@@ -38,7 +39,8 @@ export function testoAllergeniPiatto(a: AllergeniPiatto): string {
 type Riga = RicettaRiga & { a: AllergeniPiatto; inglese: string; ingredienti: number };
 
 export function Ricette() {
-  const { struttura, scriveRicette, utenteId } = useSessione();
+  const { struttura, scriveRicette, vedeComune, utenteId } = useSessione();
+  const [importa, setImporta] = useState(false);
   const navigate = useNavigate();
   const [parametri, setParametri] = useSearchParams();
   const ricettari = useRicettari(struttura?.id ?? null);
@@ -84,15 +86,22 @@ export function Ricette() {
           />
           {chiuso && <Badge color="gray" size="lg">chiuso: sola lettura</Badge>}
         </Group>
-        {modifica && (
-          <Button size="md" component={Link} to={`/ricette/nuova?ricettario=${ricettario!.id}`} data-aiuto="ricette.nuova">＋ Nuova ricetta</Button>
-        )}
+        <Group gap="xs">
+          {vedeComune && <Button size="md" variant="light" component={Link} to="/ricette/comune" data-aiuto="ricette.comune">Ricettario comune</Button>}
+          {modifica && <Button size="md" variant="light" onClick={() => setImporta(true)} data-aiuto="ricette.importa">Importa ricette</Button>}
+          {modifica && (
+            <Button size="md" component={Link} to={`/ricette/nuova?ricettario=${ricettario!.id}`} data-aiuto="ricette.nuova">＋ Nuova ricetta</Button>
+          )}
+        </Group>
       </Group>
 
+      {importa && ricettario && (
+        <ImportaRicette destinazione={ricettario} nomeDestinazione={`${struttura.nome} ${annoScelto}`} onChiudi={() => setImporta(false)} />
+      )}
       {!ricettario ? (
         <Alert color="blue" title={`Il ricettario ${annoScelto} non è ancora aperto`}>
           <Stack gap="xs">
-            <Text size="sm">Ogni struttura ha un ricettario per stagione: si può preparare anche prima dell'apertura.</Text>
+            <Text size="sm">Ogni struttura ha un ricettario per stagione: si può preparare anche prima dell'apertura. Dopo averlo aperto si possono importare le ricette di un altro ricettario o del ricettario comune.</Text>
             {scriveRicette
               ? <Group><Button onClick={apri} data-aiuto="ricette.apri">Apri il ricettario {annoScelto}</Button></Group>
               : <Text size="sm" c="dimmed">Lo aprono economo e chef.</Text>}

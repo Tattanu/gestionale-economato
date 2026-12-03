@@ -1082,7 +1082,15 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: '**Come si calcolano gli allergeni del piatto**: per ogni ingrediente contano le marche **presenti in magazzino** nella struttura; se non ce n’è nessuna, quella dell’**ultimo carico**; se nessuna è mai stata caricata, **tutte** le marche collegate (per prudenza). Si aggiungono gli allergeni dei semilavorati e quelli **aggiunti a mano** (viola), che servono per ciò che non è negli ingredienti, come una guarnizione: si aggiungono soltanto, quelli calcolati non si tolgono mai.' },
           { tipo: 'attenzione', testo: 'Il piatto è **«da verificare»** (arancione, con il motivo) se una marca usata non ha la scheda verificata, se un ingrediente non ha prodotti collegati o se il piatto non ha ancora ingredienti. Non vuol dire «senza allergeni».' },
           { tipo: 'esempio', titolo: 'Lasagne', testo: 'Ingredienti: pasta all’uovo (glutine, uova), besciamella (semilavorato: latte, glutine), ragù (semilavorato: sedano). Allergeni delle lasagne: glutine, uova, latte, sedano. Se arriva una marca di pasta diversa con soia, quando è in magazzino la soia compare da sola.' },
-          { tipo: 'nota', testo: 'Ricettario chiuso = sola lettura; lo riapre l’economo. In arrivo: ricettario comune di tutte le strutture e di tutti gli anni da cui importare, e avvisi quando gli allergeni di un piatto cambiano.' },
+          { tipo: 'p', testo: '**Ricettario comune**: le ricette di tutte le strutture e di tutti gli anni (Ricettario → «Ricettario comune»). Lo vedono economi, chef, controllori, direzione e il ricevimento con il permesso; mai con i costi. Una ricetta importata e **non cambiata** è sempre la stessa ricetta: compare una volta sola, con «Usata in» (es. «Struttura A 2026, Struttura B 2027»). Se una copia viene **cambiata** (ingredienti o semilavorati, quantità, procedimento, allergeni aggiunti a mano) diventa un’altra ricetta: nel comune compare come «Ragù · Struttura B 2027», mentre nel suo ricettario resta «Ragù». Correggere traduzioni, categoria o porzioni non la rende diversa.' },
+          { tipo: 'passi', voci: [
+            'Apri il ricettario della stagione nuova, poi **«Importa ricette»**.',
+            '«Da dove»: un **ricettario intero** (es. «Struttura A 2026») arriva tutto spuntato; i piatti che ci sono già sono segnati «già c’è» e non si importano. Oppure il **ricettario comune**, per scegliere singole ricette (c’è la ricerca).',
+            'Togli le spunte che non ti servono e premi **«Importa»**.',
+          ] },
+          { tipo: 'p', testo: 'Ogni ricetta importata è una **copia indipendente**: cambiarla non tocca l’originale, e nella scheda è scritto da dove viene. I **semilavorati** arrivano da soli (il ragù dentro le lasagne); se nel ricettario c’è già un piatto con lo stesso nome, si usa quello.' },
+          { tipo: 'esempio', titolo: 'Lo chef cambia struttura', testo: 'Lo chef che nel 2026 era alla Struttura A passa alla Struttura B nel 2027: apre «Struttura B 2027», «Importa ricette», sceglie «Struttura A 2026» e importa tutto il suo ricettario in un colpo.' },
+          { tipo: 'nota', testo: 'Ricettario chiuso = sola lettura; lo riapre l’economo. In arrivo: avvisi quando gli allergeni di un piatto cambiano e domanda di chiusura a fine stagione.' },
         ],
       },
     ],
@@ -1311,6 +1319,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Ricettario comune di tutte le strutture e di tutti gli anni, senza doppioni (versioni cambiate con struttura e anno); «Importa ricette»: un ricettario intero o singole ricette, con i semilavorati'],
             ['03/12/2026', 'Ricettario di struttura per stagione: ricette con nomi in più lingue, categoria, ingredienti e semilavorati (quantità facoltative), allergeni del piatto calcolati dalle marche in magazzino, allergeni aggiunti a mano (motivo facoltativo); permesso «Può scrivere le ricette» per il ricevimento'],
             ['03/12/2026', 'Avviso «È disponibile una versione nuova del programma»: l\'app controlla da sola e si aggiorna con «Aggiorna ora», senza chiuderla e riaprirla'],
             ['03/12/2026', 'Menu più semplici: ogni ruolo vede solo le pagine del suo lavoro (magazziniere: lavoro quotidiano; direzione e controllori: report, giacenze, ingredienti e allergeni). Il ricevimento vede ingredienti e allergeni in sola lettura; il controllore (anche l’F&B manager) rivede gli ingredienti dello chef'],

@@ -45,7 +45,7 @@ export function Ricetta() {
   const { id: idParam } = useParams();
   const [parametri] = useSearchParams();
   const navigate = useNavigate();
-  const { utenteId, scriveRicette } = useSessione();
+  const { utenteId, scriveRicette, strutture } = useSessione();
   const nuova = idParam === NUOVA;
   const id = nuova ? null : idParam ?? null;
 
@@ -66,7 +66,19 @@ export function Ricetta() {
   const categorie = useCategoriePiatti();
   const dati = useDatiPiatti(ricettarioId, ricettario?.struttura_id ?? null);
 
-  const modifica = scriveRicette && !!ricettario && ricettario.stato !== 'chiuso';
+  // Fase 5b-2: le ricette delle altre strutture (dal ricettario comune) si leggono soltanto
+  const miaStruttura = !!ricettario && strutture.some((s) => s.id === ricettario.struttura_id);
+  const modifica = scriveRicette && !!ricettario && ricettario.stato !== 'chiuso' && miaStruttura;
+  const { data: dove } = useQuery<{ struttura: string; anno: number }>(
+    `SELECT coalesce(sc.nome, s.nome, '?') AS struttura, rc.anno FROM ricettari rc
+       LEFT JOIN strutture_comune sc ON sc.id = rc.struttura_id LEFT JOIN strutture s ON s.id = rc.struttura_id WHERE rc.id = ?`,
+    [ricettarioId ?? ''],
+  );
+  const { data: origini } = useQuery<{ struttura: string; anno: number }>(
+    `SELECT coalesce(sc.nome, s.nome, '?') AS struttura, rc.anno FROM ricette r JOIN ricettari rc ON rc.id = r.ricettario_id
+       LEFT JOIN strutture_comune sc ON sc.id = rc.struttura_id LEFT JOIN strutture s ON s.id = rc.struttura_id WHERE r.id = ?`,
+    [ricetta?.origine_id ?? ''],
+  );
 
   // stato della scheda: si riempie una volta sola, quando i dati sono arrivati
   const [pronta, setPronta] = useState(nuova);
@@ -188,6 +200,13 @@ export function Ricetta() {
         <Title order={2}>{nuova ? 'Nuova ricetta' : nome || 'Ricetta'}</Title>
         {ricettario?.stato === 'chiuso' && <Badge color="gray" size="lg">ricettario chiuso: sola lettura</Badge>}
       </Group>
+      {(dove[0] || ricetta?.origine_id) && (
+        <Text c="dimmed" size="sm" data-aiuto="ricetta.origine">
+          {dove[0] ? `Ricettario ${dove[0].struttura} ${dove[0].anno}` : ''}
+          {ricetta?.origine_id ? ` · importata da ${origini[0] ? `${origini[0].struttura} ${origini[0].anno}` : 'un altro ricettario'}` : ''}
+          {ricettario && !miaStruttura ? ' · altra struttura: sola lettura' : ''}
+        </Text>
+      )}
 
       <Paper withBorder p="md" data-aiuto="ricetta.allergeni">
         <Stack gap={6}>

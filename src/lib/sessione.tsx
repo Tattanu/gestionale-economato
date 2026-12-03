@@ -56,6 +56,8 @@ interface Sessione {
   scriveRicette: boolean;
   /** revisione dei menu (03/12/2026): legge ingredienti e allergeni (anche ricevimento, direzione, controllori) */
   vedeRicette: boolean;
+  /** Fase 5b-2: vede il ricettario comune (tutti tranne magazziniere e ricevimento senza il permesso) */
+  vedeComune: boolean;
   /** Fase 5a: segna gli allergeni dei prodotti (amministratore, economo) */
   scriveAllergeni: boolean;
 }
@@ -179,6 +181,8 @@ function ContenutoSessione({ children }: { children: ReactNode }) {
         || (ruolo === 'ricevimento' && !!Number((profilo as { scrive_ricette?: number | null } | null)?.scrive_ricette)),
       scriveAllergeni: ruolo === 'amministratore' || ruolo === 'economo',
       vedeRicette: !!ruolo && ruolo !== 'magazziniere',
+      vedeComune: ruolo === 'amministratore' || ruolo === 'direzione' || ruolo === 'controllore' || ruolo === 'economo' || ruolo === 'chef'
+        || (ruolo === 'ricevimento' && !!Number((profilo as { scrive_ricette?: number | null } | null)?.scrive_ricette)),
     }),
     [pronto, utenteId, sessioneOnline, profilo, ruolo, strutture, struttura, scegliStruttura, accedi, esci],
   );
