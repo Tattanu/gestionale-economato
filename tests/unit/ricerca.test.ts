@@ -1,6 +1,7 @@
 // Barra di ricerca in alto (richiesta del 20/10/2026): funzioni e pagine secondo il ruolo, spiegazioni della Guida.
 import { describe, expect, it } from 'vitest';
 import { cerca, comeSiFa, funzioni, normalizza, type Permessi } from '../../src/lib/ricerca/catalogo';
+import { basePagina, vedePagina } from '../../src/lib/menu';
 
 const magazziniere: Permessi = { ruolo: 'magazziniere', gestisceStruttura: false, gestisceAnagrafica: false, lavoraFatture: true, scrivePresenze: true };
 const amministratore: Permessi = { ruolo: 'amministratore', gestisceStruttura: true, gestisceAnagrafica: true, lavoraFatture: true, scrivePresenze: true };
@@ -12,7 +13,7 @@ describe('ricerca delle funzioni', () => {
     expect(cerca('bolla', funzioni(magazziniere))[0].titolo).toBe('Carico da DDT');
     expect(cerca('SPOST', funzioni(magazziniere))[0].titolo).toBe('Nuovo spostamento');
     expect(cerca('nota credito', funzioni(magazziniere))[0].titolo).toBe('Applicare una nota di credito');
-    expect(cerca('costo pasto', funzioni(magazziniere))[0].titolo).toBe('Report budget');
+    expect(cerca('costo pasto', funzioni(controllore))[0].titolo).toBe('Report budget');
     expect(normalizza('Città, perché!')).toBe('citta perche');
   });
 
@@ -73,8 +74,41 @@ describe('ricerca per chef e ricevimento', () => {
     expect(link.has('/ingredienti') && link.has('/allergeni')).toBe(true);
     for (const l of link) expect(['/', '/manuale', '/respinti', '/ingredienti', '/allergeni']).toContain(l);
   });
-  it('il ricevimento non trova ingredienti né allergeni dei prodotti', () => {
+  it('il ricevimento trova ingredienti e allergeni (sola lettura), niente di costi', () => {
     const link = new Set(funzioni(ricevimento).map((v) => v.link));
-    expect([...link].sort()).toEqual(['/', '/manuale', '/respinti']);
+    expect([...link].sort()).toEqual(['/', '/allergeni', '/ingredienti', '/manuale', '/respinti']);
+  });
+});
+
+// Revisione dei menu per ruolo (decisione dell'utente del 03/12/2026)
+describe('menu per ruolo', () => {
+  const vede = (ruolo: string) => ['/', '/report', '/consumo-reparti', '/magazzino', '/fatture', '/listini', '/giacenze', '/storia',
+    '/presenze', '/budget', '/articoli', '/ingredienti', '/allergeni', '/categorie', '/reparti', '/strutture', '/utenti', '/registro',
+    '/respinti', '/manuale'].filter((p) => vedePagina(ruolo, p));
+  it('magazziniere: solo il lavoro quotidiano', () => {
+    expect(vede('magazziniere')).toEqual(['/', '/consumo-reparti', '/magazzino', '/fatture', '/giacenze', '/storia', '/presenze', '/articoli', '/respinti', '/manuale']);
+  });
+  it('direzione e controllore: report, giacenze, ingredienti e allergeni', () => {
+    const attese = ['/', '/report', '/consumo-reparti', '/giacenze', '/ingredienti', '/allergeni', '/respinti', '/manuale'];
+    expect(vede('direzione')).toEqual(attese);
+    expect(vede('controllore')).toEqual(attese);
+  });
+  it('economo tutto tranne il registro; amministratore tutto; nessun ruolo = niente', () => {
+    expect(vede('economo')).not.toContain('/registro');
+    expect(vede('economo').length).toBe(19);
+    expect(vede('amministratore').length).toBe(20);
+    expect(vede('chef')).toEqual(['/', '/ingredienti', '/allergeni', '/respinti', '/manuale']);
+    expect(vedePagina(null, '/')).toBe(false);
+  });
+  it('indirizzi con sottopagine, domande e ancore', () => {
+    expect(basePagina('/magazzino/nuovo/spostamento')).toBe('/magazzino');
+    expect(basePagina('/fatture?x=1')).toBe('/fatture');
+    expect(basePagina('/manuale#fifo')).toBe('/manuale');
+  });
+  it('la ricerca segue il menu: il magazziniere non trova listini né budget, il controllore trova gli ingredienti da rivedere', () => {
+    const link = (p: Permessi) => new Set([...funzioni(p), ...comeSiFa(p)].map((v) => basePagina(v.link)));
+    for (const l of ['/listini', '/budget', '/report', '/categorie', '/strutture']) expect(link(magazziniere).has(l), l).toBe(false);
+    expect(funzioni(controllore).map((v) => v.titolo)).toContain('Ingredienti da rivedere');
+    expect(funzioni(magazziniere).map((v) => v.titolo)).toContain('Esportare una tabella in Excel o PDF');
   });
 });

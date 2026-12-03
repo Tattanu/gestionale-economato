@@ -86,7 +86,8 @@ test('reparto creato senza rete dall\'economo A: lo vede il magazziniere A, non 
   const { count } = await servizio().from('reparti').select('*', { count: 'exact', head: true }).eq('nome', nome);
   expect(count).toBe(1);
 
-  await apriSezione(b, 'Reparti');
+  // dal 03/12/2026 «Reparti» non è nel menu del magazziniere: la pagina resta raggiungibile dall'indirizzo
+  await b.goto('/reparti');
   await expect(b.getByRole('cell', { name: nome })).toBeVisible({ timeout: 60_000 });
 
   await apriSezione(c, 'Reparti');

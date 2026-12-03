@@ -179,13 +179,14 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Ruolo', 'Vede', 'Può fare'], righe: [
             ['Amministratore di gruppo', 'Tutto, tutte le strutture', 'Anagrafica (articoli, categorie), strutture, utenti, stagioni e importi del budget, tipi di budget e di presenza, listini di tutte le strutture; anche tutto quello che fanno economo e magazziniere'],
-            ['Direzione', 'Tutte le strutture', 'Solo consultazione'],
-            ['Controllore (controllori e manager)', 'Le strutture assegnate (tutte o alcune)', 'Solo consultazione'],
+            ['Direzione', 'Tutte le strutture: Report budget, Consumo dei reparti, Giacenze, Ingredienti, Allergeni dei prodotti', 'Solo consultazione'],
+            ['Controllore (controllori e manager, anche l’F&B manager)', 'Le strutture assegnate (tutte o alcune): le stesse pagine della direzione', 'Consultazione; rivede gli ingredienti creati o cambiati dallo chef («da rivedere» nella pagina principale)'],
             ['Economo', 'Le sue strutture (anche più di una) e l\'anagrafica', 'Tutto sulle sue strutture: documenti di ogni tipo (anche carico manuale), fatture e note di credito, articoli (anche a mano, e correzione della scheda), reparti, listini delle sue strutture, presenze; crea i magazzinieri delle sue strutture; controlla «da rivedere»'],
-            ['Magazziniere', 'La sua struttura e l\'anagrafica', 'Spostamenti, scarichi, carichi da DDT, giacenza iniziale, fatture e note di credito (con gli articoli nuovi che ne nascono), presenze, categorie e unità di misura al volo'],
+            ['Magazziniere', 'La sua struttura e l\'anagrafica: Magazzino, Fatture, Giacenze, Storia articolo, Presenze, Articoli, Consumo dei reparti', 'Spostamenti, scarichi, carichi da DDT, giacenza iniziale, fatture e note di credito (con gli articoli nuovi che ne nascono), presenze, categorie e unità di misura al volo'],
             ['Chef', 'La sua struttura: ingredienti, allergeni dei prodotti; mai costi, fatture, listini, budget, magazzino', 'Ingredienti (e, con i prossimi aggiornamenti, ricette, libro allergeni e cartellini del buffet)'],
-            ['Ricevimento (segretario di ricevimento, assistente alla direzione…)', 'La sua struttura, senza costi', 'Libro allergeni e cartellini del buffet (con i prossimi aggiornamenti)'],
+            ['Ricevimento (segretario di ricevimento, assistente alla direzione…)', 'La sua struttura, senza costi: ingredienti e allergeni dei prodotti in sola lettura', 'Libro allergeni e cartellini del buffet (con i prossimi aggiornamenti)'],
           ] },
+          { tipo: 'p', testo: 'Ogni ruolo vede nel menu e nella barra di ricerca **solo le pagine del suo lavoro**: meno voci, meno confusione. Listini, Budget e stagione, Categorie, Reparti, Strutture e Utenti sono di economo e amministratore. Dai collegamenti dentro le pagine (per esempio «Apri documento» nel Report) si possono comunque aprire i documenti che il proprio ruolo può leggere.' },
           { tipo: 'p', testo: 'Chef e ricevimento hanno un’interfaccia ridotta: vedono solo le loro pagine. I dati di costo non arrivano nemmeno sul loro dispositivo. L’economo crea magazzinieri, chef e ricevimento della sua struttura.' },
           { tipo: 'p', testo: 'Il magazziniere deve potersela cavare **da solo** anche quando l\'economo segue più strutture: per questo può fare quasi tutto il lavoro quotidiano. Quello che fa in autonomia finisce nell\'elenco «da rivedere» dell\'economo, che lo controlla senza bloccare nulla.' },
           { tipo: 'nota', testo: 'Se una funzione che ti aspetti non c\'è, probabilmente non è del tuo ruolo: chiedi all\'economo o all\'amministratore.' },
@@ -1291,6 +1292,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Menu più semplici: ogni ruolo vede solo le pagine del suo lavoro (magazziniere: lavoro quotidiano; direzione e controllori: report, giacenze, ingredienti e allergeni). Il ricevimento vede ingredienti e allergeni in sola lettura; il controllore (anche l’F&B manager) rivede gli ingredienti dello chef'],
             ['03/12/2026', 'Allergeni dei prodotti (14 di legge, «da verificare» finché nessuno controlla la scheda tecnica), ingredienti come gruppi di prodotti equivalenti, ruoli Chef e Ricevimento con interfaccia ridotta e senza dati di costo'],
             ['03/12/2026', 'Forfait di pre-apertura nel Report budget e sulla pagina principale: speso, residuo, disponibile al giorno e proiezione, con avviso arancione se si va oltre'],
             ['03/12/2026', 'Inventario di reparto (facoltativo, solo informativo) e pagina «Consumo dei reparti»: consumo reale = inventario iniziale + trasferito − resi − inventario finale, accanto al trasferito'],

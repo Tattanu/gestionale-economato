@@ -60,14 +60,14 @@ Leggetelo per intero prima di cominciare. Documenti collegati:
 | Ruolo | Legge | Scrive |
 |---|---|---|
 | Amministratore di gruppo | tutto | anagrafica articoli e categorie, strutture, utenti, tipi di budget; anche i dati di struttura; unico che rinomina o disattiva categorie, unità di misura e tipi di reparto |
-| Direzione | tutte le strutture | nulla |
-| Controllore (controllori e manager) | strutture assegnate dall'amministratore (tutte o alcune) | nulla |
+| Direzione | tutte le strutture; nel menu solo Report budget, Consumo dei reparti, Giacenze, Ingredienti, Allergeni dei prodotti | nulla |
+| Controllore (controllori e manager, anche l'F&B manager) | strutture assegnate dall'amministratore (tutte o alcune); stesso menu della direzione | nulla sul database; rivede gli ingredienti dello chef («da rivedere» nella pagina principale, «visto» personale) |
 | Economo | le proprie strutture (anche più di una) + anagrafica | tutto sulle proprie strutture; crea magazzinieri, chef e ricevimento delle proprie strutture; fatture, articoli nuovi dalle fatture e articoli a mano; carico manuale; reparti; **modifica la scheda degli articoli** (anagrafica di gruppo, con registro) e i listini delle proprie strutture |
 | Chef (Fase 5) | la propria struttura: ricette, ingredienti, allergeni dei prodotti, libro allergeni, cartellini; **mai costi, fatture, listini, budget, magazzino** (non arrivano sul dispositivo: `vede_costi`, `ambito_costi`) | ricette e ingredienti; cartellini |
-| Ricevimento (Fase 5; nome definitivo da decidere: segretario di ricevimento, assistente alla direzione…) | come lo chef, in sola lettura per ricette e ingredienti | libro allergeni e cartellini |
-| Magazziniere | la propria struttura + anagrafica | movimenti di magazzino; fatture e articoli nuovi dalle fatture; categorie e unità al volo; **giacenza iniziale e presenze**. Deve potersela cavare **da solo**, anche senza economo |
+| Ricevimento (Fase 5; nome definitivo da decidere: segretario di ricevimento, assistente alla direzione…) | come lo chef, in sola lettura per ricette, ingredienti e allergeni dei prodotti | libro allergeni e cartellini |
+| Magazziniere | la propria struttura + anagrafica; nel menu solo Magazzino, Fatture, Giacenze, Storia articolo, Presenze, Articoli, Consumo dei reparti | movimenti di magazzino; fatture e articoli nuovi dalle fatture; categorie e unità al volo; **giacenza iniziale e presenze**. Deve potersela cavare **da solo**, anche senza economo |
 
-**Semplificare** (regola dell'utente, 03/12/2026): per ogni ruolo l'interfaccia più semplice possibile; ogni ruolo vede nel menu e nelle pagine **solo** ciò che può fare. Meno cose ci sono, meglio è.
+**Semplificare** (regola dell'utente, 03/12/2026): per ogni ruolo l'interfaccia più semplice possibile; ogni ruolo vede nel menu e nelle pagine **solo** ciò che può fare. Meno cose ci sono, meglio è. Chi vede quale pagina nel menu e nella barra di ricerca: un solo elenco, `src/lib/menu.ts`.
 
 Visibilità = tabella `utenti_strutture`. `tutte_le_strutture = true` (sempre per amministratore e direzione, a scelta per il controllore) mantiene le righe in automatico anche per le strutture nuove. Le utenze si creano con la funzione `supabase/functions/crea-utente`.
 

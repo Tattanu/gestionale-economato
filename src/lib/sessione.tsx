@@ -54,6 +54,8 @@ interface Sessione {
   vedeCosti: boolean;
   /** Fase 5a: scrive ricette e ingredienti (amministratore, economo, chef) */
   scriveRicette: boolean;
+  /** revisione dei menu (03/12/2026): legge ingredienti e allergeni (anche ricevimento, direzione, controllori) */
+  vedeRicette: boolean;
   /** Fase 5a: segna gli allergeni dei prodotti (amministratore, economo) */
   scriveAllergeni: boolean;
 }
@@ -174,6 +176,7 @@ function ContenutoSessione({ children }: { children: ReactNode }) {
       vedeCosti: !!ruolo && !RUOLI_SENZA_COSTI.includes(ruolo),
       scriveRicette: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'chef',
       scriveAllergeni: ruolo === 'amministratore' || ruolo === 'economo',
+      vedeRicette: !!ruolo && ruolo !== 'magazziniere',
     }),
     [pronto, utenteId, sessioneOnline, profilo, ruolo, strutture, struttura, scegliStruttura, accedi, esci],
   );

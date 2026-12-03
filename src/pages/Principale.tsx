@@ -162,7 +162,9 @@ function PrincipaleGestione() {
   const coda = useCodaInvio();
   const economo = ruolo === 'economo';
   const scrive = lavoraFatture; // amministratore, economo, magazziniere
-  const rivedere = useDaRivedere(economo);
+  // revisione dei menu (03/12/2026): il controllore rivede gli ingredienti creati o cambiati dallo chef
+  const revisore = ruolo === 'controllore';
+  const rivedere = useDaRivedere(economo || revisore, revisore);
   const nomeStruttura = (id: string | null) => strutture.find((s) => s.id === id)?.nome ?? '';
   const nRespinti = respinti[0]?.n ?? 0;
 
@@ -373,11 +375,11 @@ function PrincipaleGestione() {
       {/* Fase 4d: durante la pre-apertura, a tutti (anche il magazziniere sceglie la destinazione «Pre-apertura») */}
       {q?.forfait?.fase === 'in_corso' && <SchedaForfait f={q.forfait} compatta />}
 
-      {economo && (
+      {(economo || revisore) && (
         <Paper withBorder p="md" data-aiuto="principale.rivedere">
           <Stack gap="xs">
             <Group justify="space-between" wrap="wrap">
-              <Title order={4}>Da rivedere: fatto dai magazzinieri</Title>
+              <Title order={4}>{revisore ? 'Da rivedere: ingredienti dello chef' : 'Da rivedere: fatto da magazzinieri e chef'}</Title>
               {rivedere.voci.length > 0 && <Button size="sm" color="green" onClick={rivedere.segnaVisto}>✓ Segna tutto come visto</Button>}
             </Group>
             {rivedere.voci.length === 0 ? (

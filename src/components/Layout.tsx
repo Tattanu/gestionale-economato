@@ -4,6 +4,7 @@ import { notifications } from '@mantine/notifications';
 import { useEffect } from 'react';
 import { NavLink as RouterLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { etichettaRuolo } from '../lib/dominio';
+import { vedePagina } from '../lib/menu';
 import { useScriveSulTelefono, useTelefono } from '../lib/schermo';
 import { useSessione } from '../lib/sessione';
 import { AiutoProlungato } from './AiutoProlungato';
@@ -12,11 +13,9 @@ import { Guida } from './Guida';
 import { RicercaGlobale } from './RicercaGlobale';
 import { StatoSincronizzazione } from './StatoSincronizzazione';
 
-// Fase 5a, regola «semplificare»: ogni ruolo vede solo le voci che può usare. Senza «per» la voce è per chi vede i
-// costi; «tutti» = ogni ruolo; «ricette» = amministratore, economo, chef.
-type Per = 'tutti' | 'ricette';
-const VOCI: { percorso: string; etichetta: string; soloGestori?: boolean; soloAmministratore?: boolean; per?: Per }[] = [
-  { percorso: '/', etichetta: 'Pagina principale', per: 'tutti' },
+// Regola «semplificare» (03/12/2026): ogni ruolo vede solo le voci del suo lavoro; chi vede cosa è in lib/menu.ts.
+const VOCI: { percorso: string; etichetta: string }[] = [
+  { percorso: '/', etichetta: 'Pagina principale' },
   { percorso: '/report', etichetta: 'Report budget' },
   { percorso: '/consumo-reparti', etichetta: 'Consumo dei reparti' },
   { percorso: '/magazzino', etichetta: 'Magazzino' },
@@ -27,22 +26,21 @@ const VOCI: { percorso: string; etichetta: string; soloGestori?: boolean; soloAm
   { percorso: '/presenze', etichetta: 'Presenze' },
   { percorso: '/budget', etichetta: 'Budget e stagione' },
   { percorso: '/articoli', etichetta: 'Articoli' },
-  { percorso: '/ingredienti', etichetta: 'Ingredienti', per: 'ricette' },
-  { percorso: '/allergeni', etichetta: 'Allergeni dei prodotti', per: 'ricette' },
+  { percorso: '/ingredienti', etichetta: 'Ingredienti' },
+  { percorso: '/allergeni', etichetta: 'Allergeni dei prodotti' },
   { percorso: '/categorie', etichetta: 'Categorie' },
   { percorso: '/reparti', etichetta: 'Reparti' },
   { percorso: '/strutture', etichetta: 'Strutture' },
-  { percorso: '/utenti', etichetta: 'Utenti', soloGestori: true },
-  { percorso: '/registro', etichetta: 'Registro modifiche', soloAmministratore: true },
-  { percorso: '/respinti', etichetta: 'Operazioni respinte', per: 'tutti' },
+  { percorso: '/utenti', etichetta: 'Utenti' },
+  { percorso: '/registro', etichetta: 'Registro modifiche' },
+  { percorso: '/respinti', etichetta: 'Operazioni respinte' },
   // 20/10/2026: manuale completo, da ogni pagina
-  { percorso: '/manuale', etichetta: '📖 Manuale', per: 'tutti' },
+  { percorso: '/manuale', etichetta: '📖 Manuale' },
 ];
 
 export function Layout() {
   const [aperto, { toggle, close }] = useDisclosure();
-  const { profilo, ruolo, strutture, struttura, scegliStruttura, esci, gestisceStruttura, gestisceAnagrafica, vedeCosti, scriveRicette } =
-    useSessione();
+  const { profilo, ruolo, strutture, struttura, scegliStruttura, esci } = useSessione();
   const posizione = useLocation();
   const navigate = useNavigate();
   // React Router tiene in history.state.idx la posizione nella cronologia dell'app
@@ -59,10 +57,7 @@ export function Layout() {
     chiudiCerca();
   }, [posizione.pathname, posizione.search, chiudiCerca]);
 
-  const voci = VOCI.filter(
-    (v) => (v.per === 'tutti' || (v.per === 'ricette' ? scriveRicette : vedeCosti))
-      && (!v.soloGestori || gestisceStruttura) && (!v.soloAmministratore || gestisceAnagrafica),
-  );
+  const voci = VOCI.filter((v) => vedePagina(ruolo, v.percorso));
 
   const uscita = async () => {
     try {

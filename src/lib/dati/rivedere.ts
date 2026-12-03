@@ -16,7 +16,8 @@ export type { DaRivedere };
 /** Voce vista singolarmente: chiave + ora della modifica (se il dato cambia di nuovo, la voce torna). */
 const firma = (v: Pick<DaRivedere, 'chiave' | 'quando'>) => `${v.chiave}@${v.quando}`;
 
-export function useDaRivedere(attivo: boolean): {
+// Revisione dei menu (03/12/2026): il controllore (anche l'F&B manager) rivede solo gli ingredienti dello chef.
+export function useDaRivedere(attivo: boolean, soloIngredienti = false): {
   voci: DaRivedere[]; visto: string; segnaVisto: () => void; segnaVoce: (v: DaRivedere) => void;
 } {
   const [valore, salva] = usePreferenza('Da rivedere');
@@ -142,7 +143,7 @@ export function useDaRivedere(attivo: boolean): {
      ORDER BY quando DESC`,
     p,
   );
-  const tutte = data.map(descriviVoce);
+  const tutte = data.filter((r) => !soloIngredienti || r.chiave.startsWith('ing:')).map(descriviVoce);
   const viste = new Set(singole);
   const voci = tutte.filter((v) => !viste.has(firma(v)));
   const segnaVisto = useCallback(() => salva(JSON.stringify({ visto: new Date().toISOString(), singole: [] })), [salva]);

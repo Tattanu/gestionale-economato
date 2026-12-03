@@ -39,7 +39,7 @@ function Solo({ se }: { se: boolean }) {
 }
 
 export function App() {
-  const { pronto, utenteId, profilo, scriveRicette } = useSessione();
+  const { pronto, utenteId, profilo, vedeRicette } = useSessione();
 
   if (!pronto) {
     return (
@@ -93,7 +93,7 @@ export function App() {
           <Route path="/utenti" element={<Utenti />} />
           <Route path="/registro" element={<Registro />} />
           </Route>
-          <Route element={<Solo se={scriveRicette} />}>
+          <Route element={<Solo se={vedeRicette} />}>
             <Route path="/allergeni" element={<Allergeni />} />
             <Route path="/ingredienti" element={<Ingredienti />} />
           </Route>

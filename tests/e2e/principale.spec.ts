@@ -24,7 +24,7 @@ test('magazziniere: si apre la pagina principale con i tasti per lavorare da sol
     await expect(page.getByRole('link', { name: new RegExp(t.replace('＋', '\\＋')) }).first()).toBeVisible();
   }
   await expect(page.getByRole('link', { name: /Carico manuale/ })).toHaveCount(0);
-  await expect(page.getByText('Da rivedere: fatto dai magazzinieri')).toHaveCount(0);
+  await expect(page.getByText('Da rivedere: fatto da magazzinieri e chef')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Percorso: avvio della stagione' })).toBeVisible();
 
   // il maxi tasto porta al documento nuovo
@@ -39,7 +39,7 @@ test('magazziniere: si apre la pagina principale con i tasti per lavorare da sol
 
 test('economo: «Da rivedere», costo pasto e gestione della struttura', async ({ page }) => {
   await entraDa(page, 'economoAlfa', '/');
-  await expect(page.getByText('Da rivedere: fatto dai magazzinieri')).toBeVisible();
+  await expect(page.getByText('Da rivedere: fatto da magazzinieri e chef')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Costo pasto/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Carico manuale/ }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Gestione della struttura' })).toBeVisible();
@@ -49,6 +49,26 @@ test('controllore: solo consultazione, niente tasti per creare', async ({ page }
   await entraDa(page, 'controlloreAlfa', '/');
   await expect(page.getByRole('link', { name: /Report budget/ }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: /＋/ })).toHaveCount(0);
+  // revisione dei menu (03/12/2026): solo report, giacenze, ingredienti e allergeni; rivede gli ingredienti dello chef
+  await expect(page.getByText('Da rivedere: ingredienti dello chef')).toBeVisible();
+  const menu = page.getByTestId('menu-voci');
+  for (const voce of ['Report budget', 'Consumo dei reparti', 'Giacenze', 'Ingredienti', 'Allergeni dei prodotti']) {
+    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(1);
+  }
+  for (const voce of ['Magazzino', 'Fatture', 'Listini', 'Budget e stagione', 'Categorie', 'Reparti', 'Strutture']) {
+    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(0);
+  }
+});
+
+test('magazziniere: nel menu solo il lavoro quotidiano', async ({ page }) => {
+  await entraDa(page, 'magazziniereAlfa', '/');
+  const menu = page.getByTestId('menu-voci');
+  for (const voce of ['Magazzino', 'Fatture', 'Giacenze', 'Presenze', 'Articoli']) {
+    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(1);
+  }
+  for (const voce of ['Report budget', 'Listini', 'Budget e stagione', 'Categorie', 'Reparti', 'Strutture', 'Ingredienti']) {
+    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(0);
+  }
 });
 
 test('elemento indicato dal collegamento evidenziato; «Indietro» fisso nella barra in alto', async ({ page }) => {

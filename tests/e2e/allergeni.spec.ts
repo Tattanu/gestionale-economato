@@ -134,3 +134,20 @@ test('economo: l’ingrediente dello chef è in «da rivedere»', async ({ page 
   await expect(page.getByText(`Pasta secca prova ${codice}`).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Ingrediente nuovo dello chef').first()).toBeVisible();
 });
+
+// revisione dei menu (03/12/2026): il ricevimento legge ingredienti e allergeni senza poterli cambiare
+test('ricevimento: ingredienti e allergeni in sola lettura', async ({ page }) => {
+  await accedi(page, 'ricevimentoAlfa');
+  const menu = page.getByTestId('menu-voci');
+  await expect(menu.getByRole('link', { name: 'Ingredienti', exact: true })).toHaveCount(1);
+  await expect(menu.getByRole('link', { name: 'Allergeni dei prodotti', exact: true })).toHaveCount(1);
+  await page.goto('/ingredienti');
+  await expect(page.getByRole('row', { name: new RegExp(`Pasta secca prova ${codice}`) })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Nuovo ingrediente' })).toHaveCount(0);
+});
+
+test('controllore: l’ingrediente dello chef è nel suo «da rivedere»', async ({ page }) => {
+  await accedi(page, 'controlloreAlfa');
+  await expect(page.getByText('Da rivedere: ingredienti dello chef')).toBeVisible();
+  await expect(page.getByText(`Pasta secca prova ${codice}`).first()).toBeVisible({ timeout: 30_000 });
+});

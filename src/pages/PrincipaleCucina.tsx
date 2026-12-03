@@ -30,30 +30,29 @@ export function PrincipaleCucina() {
           </Group>
         </Paper>
       )}
-      {scriveRicette ? (
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <Paper withBorder p="md" data-aiuto="principale.ingredienti">
-            <Stack gap="xs">
-              <Title order={4}>Ingredienti</Title>
-              <Text size="sm" c="dimmed">Gruppi di prodotti equivalenti (es. «Panna da cucina»), con i loro allergeni.</Text>
-              <Text size="sm">{ingredienti[0]?.n ?? 0} ingredienti</Text>
-              <Button component={Link} to="/ingredienti" size="lg">Apri gli ingredienti</Button>
-            </Stack>
-          </Paper>
-          <Paper withBorder p="md" data-aiuto="principale.allergeni">
-            <Stack gap="xs">
-              <Title order={4}>Allergeni dei prodotti</Title>
-              <Text size="sm" c="dimmed">Allergeni di ogni prodotto, dalla scheda tecnica.</Text>
-              {(daVerificare[0]?.n ?? 0) > 0
-                ? <Badge color="orange" variant="light" size="lg">{daVerificare[0].n} prodotti da verificare (li verifica l’economo)</Badge>
-                : <Badge color="green" variant="light" size="lg">Tutti verificati</Badge>}
-              <Button component={Link} to="/allergeni" size="lg" variant="light">Apri gli allergeni</Button>
-            </Stack>
-          </Paper>
-        </SimpleGrid>
-      ) : (
+      <SimpleGrid cols={{ base: 1, sm: 2 }}>
+        <Paper withBorder p="md" data-aiuto="principale.ingredienti">
+          <Stack gap="xs">
+            <Title order={4}>Ingredienti</Title>
+            <Text size="sm" c="dimmed">Gruppi di prodotti equivalenti (es. «Panna da cucina»), con i loro allergeni.</Text>
+            <Text size="sm">{ingredienti[0]?.n ?? 0} ingredienti</Text>
+            <Button component={Link} to="/ingredienti" size="lg">Apri gli ingredienti</Button>
+          </Stack>
+        </Paper>
+        <Paper withBorder p="md" data-aiuto="principale.allergeni">
+          <Stack gap="xs">
+            <Title order={4}>Allergeni dei prodotti</Title>
+            <Text size="sm" c="dimmed">Allergeni di ogni prodotto, dalla scheda tecnica.</Text>
+            {(daVerificare[0]?.n ?? 0) > 0
+              ? <Badge color="orange" variant="light" size="lg">{daVerificare[0].n} prodotti da verificare (li verifica l’economo)</Badge>
+              : <Badge color="green" variant="light" size="lg">Tutti verificati</Badge>}
+            <Button component={Link} to="/allergeni" size="lg" variant="light">Apri gli allergeni</Button>
+          </Stack>
+        </Paper>
+      </SimpleGrid>
+      {!scriveRicette && (
         <Paper withBorder p="md">
-          <Text>Libro allergeni e cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
+          <Text>Ingredienti e allergeni sono in sola lettura. Libro allergeni e cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
         </Paper>
       )}
     </Stack>

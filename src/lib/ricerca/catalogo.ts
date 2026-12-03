@@ -1,5 +1,6 @@
 import { CAPITOLI, testoSezione } from '../aiuto/manuale';
 import { AIUTI, GUIDA_PAGINE } from '../aiuto/testi';
+import { vedePagina } from '../menu';
 
 // Ricerca nella barra in alto (richiesta del 20/10/2026): tutto quello che si può fare (funzioni e pagine,
 // secondo il ruolo) e le spiegazioni della Guida. I dati (articoli, fatture, documenti…) si cercano a parte nel
@@ -32,12 +33,9 @@ export interface Permessi {
   scriveRicette?: boolean;
 }
 
-/** Fase 5a: pagine che un ruolo senza costi può aprire (le altre lo riportano alla pagina principale). */
+/** Revisione dei menu (03/12/2026): si trovano solo le pagine che il ruolo vede nel menu (lib/menu.ts). */
 function ammessa(link: string, p: Permessi): boolean {
-  const base = '/' + (link.split(/[/?]/)[1] ?? '');
-  if (base === '/ingredienti' || base === '/allergeni') return !!p.scriveRicette;
-  if (p.vedeCosti !== false) return true;
-  return ['/', '/manuale', '/respinti'].includes(base);
+  return vedePagina(p.ruolo, link);
 }
 
 /** Funzioni e pagine che il ruolo può usare. */
@@ -67,9 +65,10 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'f-stagione', gruppo: 'Funzioni', titolo: 'Stagione e importi del budget', descrizione: 'Date di stagione, importi unitari e regola delle perdite (amministratore)', link: '/budget', parole: 'apertura chiusura forfait pre-apertura importo unitario perdite distruzioni regola', se: p.gestisceAnagrafica },
     { chiave: 'f-tipo-presenza', gruppo: 'Funzioni', titolo: 'Nuovo tipo di presenza o nuovo budget', descrizione: 'Es. Infant e Biberoneria (amministratore)', link: '/budget', parole: 'infant biberoneria budget', se: p.gestisceAnagrafica },
     { chiave: 'f-non-attribuito', gruppo: 'Funzioni', titolo: 'Attribuire lo speso senza destinazione', descrizione: 'Righe di spostamento senza destinazione: dal Report «Vedi i documenti da attribuire»', link: '/report', parole: 'non attribuito destinazione' },
-    { chiave: 'f-da-rivedere', gruppo: 'Funzioni', titolo: 'Da rivedere', descrizione: 'Quello che i magazzinieri hanno fatto da soli (pagina principale)', link: '/', parole: 'controllo magazziniere visto', se: p.ruolo === 'economo' },
+    { chiave: 'f-da-rivedere', gruppo: 'Funzioni', titolo: 'Da rivedere', descrizione: 'Quello che magazzinieri e chef hanno fatto da soli (pagina principale)', link: '/', parole: 'controllo magazziniere chef ingredienti visto', se: p.ruolo === 'economo' },
+    { chiave: 'f-rivedere-ingredienti', gruppo: 'Funzioni', titolo: 'Ingredienti da rivedere', descrizione: 'Ingredienti creati o cambiati dallo chef (pagina principale)', link: '/', parole: 'controllo chef ingredienti allergeni visto revisione', se: p.ruolo === 'controllore' },
     { chiave: 'f-stampa', gruppo: 'Funzioni', titolo: 'Stampare un documento in PDF', descrizione: 'Apri il documento o la fattura e premi «Stampa documento (PDF)»', link: '/magazzino', parole: 'stampa pdf firma' },
-    { chiave: 'f-excel', gruppo: 'Funzioni', titolo: 'Esportare una tabella in Excel o PDF', descrizione: 'Pulsanti «Excel» e «PDF» sopra ogni tabella: righe filtrate, nell\'ordine a video', link: '/report', parole: 'esporta excel pdf tabella' },
+    { chiave: 'f-excel', gruppo: 'Funzioni', titolo: 'Esportare una tabella in Excel o PDF', descrizione: 'Pulsanti «Excel» e «PDF» sopra ogni tabella: righe filtrate, nell\'ordine a video', link: '/giacenze', parole: 'esporta excel pdf tabella' },
     // --- pagine ---
     { chiave: 'p-principale', gruppo: 'Pagine', titolo: 'Pagina principale', descrizione: 'Avvisi e tasti per il lavoro di ogni giorno', link: '/', parole: 'home inizio' },
     { chiave: 'p-report', gruppo: 'Pagine', titolo: 'Report budget', descrizione: 'Speso, budget e costo pasto per giorno e periodo', link: '/report', parole: 'costo pasto scostamento budget speso' },
@@ -107,7 +106,6 @@ const PAGINA: Record<string, string> = {
 
 /** Spiegazioni della Guida e dei suggerimenti, come voci «Come si fa» (non quelle delle pagine che il ruolo non vede). */
 export function comeSiFa(p: Permessi): VoceRicerca[] {
-  const vietate = new Set([...(p.gestisceAnagrafica ? [] : ['/registro']), ...(p.gestisceStruttura ? [] : ['/utenti'])]);
   const out: VoceRicerca[] = [];
   for (const [k, g] of Object.entries(GUIDA_PAGINE)) {
     const link = PAGINA[k];
@@ -121,7 +119,7 @@ export function comeSiFa(p: Permessi): VoceRicerca[] {
     if (!link) continue;
     out.push({ chiave: `a-${k}`, gruppo: 'Come si fa', titolo: a.titolo, descrizione: a.testo, link });
   }
-  return out.filter((v) => !vietate.has(v.link) && ammessa(v.link, p));
+  return out.filter((v) => ammessa(v.link, p));
 }
 
 /** Le sezioni del manuale (si trovano per qualsiasi parola del loro testo). */
