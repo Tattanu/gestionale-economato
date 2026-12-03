@@ -53,6 +53,19 @@ describe.skipIf(!migrazione9)('T12 — autonomia del magazziniere (database di p
     expect((await controllore.from('documenti').insert(doc('giacenza_iniziale'))).error?.code).toBe('42501');
   });
 
+  it('inventario: il magazziniere lo apre e lo conta, ma non lo chiude né lo riapre (Fase 4b)', async () => {
+    const economo = await accedi(email('economoAlfa'));
+    const doc = { id: crypto.randomUUID(), struttura_id: idAlfa, tipo: 'inventario', ora_riferimento: '2026-10-16T08:00:00Z',
+      annullato: true, motivo_annullo: 'Prova automatica dei permessi (T12): non conta', note: 'T12 inventario' };
+    if ((await servizio!.from('documenti').select('stato').limit(1)).error) return; // migrazione 18 non applicata
+    expect((await magazziniere.from('documenti').insert({ ...doc, id: crypto.randomUUID(), stato: 'chiuso' })).error?.code).toBe('42501');
+    expect((await magazziniere.from('documenti').insert(doc)).error).toBeNull();
+    expect((await magazziniere.from('documenti').update({ stato: 'chiuso' }).eq('id', doc.id)).error?.code).toBe('42501');
+    expect((await economo.from('documenti').update({ stato: 'chiuso' }).eq('id', doc.id)).error).toBeNull();
+    expect((await magazziniere.from('documenti').update({ stato: 'aperto' }).eq('id', doc.id)).error?.code).toBe('42501');
+    expect((await servizio!.from('documenti').select('stato').eq('id', doc.id).single()).data!.stato).toBe('chiuso');
+  });
+
   it('i colleghi si vedono solo con nome e ruolo (l\'email non scende sui dispositivi)', async () => {
     const regole = await import('node:fs').then((fs) => fs.readFileSync('powersync/sync-streams.yaml', 'utf8'));
     const riga = regole.split('\n').find((r) => r.includes('AS colleghi'))!;

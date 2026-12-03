@@ -275,6 +275,99 @@ export function modelloMagazzino(
 }
 
 // ---------------------------------------------------------------------
+// Inventario del magazzino (Fase 4b)
+// ---------------------------------------------------------------------
+
+export interface DocInventarioStampa {
+  numero: number | null;
+  anno: number | null;
+  data: string;
+  ora_riferimento: string;
+  stato: string;
+  /** descrizione di cosa si conta (es. «tutto il magazzino», «3 categorie») */
+  ambito: string;
+  note: string | null;
+  annullato: boolean;
+  motivo_annullo: string | null;
+}
+
+export interface RigaInventarioStampa {
+  codice: string;
+  descrizione: string;
+  um: string;
+  contata: Big | null;
+  teorica: Big;
+  differenza: Big | null;
+  valore: Big | null;
+  stima: boolean;
+}
+
+/** Inventario: contato, teorico all'ora di riferimento, differenza e suo valore; gli articoli non contati in fondo. */
+export function modelloInventario(doc: DocInventarioStampa, righe: RigaInventarioStampa[], struttura: DatiStruttura): ModelloStampa {
+  const estremi = estremiDocumento(doc);
+  const contate = righe.filter((r) => r.contata);
+  const nonContate = righe.filter((r) => !r.contata);
+  const conSegno = (v: Big, t: string) => `${v.gt(0) ? '+' : ''}${t}`;
+  let ammanchi = new Big(0);
+  let eccedenze = new Big(0);
+  let stima = false;
+  for (const r of contate) {
+    if (r.stima) stima = true;
+    if (r.valore?.lt(0)) ammanchi = ammanchi.plus(r.valore.abs());
+    if (r.valore?.gt(0)) eccedenze = eccedenze.plus(r.valore);
+  }
+  const note: string[] = [];
+  if (doc.note) note.push(`Note: ${doc.note}`);
+  note.push("Giacenza teorica all'ora di riferimento; i movimenti registrati dopo non toccano l'inventario. Valori IVA esclusa.");
+  note.push(doc.stato === 'chiuso'
+    ? 'Inventario chiuso: ammanchi al costo FIFO/FEFO, eccedenze all\'ultimo costo, su «Perdite e distruzioni».'
+    : 'Inventario aperto: valori stimati all\'ultimo costo; quelli definitivi li calcola il server alla chiusura.');
+  if (stima && doc.stato === 'chiuso') note.push('* Alcuni valori sono ancora stimati: il server non li ha ancora calcolati (documento non ancora sincronizzato).');
+  if (!doc.numero) note.push('Numero provvisorio: il numero definitivo lo assegna il server alla sincronizzazione.');
+  return {
+    titolo: TIPI_DOCUMENTO.inventario.etichetta,
+    estremi,
+    emittente: bloccoSocieta(struttura, 'Struttura'),
+    campi: [
+      { etichetta: 'Riferito al', valore: dataOra(doc.ora_riferimento) },
+      { etichetta: 'Cosa si conta', valore: doc.ambito },
+      { etichetta: 'Stato', valore: doc.stato === 'chiuso' ? 'Chiuso' : 'Aperto (in corso)' },
+      { etichetta: 'Articoli', valore: `${contate.length} contati${nonContate.length ? `, ${nonContate.length} non contati (restano come sono)` : ''}` },
+    ],
+    corpo: {
+      colonne: [
+        { titolo: 'Codice', larghezza: 22 },
+        { titolo: 'Descrizione' },
+        { titolo: 'U.M.', larghezza: 12 },
+        { titolo: 'Teorica', destra: true, larghezza: 20 },
+        { titolo: 'Contata', destra: true, larghezza: 20 },
+        { titolo: 'Differenza', destra: true, larghezza: 20 },
+        { titolo: 'Valore', destra: true, larghezza: 24 },
+      ],
+      righe: [...contate, ...nonContate].map((r) => [
+        r.codice,
+        r.descrizione,
+        r.um,
+        quantita(r.teorica),
+        r.contata ? quantita(r.contata) : 'non contato',
+        r.differenza ? conSegno(r.differenza, quantita(r.differenza)) : '',
+        r.valore && r.differenza && !r.differenza.eq(0) ? `${conSegno(r.valore, euro(r.valore))}${r.stima ? ' *' : ''}` : '',
+      ]),
+    },
+    totali: [
+      { etichetta: 'Ammanchi', valore: euro(ammanchi) },
+      { etichetta: 'Eccedenze', valore: euro(eccedenze) },
+      { etichetta: 'Differenza sulle perdite', valore: euro(ammanchi.minus(eccedenze)), forte: true },
+    ],
+    riepiloghi: [],
+    note,
+    firme: ['Ha contato', 'Economo'],
+    annullato: doc.annullato ? (doc.motivo_annullo ?? '') : null,
+    nomeFile: nomeFile('Inventario', estremi),
+  };
+}
+
+// ---------------------------------------------------------------------
 // Fatture
 // ---------------------------------------------------------------------
 

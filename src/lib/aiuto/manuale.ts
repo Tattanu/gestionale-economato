@@ -499,6 +499,7 @@ export const CAPITOLI: Capitolo[] = [
             ['Carico da fattura', 'Creato dalla pagina della fattura, uno per data di arrivo; qui si consulta', 'Magazziniere, economo (dalla fattura)'],
             ['Giacenza iniziale', 'Rimanenze di inizio stagione, con il costo', 'Magazziniere, economo'],
             ['Carico manuale', 'Merce entrata senza fattura da importare', 'Economo'],
+            ['Inventario del magazzino', 'Conteggio della merce, completo o parziale, riferito a data e ora: le differenze vanno sulle perdite', 'Magazziniere ed economo contano; chiude l\'economo'],
             ['Reso dal reparto', 'Merce che un reparto riporta al magazzino: rientra al costo con cui era uscita, lo speso del reparto cala nel giorno del reso', 'Magazziniere, economo'],
             ['DDT di reso al fornitore', 'Merce restituita al fornitore: esce dal magazzino senza essere consumo dei reparti', 'Magazziniere, economo'],
             ['Distruzione', 'Merce eliminata (scaduta, avariata, rotta…) con il motivo: va sulle perdite o sul budget scelto', 'Magazziniere, economo'],
@@ -587,6 +588,25 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'Lo speso del reparto **cala nel giorno del reso**, sulla destinazione della riga: i giorni passati non cambiano, come lo spostamento conta tutto nel giorno in cui avviene. La merce rientrata esce di nuovo in FIFO/FEFO, dopo i lotti più vecchi.' },
           { tipo: 'attenzione', testo: 'Se restituisci più di quanto era uscito con lo spostamento d\'origine, la riga lo segnala in rosso: è consentito, ma controlla la quantità o l\'origine.' },
           { tipo: 'esempio', titolo: 'Farina riportata dalla cucina', testo: 'Lunedì sposti 12 kg di farina in cucina, sul pranzo, per 62,00 € (FIFO: 10 kg a 5,00 € e 2 kg a 6,00 €). Mercoledì la cucina ne riporta 2 kg: rientrano a 62,00 / 12 × 2 = 10,33 € e lo speso del pranzo di mercoledì cala di 10,33 €. Lunedì resta a 62,00 €.' },
+        ],
+      },
+      {
+        id: 'inventario',
+        titolo: 'Inventario del magazzino centrale',
+        blocchi: [
+          { tipo: 'p', testo: 'L\'**inventario** confronta la merce contata con la giacenza dei documenti e corregge le giacenze. Può essere **completo** (tutto il magazzino) o **parziale** (alcune categorie o alcuni articoli, per esempio solo le bevande).' },
+          { tipo: 'passi', voci: [
+            '«＋ Inventario» (pagina Magazzino, pagina principale o barra di ricerca).',
+            '**Data e ora di riferimento**: di solito adesso. Il lavoro non si ferma: i movimenti registrati dopo quell\'ora non toccano l\'inventario.',
+            '**Cosa si conta**: tutto il magazzino, alcune categorie o alcuni articoli. «Apri inventario».',
+            'Per ogni articolo scrivi la **quantità contata** (anche 0) e premi Invio: si registra subito, anche senza rete, e passi al successivo. A fianco vedi la **giacenza teorica** e la differenza. Possono contare più persone insieme, ognuna dal suo dispositivo (meglio dividersi gli scaffali).',
+            'Merce trovata ma non in elenco: «＋ Articolo trovato in magazzino ma non nell\'elenco».',
+            '**Chiudi inventario** (solo l\'economo): un riepilogo mostra contati, ammanchi ed eccedenze; gli articoli non contati restano come sono.',
+          ] },
+          { tipo: 'p', testo: 'Alla chiusura la giacenza di ogni articolo contato diventa la quantità contata. Gli **ammanchi** escono al costo FIFO/FEFO, le **eccedenze** entrano all\'**ultimo costo d\'acquisto** (che non cambia): la differenza va su **«Perdite e distruzioni»** del giorno dell\'inventario, secondo la regola della stagione; le eccedenze riducono le perdite.' },
+          { tipo: 'p', testo: 'Se dopo la chiusura si registra un movimento con una data precedente (per esempio uno spostamento dimenticato), la differenza si ricalcola da sola. L\'economo può correggere un conteggio anche dopo la chiusura, o **riaprire** l\'inventario: finché è aperto le sue differenze non contano.' },
+          { tipo: 'attenzione', testo: 'Lo stesso articolo contato in due punti del magazzino: scrivi il totale. Se due dispositivi lo scrivono insieme, vale l\'ultimo arrivato (resta nel registro).' },
+          { tipo: 'esempio', titolo: 'Inventario delle bevande', testo: 'Alle 15:00 apri un inventario delle sole bevande. L\'acqua ha teorica 120 bottiglie, ne conti 114: ammanco di 6 a 0,25 € = 1,50 € sulle perdite. Il tè freddo ha teorica 30, ne conti 32: eccedenza di 2 all\'ultimo costo 0,60 € = 1,20 € che riduce le perdite. Alle 15:30 il bar prende altra acqua: è dopo l\'ora dell\'inventario e non cambia il conteggio.' },
         ],
       },
       {
@@ -1181,6 +1201,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['03/12/2026', 'Inventario del magazzino centrale, completo o parziale, riferito a data e ora, con la giacenza teorica durante il conteggio; alla chiusura (economo) le differenze vanno su «Perdite e distruzioni»'],
             ['03/12/2026', 'Reso dal reparto al magazzino centrale: la merce rientra al costo con cui era uscita (spostamento d’origine proposto dal programma) e lo speso del reparto cala nel giorno del reso'],
             ['03/12/2026', 'Smartphone: interfaccia compatta e distinta da quella del tablet (misure ridotte, barra in alto su una riga, menu compatto, campi a tutta larghezza, tabelle come schede, barre nascoste mentre si scrive, finestre a tutto schermo)'],
             ['27/10/2026', 'DDT di reso al fornitore (con la nota di credito per merce resa) e distruzione motivata; budget «Perdite e distruzioni» con la regola della stagione'],
@@ -1202,7 +1223,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Inventari del magazzino centrale e dei reparti, report del forfait di pre-apertura.',
+            'Inventari dei reparti (consumo reale), report del forfait di pre-apertura.',
           ] },
         ],
       },

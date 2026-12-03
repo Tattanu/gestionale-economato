@@ -1,6 +1,6 @@
 # Piano della Fase 4 — Resi dai reparti, inventari, forfait di pre-apertura
 
-Stato: **approvato il 03/12/2026**. 4a (reso dal reparto) fatta il 03/12/2026 (migrazione 17), da provare; poi 4b, 4c, 4d.
+Stato: **approvato il 03/12/2026**. 4a (reso dal reparto, migrazione 17) fatta e provata il 03/12/2026; 4b (inventario del centrale, migrazione 18) fatta il 03/12/2026, da provare; poi 4c, 4d.
 Fonti: `docs/prompt-originale.md` (M4, T6), `docs/piano-fase-0.md` (modello dati), decisioni del 03/12/2026 in
 `docs/DECISIONI.md` e `CLAUDE.md`.
 
@@ -48,7 +48,9 @@ Fonti: `docs/prompt-originale.md` (M4, T6), `docs/piano-fase-0.md` (modello dati
   report «Consumo reale del reparto» tra due inventari.
 - **Forfait**: calcolo già presente (`src/lib/calcoli/budget.ts`, T6); si aggiungono la sezione del Report e la scheda.
 
-## 4. Modello dati (una migrazione per sotto-fase: 17 = reso dal reparto)
+## 4. Modello dati (una migrazione per sotto-fase: 17 = reso dal reparto, 18 = inventario)
+
+Scelta della 4b (03/12/2026): niente documento di rettifica né colonne `quantita_teorica` e `inventario_id`. L'inventario chiuso è un evento nel ricalcolo FIFO/FEFO (all'ora di riferimento la giacenza diventa la contata) e la rettifica è la sua valorizzazione con effetto `rettifica`: un movimento retrodatato registrato dopo la chiusura ricalcola la differenza da solo.
 
 | Modifica | Dettaglio |
 |---|---|

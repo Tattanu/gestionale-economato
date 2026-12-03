@@ -21,7 +21,7 @@ interface Articolo {
 const SQL_STORIA = `
   SELECT rd.id AS riga_id, d.id AS documento_id, d.tipo, d.numero, d.anno, d.data, d.annullato AS documento_annullato,
          rd.annullata AS riga_annullata, r.nome AS reparto, d.ricevuto_da, rd.destinazione, rd.quantita, rd.unita,
-         rd.quantita_uscita, rd.importo, v.importo AS valore_server, v.provvisorio, rd.lotto, rd.scadenza, rd.creato_il
+         rd.quantita_uscita, rd.importo, v.importo AS valore_server, v.quantita_uscita AS q_rettifica, v.provvisorio, rd.lotto, rd.scadenza, rd.creato_il
   FROM righe_documento rd
   JOIN documenti d ON d.id = rd.documento_id
   LEFT JOIN reparti r ON r.id = d.reparto_id

@@ -241,6 +241,10 @@ const documenti = new Table(
     peso: column.text,
     aspetto_beni: column.text,
     porto: column.text,
+    // Fase 4b: inventario (ora di riferimento, aperto/chiuso, cosa si conta in JSON)
+    ora_riferimento: column.text,
+    stato: column.text,
+    ambito: column.text,
     ...traccia,
   },
   { indexes: { data: ['struttura_id', 'data'], fattura: ['fattura_id'], fornitore: ['fornitore_id'] } },

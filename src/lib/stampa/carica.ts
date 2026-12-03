@@ -14,7 +14,7 @@ const json = <T>(t: string | null | undefined, vuoto: T): T => {
   }
 };
 
-async function struttura(id: string): Promise<DatiStruttura> {
+export async function datiStruttura(id: string): Promise<DatiStruttura> {
   const s = await db.getOptional<DatiStruttura>(
     `SELECT codice, nome, societa_ragione_sociale, societa_sede, societa_partita_iva, societa_codice_fiscale,
             telefono, email, pec, codice_sdi, indirizzo FROM strutture WHERE id = ?`,
@@ -86,7 +86,7 @@ export async function modelloDocumentoMagazzino(id: string, opzioni: { conValori
       provvisorio: !carico && Boolean(r.vprovv),
       annullata: Boolean(r.annullata),
     })),
-    await struttura(d.struttura_id),
+    await datiStruttura(d.struttura_id),
     {
       ...opzioni,
       nomiDestinazioni: Object.fromEntries(
@@ -122,6 +122,6 @@ export async function modelloFatturaDaId(id: string): Promise<ModelloStampa> {
       fornitore: { ragione_sociale: f.ragione_sociale ?? '', id_fiscale: f.id_fiscale ?? '', codice_fiscale: f.codice_fiscale, sigla: f.sigla },
     },
     righe.map((r) => ({ ...r, sconti: json<Sconto[]>(r.sconti, []) })),
-    await struttura(f.struttura_id),
+    await datiStruttura(f.struttura_id),
   );
 }

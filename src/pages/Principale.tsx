@@ -146,6 +146,11 @@ export function Principale() {
   const { quadri, pronto } = useQuadro(strutture.map((s) => s.id), oggi);
   const q = quadri.find((x) => x.strutturaId === struttura?.id) ?? null;
   const { data: respinti } = useQuery<{ n: number }>('SELECT count(*) AS n FROM invii_respinti WHERE visto = 0');
+  // Fase 4b: inventario aperto della struttura (il tasto porta lì per continuare a contare)
+  const { data: inventariAperti } = useQuery<{ id: string }>(
+    "SELECT id FROM documenti WHERE tipo = 'inventario' AND stato = 'aperto' AND annullato = 0 AND struttura_id = ? ORDER BY creato_il DESC",
+    [struttura?.id ?? ''],
+  );
   const coda = useCodaInvio();
   const economo = ruolo === 'economo';
   const scrive = lavoraFatture; // amministratore, economo, magazziniere
@@ -243,6 +248,9 @@ export function Principale() {
         { etichetta: '＋ Reso dal reparto', descrizione: 'Merce che un reparto riporta al magazzino', link: '/magazzino/nuovo/reso_reparto', aiuto: 'principale.reso-reparto' },
         { etichetta: '＋ DDT di reso al fornitore', descrizione: 'Merce restituita, poi la nota di credito', link: '/magazzino/nuovo/reso_fornitore', aiuto: 'principale.reso' },
         { etichetta: '＋ Distruzione merce', descrizione: 'Merce scaduta, avariata o rotta, con il motivo', link: '/magazzino/nuovo/distruzione', aiuto: 'principale.distruzione' },
+        inventariAperti[0]
+          ? { etichetta: 'Inventario in corso', descrizione: 'Continua il conteggio del magazzino', link: `/magazzino/${inventariAperti[0].id}`, crea: true, badge: 'aperto', aiuto: 'principale.inventario' }
+          : { etichetta: '＋ Inventario del magazzino', descrizione: 'Conta la merce, completo o parziale', link: '/magazzino/nuovo/inventario', aiuto: 'principale.inventario' },
       ]
     : [];
   const entrata: Tasto[] = scrive

@@ -22,6 +22,8 @@ export interface RigaStoriaDb {
   importo: string | null;
   /** uscite: valore calcolato dal server */
   valore_server: string | null;
+  /** inventario (Fase 4b): quantità della rettifica dal server, positiva = ammanco */
+  q_rettifica?: string | null;
   provvisorio: number | null;
   lotto: string | null;
   scadenza: string | null;
@@ -47,11 +49,14 @@ export function costruisciStoria(righe: RigaStoriaDb[]): Movimento[] {
   );
   let saldo = new Big(0);
   return ordinate.map((r) => {
-    const entrata = TIPI_ENTRATA.has(r.tipo);
+    // inventario (Fase 4b): conta la rettifica (eccedenza = entrata, ammanco = uscita), non la quantità contata
+    const inventario = r.tipo === 'inventario';
+    const rettifica = inventario ? (daDatabase(r.q_rettifica ?? null) ?? new Big(0)) : null;
+    const entrata = rettifica ? rettifica.lt(0) : TIPI_ENTRATA.has(r.tipo);
     const annullato = Boolean(r.documento_annullato || r.riga_annullata);
-    const q = (daDatabase(r.quantita_uscita) ?? daDatabase(r.quantita) ?? new Big(0)).abs();
+    const q = rettifica ? rettifica.abs() : (daDatabase(r.quantita_uscita) ?? daDatabase(r.quantita) ?? new Big(0)).abs();
     // reso dal reparto (Fase 4a): il valore che rientra, calcolato dal server (lì è speso negativo)
-    const valore = r.tipo === 'reso_reparto' ? (daDatabase(r.valore_server)?.abs() ?? null) : daDatabase(entrata ? r.importo : r.valore_server);
+    const valore = r.tipo === 'reso_reparto' || inventario ? (daDatabase(r.valore_server)?.abs() ?? null) : daDatabase(entrata ? r.importo : r.valore_server);
     if (!annullato) saldo = entrata ? saldo.plus(q) : saldo.minus(q);
     return { ...r, annullato, entrata, q, valore, saldo: annullato ? null : saldo };
   });

@@ -286,6 +286,64 @@ describe.skipIf(!attivo)('FIFO/FEFO sul server (database di prova)', () => {
     expect((await ok(db.from('righe_documento').select('riga_origine_id').eq('id', c.righe[0]).single())).riga_origine_id).toBeNull();
   });
 
+  it('inventario: aperto non conta; chiuso porta la giacenza alla contata (ammanco sulle perdite, eccedenza all\'ultimo costo)', async () => {
+    const a = await articolo('INV');
+    const b = await articolo('INV2');
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 50 }, { articolo_id: b, quantita: 4, unita: 'KG', importo: 8 }]);
+    await documento('TSTB', 'carico_manuale', '2026-06-02', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 60 }]);
+    await documento('TSTB', 'spostamento', '2026-06-03', [{ articolo_id: a, quantita: 12, unita: 'KG', destinazione: 'pranzo' }]);
+    // restano 8 kg a 6,00 = 48,00 €; inventario del 4 giugno alle 10 (ora di Roma), contati 6,5 kg
+    const inv = await documento('TSTB', 'inventario', '2026-01-01', [{ articolo_id: a, quantita: 6.5, unita: 'KG' }],
+      { ora_riferimento: '2026-06-04T08:00:00Z' });
+    const d = await ok(db.from('documenti').select('data, stato').eq('id', inv.id).single());
+    expect(d).toEqual({ data: '2026-06-04', stato: 'aperto' });
+    expect((await ok(db.from('valorizzazioni').select('id').eq('id', inv.righe[0]))).length).toBe(0);
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 8, valore: 48 });
+
+    await ok(db.from('documenti').update({ stato: 'chiuso' }).eq('id', inv.id));
+    expect(await valore(inv.righe[0])).toEqual({ importo: 9, provvisorio: false, effetto: 'rettifica', destinazione: 'perdite' });
+    expect((await ok(db.from('valorizzazioni').select('quantita_uscita').eq('id', inv.righe[0]).single())).quantita_uscita).toBe(1.5);
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 6.5, valore: 39 });
+    // l'articolo non contato non cambia (inventario parziale)
+    expect(await giacenza('TSTB', b)).toEqual({ quantita: 4, valore: 8 });
+
+    // correzione del conteggio (9 kg): eccedenza di 1 kg all'ultimo costo, riduce le perdite
+    await ok(db.from('righe_documento').update({ quantita: 9 }).eq('id', inv.righe[0]));
+    expect(await valore(inv.righe[0])).toMatchObject({ importo: -6, effetto: 'rettifica', destinazione: 'perdite' });
+    expect((await ok(db.from('valorizzazioni').select('quantita_uscita').eq('id', inv.righe[0]).single())).quantita_uscita).toBe(-1);
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 9, valore: 54 });
+
+    // movimento dello stesso giorno registrato dopo l'ora dell'inventario: viene dopo, la differenza non cambia
+    await documento('TSTB', 'spostamento', '2026-06-04', [{ articolo_id: a, quantita: 2, unita: 'KG', destinazione: 'cena' }],
+      { creato_il: '2026-06-04T10:00:00Z' });
+    expect((await valore(inv.righe[0])).importo).toBe(-6);
+    expect((await giacenza('TSTB', a)).quantita).toBe(7);
+    // movimento del giorno prima registrato tardi: la teorica cambia e la differenza si ricalcola (8 → 7 teorici, 9 contati)
+    await documento('TSTB', 'spostamento', '2026-06-03', [{ articolo_id: a, quantita: 1, unita: 'KG', destinazione: 'cena' }]);
+    expect(await valore(inv.righe[0])).toMatchObject({ importo: -12, effetto: 'rettifica' });
+    expect((await giacenza('TSTB', a)).quantita).toBe(7);
+
+    // riaperto non conta più
+    await ok(db.from('documenti').update({ stato: 'aperto' }).eq('id', inv.id));
+    expect((await ok(db.from('valorizzazioni').select('id').eq('id', inv.righe[0]))).length).toBe(0);
+    expect((await giacenza('TSTB', a)).quantita).toBe(5);
+  });
+
+  it('inventario: si conta anche zero (le altre righe no); più righe dello stesso articolo si sommano', async () => {
+    const a = await articolo('INV3');
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 5, unita: 'KG', importo: 20 }]);
+    await expect(documento('TSTB', 'spostamento', '2026-06-02', [{ articolo_id: a, quantita: 0, unita: 'KG' }])).rejects.toThrow(/maggiore di zero/);
+    const inv = await documento('TSTB', 'inventario', '2026-01-01', [{ articolo_id: a, quantita: 0, unita: 'KG' }],
+      { ora_riferimento: '2026-06-05T08:00:00Z', stato: 'chiuso' });
+    expect(await valore(inv.righe[0])).toMatchObject({ importo: 20, effetto: 'rettifica' });
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 0, valore: 0 });
+    // un secondo conteggio dello stesso articolo (altro scaffale): 0 + 3 = 3 kg
+    const [x] = await ok(db.from('righe_documento').insert({ documento_id: inv.id, struttura_id: strutture.TSTB, articolo_id: a, quantita: 3, unita: 'KG' }).select('id'));
+    expect(await valore(inv.righe[0])).toMatchObject({ importo: 8 });
+    expect((await ok(db.from('valorizzazioni').select('id').eq('id', x.id))).length).toBe(0);
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 3, valore: 12 });
+  });
+
   it('carico da DDT: fornitore e numero obbligatori; senza prezzo solo nel DDT', async () => {
     const a = await articolo('DDT2');
     const senza = await db.from('documenti').insert({ struttura_id: strutture.TSTB, tipo: 'carico_ddt', data: '2026-06-01' });

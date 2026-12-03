@@ -16,7 +16,7 @@ import {
 } from '../../lib/dati/filtriDocumenti';
 import { Big, daDatabase } from '../../lib/decimale';
 import { DESTINAZIONI, TIPI_DOCUMENTO, type TipoDocumento } from '../../lib/dominio';
-import { data as fData, euro, oggiRoma } from '../../lib/formato';
+import { data as fData, dataOra, euro, oggiRoma } from '../../lib/formato';
 import { useSessione } from '../../lib/sessione';
 
 interface Riga {
@@ -41,6 +41,9 @@ interface Riga {
   /** Fase 3f: nota di credito del reso e motivo della distruzione */
   nota_numero?: string | null;
   motivo?: string | null;
+  /** Fase 4b: inventario */
+  stato?: string | null;
+  ora_riferimento?: string | null;
   /** solo nella riga di totale */
   piede?: Big;
   qCorrPiede?: Big;
@@ -74,6 +77,7 @@ function origine(d: Riga): string {
     return [`Reso a ${d.fornitore ?? ''}`, fattura, d.nota_numero ? `nota di credito n. ${d.nota_numero}` : 'in attesa della nota di credito'].filter(Boolean).join(' · ');
   }
   if (d.tipo === 'distruzione') return d.motivo ? `Motivo: ${d.motivo}` : '';
+  if (d.tipo === 'inventario') return `${d.stato === 'chiuso' ? 'Chiuso' : 'Aperto, in conteggio'} · riferito alle ${dataOra(d.ora_riferimento ?? '').slice(-5)}`;
   if (d.numero_ddt) return `DDT n. ${d.numero_ddt} · ${d.fornitore ?? ''} · ${fattura || 'in attesa di fattura'}`;
   if (fattura) return `${fattura[0].toUpperCase()}${fattura.slice(1)} · ${d.fattura_fornitore ?? ''}`;
   return '';
@@ -112,7 +116,7 @@ export function Documenti() {
     `SELECT d.id, d.tipo, d.numero, d.anno, d.data, d.reparto_id, r.nome AS reparto, d.ricevuto_da, d.annullato, d.creato_il,
             d.numero_ddt, fo.ragione_sociale AS fornitore, d.fattura_id,
             f.numero AS fattura_numero, f.data AS fattura_data, ff.ragione_sociale AS fattura_fornitore,
-            nc.numero AS nota_numero, m.nome AS motivo
+            nc.numero AS nota_numero, m.nome AS motivo, d.stato, d.ora_riferimento
      FROM documenti d LEFT JOIN reparti r ON r.id = d.reparto_id LEFT JOIN fornitori fo ON fo.id = d.fornitore_id
      LEFT JOIN fatture f ON f.id = d.fattura_id LEFT JOIN fornitori ff ON ff.id = f.fornitore_id
      LEFT JOIN fatture nc ON nc.id = d.nota_id LEFT JOIN motivi_distruzione m ON m.id = d.motivo_id
@@ -233,6 +237,8 @@ export function Documenti() {
             <Button size="md" variant="light" color="teal" onClick={() => navigate('/magazzino/nuovo/reso_reparto')} data-aiuto="magazzino.reso-reparto">＋ Reso dal reparto</Button>
             <Button size="md" variant="light" color="orange" onClick={() => navigate('/magazzino/nuovo/reso_fornitore')} data-aiuto="magazzino.reso">＋ DDT di reso</Button>
             <Button size="md" variant="light" color="red" onClick={() => navigate('/magazzino/nuovo/distruzione')} data-aiuto="magazzino.distruzione">＋ Distruzione</Button>
+            {/* Fase 4b: conteggio del magazzino centrale */}
+            <Button size="md" variant="light" color="grape" onClick={() => navigate('/magazzino/nuovo/inventario')} data-aiuto="magazzino.inventario">＋ Inventario</Button>
             {/* dal 16/10/2026 anche il magazziniere */}
             <Button size="md" variant="light" color="green" onClick={() => navigate('/magazzino/nuovo/giacenza_iniziale')} data-aiuto="magazzino.giacenza-iniziale">＋ Giacenza iniziale</Button>
           </Group>
