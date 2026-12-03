@@ -29,6 +29,8 @@ streams:
       # Fase 5b: categorie dei piatti e lingue dei nomi
       - SELECT * FROM categorie_piatti
       - SELECT * FROM lingue
+      # Fase 5c-2: servizi (colazione, pranzo, cena…)
+      - SELECT * FROM servizi
 
   # Fase 5a: anagrafica con i prezzi, solo a chi vede i costi (non a chef e ricevimento).
   # utenti.ambito_costi = 'costi' o null (dal ruolo, sul server); le tabelle hanno ambito = 'costi'.
@@ -90,6 +92,8 @@ streams:
       - SELECT * FROM marche_in_casa WHERE struttura_id IN mie
       # Fase 5b-3: avvisi di cambio degli allergeni dei piatti (li calcola il server)
       - SELECT * FROM avvisi_allergeni WHERE struttura_id IN mie
+      # Fase 5c-2: piatti del giorno per servizio
+      - SELECT * FROM piatti_del_giorno WHERE struttura_id IN mie
 
   # Fase 5b-2: ricettario comune (tutte le strutture, tutti gli anni) a chi lo vede: amministratore, direzione,
   # controllori, economi, chef, ricevimento con il permesso. utenti.ambito_ricette = 'ricette' o null (sul server).

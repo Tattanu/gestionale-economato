@@ -1,34 +1,32 @@
-import { Alert, Badge, Button, Chip, Group, Modal, Select, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { Alert, Badge, Button, Chip, Group, Modal, SegmentedControl, Select, Stack, Text, TextInput, Title, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { ScegliPiatti, CopiaPiatti } from '../components/PiattiDelGiorno';
+import { SelectConNuovo } from '../components/SelectConNuovo';
 import { TabellaDati, type Colonna } from '../components/TabellaDati';
-import { libroAllergeni, type PiattoLibro } from '../lib/calcoli/libro';
+import { libroAllergeni, type Libro, type PiattoLibro } from '../lib/calcoli/libro';
+import { giornoSettimana, ricetteScelte, type RigaPiattoGiorno } from '../lib/calcoli/piattiGiorno';
+import { creaServizio, useServizi } from '../lib/dati/elenchi';
 import { SQL_RICETTE, useDatiPiatti, useRicettari, type RicettaRiga } from '../lib/dati/ricette';
 import { ALLERGENI, nomeAllergene } from '../lib/dominio';
-import { dataOra, oggiRoma } from '../lib/formato';
+import { data as formatoData, dataOra, oggiRoma } from '../lib/formato';
 import { usePreferenza } from '../lib/preferenze';
 import { useSessione } from '../lib/sessione';
 import { esportaLibroExcel, stampaLibroPdf } from '../lib/stampa/libroAllergeni';
 
-// Fase 5c-1 — libro allergeni completo (decisioni del 03/12/2026, docs/piano-fase-5.md punto 4-ter): tutti i piatti
-// del ricettario dell'anno (tranne i «solo semilavorato»), griglia piatti × 14 allergeni, PDF ed Excel. Le lingue in
-// più si scelgono qui e restano ricordate per l'utente (di base l'inglese).
+// Fase 5c — libro allergeni (decisioni del 03/12/2026, docs/piano-fase-5.md punto 4-ter).
+// - Completo (5c-1): tutti i piatti del ricettario dell'anno, tranne i «solo semilavorato».
+// - Del giorno (5c-2): i piatti scelti per un giorno e un servizio (colazione, pranzo, cena…), con «Copia da…».
+// Griglia piatti × 14 allergeni, PDF ed Excel; lingue in più scelte da chi stampa e ricordate per utente.
 
 type Formato = 'pdf' | 'excel';
 
-export function LibroAllergeni() {
-  const { struttura, profilo } = useSessione();
-  const navigate = useNavigate();
-  const [parametri, setParametri] = useSearchParams();
-  const ricettari = useRicettari(struttura?.id ?? null);
-  const annoOggi = Number(oggiRoma().slice(0, 4));
-  const annoScelto = Number(parametri.get('anno')) || (ricettari.find((r) => r.anno === annoOggi)?.anno ?? ricettari[0]?.anno ?? annoOggi);
-  const ricettario = ricettari.find((r) => r.anno === annoScelto) ?? null;
-
+/** Lingue del libro scelte dall'utente (di base l'inglese), nell'ordine dell'elenco delle lingue. */
+function useLingueLibro() {
   const { data: lingueDb } = useQuery<{ codice: string; nome: string }>('SELECT codice, nome FROM lingue WHERE attivo = 1 ORDER BY ordine, nome');
-  const [preferenza, salvaPreferenza] = usePreferenza('Libro allergeni lingue');
+  const [preferenza, salva] = usePreferenza('Libro allergeni lingue');
   const lingue = useMemo(() => {
     let scelte: string[] = ['en'];
     try {
@@ -37,38 +35,162 @@ export function LibroAllergeni() {
     } catch {
       // preferenza rovinata: di base l'inglese
     }
-    // nell'ordine delle lingue dell'elenco, solo quelle attive
     return lingueDb.map((l) => l.codice).filter((c) => scelte.includes(c));
   }, [preferenza, lingueDb]);
+  return { lingueDb, lingue, salva: (v: string[]) => salva(JSON.stringify(v)) };
+}
 
-  const { data: ricette } = useQuery<RicettaRiga>(SQL_RICETTE, [ricettario?.id ?? '']);
-  const dati = useDatiPiatti(ricettario?.id ?? null, struttura?.id ?? null);
+/** Ore dei cambi di righe e avvisi per le ricette di un ricettario (per «aggiornato al»). */
+function useCambi(ricettarioId: string) {
   const { data: cambiRighe } = useQuery<{ ricetta_id: string; quando: string }>(
     `SELECT rr.ricetta_id, max(rr.modificato_il) AS quando FROM righe_ricetta rr JOIN ricette r ON r.id = rr.ricetta_id
-      WHERE r.ricettario_id = ? GROUP BY rr.ricetta_id`, [ricettario?.id ?? ''],
+      WHERE r.ricettario_id = ? GROUP BY rr.ricetta_id`, [ricettarioId],
   );
   const { data: cambiAvvisi } = useQuery<{ ricetta_id: string; quando: string }>(
     `SELECT a.ricetta_id, max(a.modificato_il) AS quando FROM avvisi_allergeni a JOIN ricette r ON r.id = a.ricetta_id
-      WHERE r.ricettario_id = ? AND a.annullato = 0 GROUP BY a.ricetta_id`, [ricettario?.id ?? ''],
+      WHERE r.ricettario_id = ? AND a.annullato = 0 GROUP BY a.ricetta_id`, [ricettarioId],
   );
-  const libro = useMemo(() => {
+  return useMemo(() => {
     const cambi = new Map<string, string[]>();
     for (const c of [...cambiRighe, ...cambiAvvisi]) cambi.set(c.ricetta_id, [...(cambi.get(c.ricetta_id) ?? []), c.quando]);
-    return libroAllergeni(ricette, dati, cambi);
-  }, [ricette, dati, cambiRighe, cambiAvvisi]);
+    return cambi;
+  }, [cambiRighe, cambiAvvisi]);
+}
 
-  const [chiedi, setChiedi] = useState<Formato | null>(null);
-  const [lavoro, setLavoro] = useState(false);
+export function LibroAllergeni() {
+  const { struttura, compilaMenu, utenteId } = useSessione();
+  const [parametri, setParametri] = useSearchParams();
+  const cambia = (k: string, v: string) => {
+    const p = new URLSearchParams(parametri);
+    p.set(k, v);
+    setParametri(p, { replace: true });
+  };
+  const vista = parametri.get('vista') === 'giorno' ? 'giorno' : 'completo';
+  const oggi = oggiRoma();
+  const giorno = /^\d{4}-\d{2}-\d{2}$/.test(parametri.get('data') ?? '') ? parametri.get('data')! : oggi;
+  const servizi = useServizi();
+  const servizioId = servizi.find((s) => s.value === parametri.get('servizio'))?.value ?? servizi[0]?.value ?? '';
+  const nomeServizio = servizi.find((s) => s.value === servizioId)?.label ?? '';
+
+  const ricettari = useRicettari(struttura?.id ?? null);
+  const annoOggi = Number(oggi.slice(0, 4));
+  const annoScelto = vista === 'giorno'
+    ? Number(giorno.slice(0, 4))
+    : Number(parametri.get('anno')) || (ricettari.find((r) => r.anno === annoOggi)?.anno ?? ricettari[0]?.anno ?? annoOggi);
+  const ricettario = ricettari.find((r) => r.anno === annoScelto) ?? null;
   const anni = [...new Set(ricettari.map((r) => r.anno))].sort((a, b) => b - a);
 
+  const { data: ricette } = useQuery<RicettaRiga>(SQL_RICETTE, [ricettario?.id ?? '']);
+  const dati = useDatiPiatti(ricettario?.id ?? null, struttura?.id ?? null);
+  const cambi = useCambi(ricettario?.id ?? '');
+  const { data: righeGiorno } = useQuery<RigaPiattoGiorno>(
+    'SELECT id, ricetta_id, attivo FROM piatti_del_giorno WHERE struttura_id = ? AND data = ? AND servizio_id = ?',
+    [struttura?.id ?? '', giorno, servizioId],
+  );
+  const scelte = useMemo(() => ricetteScelte(righeGiorno), [righeGiorno]);
+  // piatti scelti che non sono più nel ricettario (ricetta tolta dopo la scelta)
+  const fuori = [...scelte].filter((id) => !ricette.some((r) => r.id === id)).length;
+  const libro = useMemo(
+    () => libroAllergeni(ricette, dati, cambi, vista === 'giorno' ? scelte : undefined),
+    [ricette, dati, cambi, vista, scelte],
+  );
+
+  const [scegli, setScegli] = useState(false);
+  const [copia, setCopia] = useState(false);
+
   if (!struttura) return <Text>Nessuna struttura disponibile.</Text>;
-  const sottotitolo = `${struttura.nome} ${annoScelto}`;
+  const titolo = vista === 'giorno' ? 'Libro allergeni del giorno' : 'Libro allergeni';
+  const sottotitolo = vista === 'giorno'
+    ? `${struttura.nome} · ${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`
+    : `${struttura.nome} ${annoScelto}`;
+
+  return (
+    <Stack>
+      <Group justify="space-between" wrap="wrap">
+        <Group gap="sm">
+          <Title order={2}>Libro allergeni</Title>
+          <SegmentedControl
+            data-aiuto="libro.vista"
+            value={vista}
+            onChange={(v) => cambia('vista', v)}
+            data={[{ value: 'completo', label: 'Completo' }, { value: 'giorno', label: 'Del giorno' }]}
+          />
+        </Group>
+      </Group>
+
+      {vista === 'completo' ? (
+        anni.length > 0 && (
+          <Select
+            aria-label="Anno del ricettario"
+            data-aiuto="libro.anno"
+            data={anni.map((a) => ({ value: String(a), label: `${struttura.nome} ${a}` }))}
+            value={String(annoScelto)}
+            onChange={(v) => v && cambia('anno', v)}
+            allowDeselect={false}
+            w={240}
+          />
+        )
+      ) : (
+        <Group align="flex-end" wrap="wrap" data-aiuto="libro.giorno">
+          <TextInput type="date" label="Giorno" value={giorno} onChange={(e) => e.currentTarget.value && cambia('data', e.currentTarget.value)} w={170} />
+          <Button variant="default" onClick={() => cambia('data', oggi)}>Oggi</Button>
+          <SelectConNuovo
+            label="Servizio"
+            data={servizi}
+            value={servizioId || null}
+            onChange={(v) => v && cambia('servizio', v)}
+            allowDeselect={false}
+            w={200}
+            data-aiuto="libro.servizio"
+            nuovaVoce={compilaMenu && utenteId ? { titolo: 'Nuovo servizio', crea: (t) => creaServizio(t, utenteId) } : undefined}
+          />
+          {compilaMenu && ricettario && servizioId && (
+            <>
+              <Button onClick={() => setScegli(true)} data-aiuto="libro.scegli">Scegli i piatti</Button>
+              <Button variant="light" onClick={() => setCopia(true)} data-aiuto="libro.copia">Copia da…</Button>
+            </>
+          )}
+        </Group>
+      )}
+
+      {!ricettario ? (
+        <Alert color="blue" title={`Nessun ricettario ${annoScelto}`}>
+          Il libro allergeni si fa dal ricettario della stagione: aprilo dalla pagina Ricettario (economo e chef).
+        </Alert>
+      ) : vista === 'giorno' && !scelte.size ? (
+        <Alert color="blue" title={`Nessun piatto per ${nomeServizio.toLowerCase()} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`}>
+          {compilaMenu
+            ? '«Scegli i piatti» per spuntarli dal ricettario, oppure «Copia da…» per riprendere quelli di un altro giorno (es. lo stesso giorno della settimana scorsa) e poi ritoccarli.'
+            : 'I piatti del giorno li scelgono economo, chef e ricevimento.'}
+        </Alert>
+      ) : (
+        <VistaLibro libro={libro} titolo={titolo} sottotitolo={sottotitolo} idTabella={vista === 'giorno' ? 'libro-allergeni-giorno' : 'libro-allergeni'} fuori={fuori} />
+      )}
+
+      {scegli && ricettario && (
+        <ScegliPiatti ricette={ricette} righe={righeGiorno} struttura={struttura.id} data={giorno} servizioId={servizioId}
+          titolo={`${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`} onChiudi={() => setScegli(false)} />
+      )}
+      {copia && ricettario && (
+        <CopiaPiatti ricette={ricette} righe={righeGiorno} struttura={struttura.id} data={giorno} servizioId={servizioId} servizi={servizi}
+          titolo={`${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`} onChiudi={() => setCopia(false)} />
+      )}
+    </Stack>
+  );
+}
+
+function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: Libro; titolo: string; sottotitolo: string; idTabella: string; fuori: number }) {
+  const { profilo } = useSessione();
+  const navigate = useNavigate();
+  const { lingueDb, lingue, salva } = useLingueLibro();
+  const [chiedi, setChiedi] = useState<Formato | null>(null);
+  const [lavoro, setLavoro] = useState(false);
 
   const esegui = async (f: Formato) => {
     setChiedi(null);
     setLavoro(true);
     try {
-      const o = { titolo: 'Libro allergeni', sottotitolo, lingue, utente: profilo?.nome ?? '' };
+      const o = { titolo, sottotitolo, lingue, utente: profilo?.nome ?? '' };
       if (f === 'pdf') await stampaLibroPdf(libro, o);
       else await esportaLibroExcel(libro, o);
     } catch (e) {
@@ -109,70 +231,50 @@ export function LibroAllergeni() {
   ];
 
   return (
-    <Stack>
+    <>
       <Group justify="space-between" wrap="wrap">
-        <Group gap="sm">
-          <Title order={2}>Libro allergeni</Title>
-          {anni.length > 0 && (
-            <Select
-              aria-label="Anno del ricettario"
-              data-aiuto="libro.anno"
-              data={anni.map((a) => ({ value: String(a), label: `${struttura.nome} ${a}` }))}
-              value={String(annoScelto)}
-              onChange={(v) => v && setParametri({ anno: v }, { replace: true })}
-              allowDeselect={false}
-              w={240}
-            />
-          )}
+        <Group gap="xs" data-aiuto="libro.lingue">
+          <Text size="sm">Lingue del libro:</Text>
+          <Chip checked disabled size="sm">Italiano</Chip>
+          <Chip.Group multiple value={lingue} onChange={salva}>
+            <Group gap="xs">
+              {lingueDb.map((l) => <Chip key={l.codice} value={l.codice} size="sm">{l.nome}</Chip>)}
+            </Group>
+          </Chip.Group>
         </Group>
-        {ricettario && libro.piatti.length > 0 && (
+        {libro.piatti.length > 0 && (
           <Group gap="xs">
             <Button size="md" onClick={() => prepara('pdf')} loading={lavoro} data-aiuto="libro.pdf">Stampa il libro (PDF)</Button>
             <Button size="md" variant="light" onClick={() => prepara('excel')} loading={lavoro} data-aiuto="libro.excel">Libro in Excel</Button>
           </Group>
         )}
       </Group>
-
-      {!ricettario ? (
-        <Alert color="blue" title={`Nessun ricettario ${annoScelto}`}>
-          Il libro allergeni si fa dal ricettario della stagione: aprilo dalla pagina Ricettario (economo e chef).
+      <Text size="sm" c="dimmed" data-aiuto="libro.aggiornato">
+        {libro.piatti.length} piatti · aggiornato al {libro.aggiornatoAl ? dataOra(libro.aggiornatoAl) : '—'}. Gli allergeni si calcolano
+        dalle ricette con le marche presenti in magazzino: il libro è sempre quello di adesso.
+      </Text>
+      {fuori > 0 && (
+        <Alert color="orange" variant="light">
+          {fuori === 1 ? '1 piatto scelto non è più' : `${fuori} piatti scelti non sono più`} nel ricettario: non compare nel libro.
         </Alert>
-      ) : (
-        <>
-          <Group gap="lg" data-aiuto="libro.lingue">
-            <Text size="sm">Lingue del libro:</Text>
-            <Chip checked disabled size="sm">Italiano</Chip>
-            <Chip.Group multiple value={lingue} onChange={(v) => salvaPreferenza(JSON.stringify(v))}>
-              <Group gap="xs">
-                {lingueDb.map((l) => <Chip key={l.codice} value={l.codice} size="sm">{l.nome}</Chip>)}
-              </Group>
-            </Chip.Group>
-          </Group>
-          <Text size="sm" c="dimmed" data-aiuto="libro.aggiornato">
-            {libro.piatti.length} piatti · aggiornato al {libro.aggiornatoAl ? dataOra(libro.aggiornatoAl) : '—'}. Gli allergeni si calcolano
-            dalle ricette con le marche presenti in magazzino: il libro è sempre quello di adesso. Le ricette segnate «solo
-            semilavorato» non compaiono.
-          </Text>
-          {libro.daVerificare > 0 && (
-            <Alert color="red" variant="light" title={`${libro.daVerificare === 1 ? '1 piatto ha' : `${libro.daVerificare} piatti hanno`} allergeni da verificare`} data-testid="libro-da-verificare">
-              Compaiono in rosso con gli allergeni noti finora. Tocca il piatto per vedere il perché: di solito un prodotto con la
-              scheda allergeni da confermare (lo conferma l'economo in «Allergeni dei prodotti») o un ingrediente senza prodotti.
-            </Alert>
-          )}
-          <TabellaDati
-            id="libro-allergeni"
-            titolo={`Libro allergeni ${sottotitolo}`}
-            colonne={colonne}
-            righe={libro.piatti}
-            chiave={(p) => p.id}
-            onRiga={(p) => navigate(`/ricette/${p.id}`)}
-            minWidth={1100}
-            limite={500}
-            vuoto="Nessun piatto nel ricettario."
-          />
-        </>
       )}
-
+      {libro.daVerificare > 0 && (
+        <Alert color="red" variant="light" title={`${libro.daVerificare === 1 ? '1 piatto ha' : `${libro.daVerificare} piatti hanno`} allergeni da verificare`} data-testid="libro-da-verificare">
+          Compaiono in rosso con gli allergeni noti finora. Tocca il piatto per vedere il perché: di solito un prodotto con la
+          scheda allergeni da confermare (lo conferma l'economo in «Allergeni dei prodotti») o un ingrediente senza prodotti.
+        </Alert>
+      )}
+      <TabellaDati
+        id={idTabella}
+        titolo={`${titolo} ${sottotitolo}`}
+        colonne={colonne}
+        righe={libro.piatti}
+        chiave={(p) => p.id}
+        onRiga={(p) => navigate(`/ricette/${p.id}`)}
+        minWidth={1100}
+        limite={500}
+        vuoto="Nessun piatto."
+      />
       <Modal opened={!!chiedi} onClose={() => setChiedi(null)} title="Ci sono piatti da verificare" centered>
         <Stack>
           <Text size="sm">
@@ -185,6 +287,6 @@ export function LibroAllergeni() {
           </Group>
         </Stack>
       </Modal>
-    </Stack>
+    </>
   );
 }

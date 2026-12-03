@@ -90,13 +90,13 @@ export function RicercaGlobale({ autoFocus = false }: { autoFocus?: boolean } = 
   const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
   useHotkeys([['mod+K', () => campo.current?.focus()]], []);
 
-  const { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette, vedeComune } = sessione;
+  const { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette, vedeComune, compilaMenu } = sessione;
   const catalogo = useMemo(
     () => {
-      const p = { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette, vedeComune };
+      const p = { ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette, vedeComune, compilaMenu };
       return [...funzioni(p), ...sezioniManuale(), ...comeSiFa(p)];
     },
-    [ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette, vedeComune],
+    [ruolo, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze, vedeCosti, scriveRicette, vedeComune, compilaMenu],
   );
   const trovate = cerca(testo, catalogo, 40);
   // Fase 5a: chef e ricevimento non cercano tra articoli, fatture e documenti (pagine non loro)

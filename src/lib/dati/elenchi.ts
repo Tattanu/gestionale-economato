@@ -95,6 +95,18 @@ export function useCategoriePiatti(): Voce[] {
   return data.map((c) => ({ value: c.id, label: c.nome ?? '' }));
 }
 
+// Fase 5c-2: servizi dei piatti del giorno (colazione, pranzo, cena…)
+export function useServizi(): Voce[] {
+  const { data } = useQuery<{ id: string; nome: string }>('SELECT id, nome FROM servizi WHERE attivo = 1 ORDER BY ordine, nome');
+  return data.map((c) => ({ value: c.id, label: c.nome ?? '' }));
+}
+
+export async function creaServizio(testo: string, utenteId: string): Promise<string> {
+  const nome = pulisciVoce(testo);
+  controllaDoppione(nome, await db.getAll('SELECT nome, attivo FROM servizi'), 'il servizio');
+  return inserisci('servizi', utenteId, { nome, ordine: 100, attivo: 1 });
+}
+
 export async function creaCategoriaPiatto(testo: string, utenteId: string): Promise<string> {
   const nome = pulisciVoce(testo);
   controllaDoppione(nome, await db.getAll('SELECT nome, attivo FROM categorie_piatti'), 'la categoria');

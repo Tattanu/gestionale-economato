@@ -33,6 +33,8 @@ export interface Permessi {
   scriveRicette?: boolean;
   /** Fase 5b-2: vede il ricettario comune */
   vedeComune?: boolean;
+  /** Fase 5c-2: compila i piatti del giorno */
+  compilaMenu?: boolean;
 }
 
 /** Revisione dei menu (03/12/2026): si trovano solo le pagine che il ruolo vede nel menu (lib/menu.ts). */
@@ -74,6 +76,7 @@ export function funzioni(p: Permessi): VoceRicerca[] {
     { chiave: 'f-importa-ricette', gruppo: 'Funzioni', titolo: 'Importare ricette', descrizione: 'Ricettario → «Importa ricette»: un ricettario intero o singole ricette dal comune', link: '/ricette', parole: 'importa importare copiare ricettario anno scorso altra struttura chef', se: p.scriveRicette },
     { chiave: 'f-avvisi-allergeni', gruppo: 'Funzioni', titolo: 'Allergeni dei piatti cambiati', descrizione: 'Avvisi nella pagina principale quando gli allergeni di un piatto cambiano', link: '/', parole: 'avviso avvisi allergeni cambiati piatto cartellino libro allergeni marca nuova', se: !!p.vedeComune || p.ruolo === 'ricevimento' },
     { chiave: 'f-chiudi-ricettario', gruppo: 'Funzioni', titolo: 'Chiudere il ricettario', descrizione: 'Ricettario → «Chiudi il ricettario» (fine stagione) o «Riapri il ricettario»', link: '/ricette', parole: 'chiudere chiusura riaprire ricettario fine stagione', se: p.gestisceStruttura },
+    { chiave: 'f-piatti-giorno', gruppo: 'Funzioni', titolo: 'Piatti del giorno e libro allergeni del giorno', descrizione: 'Libro allergeni → «Del giorno»: giorno, servizio, «Scegli i piatti» o «Copia da…»', link: '/libro-allergeni?vista=giorno', parole: 'piatti del giorno menu servizio colazione pranzo cena buffet copia settimana libro allergeni giorno', se: !!p.compilaMenu },
     { chiave: 'f-solo-semilavorato', gruppo: 'Funzioni', titolo: 'Togliere una ricetta dal libro allergeni', descrizione: 'Nella ricetta: spunta «Solo semilavorato (non si serve da solo)»', link: '/ricette', parole: 'semilavorato besciamella fondo libro allergeni togliere nascondere', se: p.scriveRicette },
     { chiave: 'f-ricetta', gruppo: 'Funzioni', titolo: 'Nuova ricetta', descrizione: 'Nel Ricettario: «＋ Nuova ricetta» (nome, ingredienti; quantità facoltative)', link: '/ricette', parole: 'ricetta piatto nuovo scrivere aggiungere chef', se: p.scriveRicette },
     { chiave: 'f-stampa', gruppo: 'Funzioni', titolo: 'Stampare un documento in PDF', descrizione: 'Apri il documento o la fattura e premi «Stampa documento (PDF)»', link: '/magazzino', parole: 'stampa pdf firma' },

@@ -166,6 +166,27 @@ const categorie_piatti = new Table({
   ...traccia,
 });
 
+// Fase 5c-2: servizi (elenco di gruppo) e piatti del giorno per struttura, giorno e servizio
+const servizi = new Table({
+  nome: column.text,
+  ordine: column.integer,
+  attivo: column.integer,
+  ...traccia,
+});
+
+const piatti_del_giorno = new Table(
+  {
+    struttura_id: column.text,
+    data: column.text,
+    servizio_id: column.text,
+    ricetta_id: column.text,
+    ordine: column.integer,
+    attivo: column.integer,
+    ...traccia,
+  },
+  { indexes: { giorno: ['struttura_id', 'data', 'servizio_id'] } },
+);
+
 const lingue = new Table({
   codice: column.text,
   nome: column.text,
@@ -650,6 +671,8 @@ export const AppSchema = new Schema({
   ingredienti_articoli,
   categorie_piatti,
   lingue,
+  servizi,
+  piatti_del_giorno,
   ricettari,
   ricette,
   righe_ricetta,

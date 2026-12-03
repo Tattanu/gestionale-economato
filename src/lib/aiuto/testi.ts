@@ -370,10 +370,16 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
   },
   'libro-allergeni': {
     titolo: 'Libro allergeni',
-    intro: 'Tutti i piatti del ricettario della stagione con i 14 allergeni: una riga per piatto, un pallino dove l’allergene c’è (anche in tracce).',
+    intro: 'I piatti con i 14 allergeni: una riga per piatto, un pallino dove l’allergene c’è (anche in tracce). «Completo»: tutto il ricettario della stagione; «Del giorno»: i piatti di un giorno e un servizio.',
     sezioni: [
+      { titolo: 'Del giorno', punti: [
+        'Scegli giorno e servizio (colazione, pranzo, cena; un servizio nuovo si aggiunge scrivendolo nel menu).',
+        '«Scegli i piatti»: spunta i piatti del ricettario e «Salva». Togliere la spunta toglie il piatto (non si cancella nulla).',
+        '«Copia da…»: riprende i piatti di un altro giorno o servizio (di base lo stesso giorno della settimana scorsa) e li aggiunge; poi ritocca con «Scegli i piatti».',
+        'Li scelgono economo, chef e ricevimento; il libro del giorno si stampa come quello completo.',
+      ] },
       { titolo: 'Uso', punti: [
-        'In alto scegli l’anno del ricettario. Il libro è sempre quello di adesso: gli allergeni si calcolano dalle ricette con le marche presenti in magazzino.',
+        'Nel libro completo scegli l’anno del ricettario. Il libro è sempre quello di adesso: gli allergeni si calcolano dalle ricette con le marche presenti in magazzino.',
         '«Lingue del libro»: l’italiano c’è sempre; aggiungi o togli l’inglese e le altre lingue (nome del piatto, se scritto nella ricetta, e nome degli allergeni). La scelta resta ricordata.',
         '«Stampa il libro (PDF)»: A4 orizzontale, piatti divisi per categoria, data dell’ultimo cambio in ogni pagina. «Libro in Excel» dà lo stesso libro in un foglio.',
         'I piatti in rosso sono «da verificare» (un prodotto con la scheda allergeni da confermare o un ingrediente senza prodotti): restano nel libro con gli allergeni noti finora; prima di stampare un avviso dice quanti sono.',
@@ -612,6 +618,11 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'ricetta.lingue': { titolo: 'Nome nelle altre lingue', testo: 'Servirà al libro allergeni e ai cartellini del buffet. Le lingue le aggiunge l’amministratore.' },
   'ricetta.categoria': { titolo: 'Categoria', testo: 'Antipasti, primi, secondi… Se manca, scrivila e scegli «＋ Crea»: vale subito per tutti.' },
   'ricetta.solo-semilavorato': { titolo: 'Solo semilavorato', testo: 'Spunta se la ricetta non si serve da sola (es. besciamella): non entra nel libro allergeni né tra i piatti del giorno. I piatti che la usano prendono comunque i suoi allergeni.' },
+  'libro.vista': { titolo: 'Completo o del giorno', testo: 'Completo: tutti i piatti del ricettario della stagione. Del giorno: solo i piatti scelti per un giorno e un servizio.' },
+  'libro.giorno': { titolo: 'Giorno e servizio', testo: 'Il giorno e il servizio (colazione, pranzo, cena…) di cui fare il libro. Il ricettario è quello dell’anno del giorno.' },
+  'libro.servizio': { titolo: 'Servizio', testo: 'Colazione, pranzo, cena… Se manca (es. «Snack in piscina») scrivilo e aggiungilo: vale per tutte le strutture.' },
+  'libro.scegli': { titolo: 'Scegli i piatti', testo: 'Spunta i piatti del ricettario serviti in questo giorno e servizio, poi «Salva».' },
+  'libro.copia': { titolo: 'Copia da…', testo: 'Aggiunge i piatti di un altro giorno o servizio (di base lo stesso giorno della settimana scorsa). Da un altro anno i piatti si cercano per nome.' },
   'libro.anno': { titolo: 'Anno', testo: 'Il ricettario della stagione da cui si fa il libro.' },
   'libro.lingue': { titolo: 'Lingue del libro', testo: 'L’italiano c’è sempre. Le altre lingue aggiungono il nome del piatto (se scritto nella ricetta) e il nome degli allergeni. La scelta resta ricordata per te.' },
   'libro.aggiornato': { titolo: 'Aggiornato al', testo: 'L’ultimo cambio tra ricette, ingredienti dei piatti e allergeni dei prodotti usati. Il libro si calcola sempre al momento.' },

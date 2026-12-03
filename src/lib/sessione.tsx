@@ -60,6 +60,8 @@ interface Sessione {
   vedeComune: boolean;
   /** Fase 5a: segna gli allergeni dei prodotti (amministratore, economo) */
   scriveAllergeni: boolean;
+  /** Fase 5c-2: compila i piatti del giorno e aggiunge servizi (amministratore, economo, chef, ricevimento) */
+  compilaMenu: boolean;
 }
 
 const Ctx = createContext<Sessione | null>(null);
@@ -180,6 +182,7 @@ function ContenutoSessione({ children }: { children: ReactNode }) {
       scriveRicette: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'chef'
         || (ruolo === 'ricevimento' && !!Number((profilo as { scrive_ricette?: number | null } | null)?.scrive_ricette)),
       scriveAllergeni: ruolo === 'amministratore' || ruolo === 'economo',
+      compilaMenu: ruolo === 'amministratore' || ruolo === 'economo' || ruolo === 'chef' || ruolo === 'ricevimento',
       vedeRicette: !!ruolo && ruolo !== 'magazziniere',
       vedeComune: ruolo === 'amministratore' || ruolo === 'direzione' || ruolo === 'controllore' || ruolo === 'economo' || ruolo === 'chef'
         || (ruolo === 'ricevimento' && !!Number((profilo as { scrive_ricette?: number | null } | null)?.scrive_ricette)),

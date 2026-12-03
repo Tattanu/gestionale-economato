@@ -72,7 +72,13 @@ const confronta = (a: string, b: string) => a.localeCompare(b, 'it', { sensitivi
  * @param ricette ricette attive del ricettario (anche i semilavorati: servono per le date)
  * @param cambi per ricetta, le ore delle modifiche delle righe e degli avvisi di cambio
  */
-export function libroAllergeni(ricette: RicettaLibro[], dati: DatiPiatti, cambi: Map<string, (string | null)[]>): Libro {
+export function libroAllergeni(
+  ricette: RicettaLibro[],
+  dati: DatiPiatti,
+  cambi: Map<string, (string | null)[]>,
+  /** libro del giorno: solo questi piatti (anche se segnati «solo semilavorato»: li ha scelti qualcuno) */
+  soloQuesti?: Set<string>,
+): Libro {
   const perId = new Map(ricette.map((r) => [r.id, r]));
   const date = new Map<string, string | null>();
   const dataDi = (id: string, inCorso: Set<string>): string | null => {
@@ -87,7 +93,7 @@ export function libroAllergeni(ricette: RicettaLibro[], dati: DatiPiatti, cambi:
   };
 
   const piatti: (PiattoLibro & { ordine: number })[] = ricette
-    .filter((r) => !r.solo_semilavorato)
+    .filter((r) => (soloQuesti ? soloQuesti.has(r.id) : !r.solo_semilavorato))
     .map((r) => {
       const a = allergeniPiatto(r.id, dati);
       return {

@@ -1109,6 +1109,14 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'Il libro è **sempre quello di adesso**: gli allergeni si calcolano dalle ricette con le marche presenti in magazzino, come nel Ricettario. «Aggiornato al» è l’ultimo cambio tra ricette, ingredienti dei piatti e allergeni dei prodotti usati: se è più recente della copia appesa, ristampala.' },
           { tipo: 'attenzione', testo: 'I piatti **«da verificare»** restano nel libro, in **rosso**, con gli allergeni noti finora: prima di stampare o esportare il programma dice quanti sono. Toccando il piatto si vede il perché (di solito un prodotto con la scheda da confermare in «Allergeni dei prodotti»).' },
           { tipo: 'p', testo: 'Le ricette che non si servono da sole (besciamella, fondo bruno…) si segnano nella scheda con **«Solo semilavorato»**: non entrano nel libro, ma i piatti che le usano ne prendono gli allergeni.' },
+          { tipo: 'p', testo: '**Libro del giorno**: in alto «Del giorno» mostra solo i piatti scelti per un giorno e un **servizio** (colazione, pranzo, cena e gli altri che si aggiungono, es. «Snack in piscina»). Li scelgono economo, chef e ricevimento.' },
+          { tipo: 'passi', voci: [
+            'Libro allergeni → **«Del giorno»**; scegli il giorno e il servizio.',
+            '**«Scegli i piatti»**: spunta i piatti del ricettario (c’è la ricerca) e premi «Salva». Togliendo la spunta il piatto esce dal giorno.',
+            'Oppure **«Copia da…»**: di base propone lo stesso giorno della settimana scorsa e lo stesso servizio; i piatti si aggiungono a quelli già scelti. Da un giorno di un altro anno i piatti si cercano per nome nel ricettario di quest’anno; quelli che mancano sono elencati.',
+            '**«Stampa il libro (PDF)»**: in testa «Cena di sabato 06/06/2027».',
+          ] },
+          { tipo: 'esempio', titolo: 'Menu a rotazione settimanale', testo: 'Il lunedì il menu della cena è quasi uguale a quello del lunedì prima: «Del giorno», cena di lunedì, «Copia da…» (propone già il lunedì prima), «Copia», poi «Scegli i piatti» per togliere il piatto che cambia e spuntare quello nuovo.' },
         ],
       },
     ],
@@ -1337,6 +1345,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['04/12/2026', 'Piatti del giorno per servizio (colazione, pranzo, cena e servizi aggiunti) con «Copia da…»; libro allergeni del giorno in PDF ed Excel'],
             ['04/12/2026', 'Libro allergeni: tutti i piatti della stagione con i 14 allergeni, per categoria; stampa PDF ed Excel in italiano e inglese (o altre lingue); piatti da verificare in rosso. Nelle ricette, la spunta «Solo semilavorato»'],
             ['03/12/2026', 'Avvisi «Allergeni dei piatti cambiati» (calcolo sul server, «Visto» personale); domanda di chiusura del ricettario a fine stagione; «Chiudi» e «Riapri il ricettario»'],
             ['03/12/2026', 'Ricettario comune di tutte le strutture e di tutti gli anni, senza doppioni (versioni cambiate con struttura e anno); «Importa ricette»: un ricettario intero o singole ricette, con i semilavorati'],
@@ -1368,7 +1377,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Piatti del giorno per servizio e libro allergeni del giorno; esportazione per i cartellini elettronici (Fase 5c).',
+            'Esportazione per i cartellini elettronici (Fase 5c).',
             'Cartellini del buffet da stampare, con modelli, logo e colori della struttura (Fase 5d).',
           ] },
         ],
