@@ -121,6 +121,16 @@ export function useDaRivedere(attivo: boolean): {
        LEFT JOIN reparti rp ON rp.id = d.reparto_id
       WHERE d.tipo IN ('reso_fornitore', 'distruzione', 'reso_reparto') AND julianday(d.creato_il) > julianday(?1)
      UNION ALL
+     -- Fase 5a: ingredienti creati o cambiati dallo chef (decisione del 03/12/2026: li crea lui, l'economo li rivede)
+     SELECT 'ing:' || i.id, NULL, 'ingrediente', i.id, i.modificato_il, ch.nome, i.nome,
+            (SELECT group_concat(a.descrizione, ', ') FROM ingredienti_articoli ia JOIN articoli a ON a.id = ia.articolo_id
+              WHERE ia.ingrediente_id = i.id AND ia.attivo = 1),
+            CASE WHEN i.attivo = 0 THEN 'disattivato'
+                 WHEN abs(julianday(i.modificato_il) - julianday(i.creato_il)) * 86400 < 60 THEN 'nuovo' ELSE 'cambiato' END,
+            NULL, NULL, NULL
+       FROM ingredienti i JOIN colleghi ch ON ch.id = i.modificato_da AND ch.ruolo = 'chef'
+      WHERE julianday(i.modificato_il) > julianday(?1)
+     UNION ALL
      SELECT 'mot:' || x.id, NULL, 'motivo', x.id, x.creato_il, m.nome, x.nome, NULL, NULL, NULL, NULL, NULL
        FROM motivi_distruzione x JOIN magazzinieri m ON m.id = x.creato_da WHERE julianday(x.creato_il) > julianday(?1)
      UNION ALL

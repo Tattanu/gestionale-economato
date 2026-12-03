@@ -184,6 +184,14 @@ export function descriviVoce(r: RigaRivedere): DaRivedere {
         link: `/magazzino/${r.id}`,
       };
     }
+    case 'ingrediente':
+      // Fase 5a. id ingrediente; a nome, b prodotti collegati, c stato (nuovo | cambiato | disattivato)
+      return {
+        ...base,
+        cosa: r.c === 'disattivato' ? 'Ingrediente disattivato dallo chef' : r.c === 'cambiato' ? 'Ingrediente cambiato dallo chef' : 'Ingrediente nuovo dello chef',
+        descrizione: `${r.a ?? ''} · ${r.b ? `prodotti: ${r.b}` : 'nessun prodotto collegato'}`,
+        link: `/ingredienti?evidenzia=${r.id}`,
+      };
     case 'motivo':
       return { ...base, cosa: 'Motivo di distruzione nuovo', descrizione: r.a ?? '', link: null };
     case 'categoria':

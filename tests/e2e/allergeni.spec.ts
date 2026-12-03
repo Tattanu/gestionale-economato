@@ -128,3 +128,9 @@ test('chef: solo le sue pagine, nessun dato di costo, ingrediente con gli allerg
   const s = servizio();
   await expect.poll(async () => (await s.from('ingredienti').select('id, ingredienti_articoli(articolo_id)').eq('nome', nome)).data?.[0]?.ingredienti_articoli?.length, { timeout: 60_000 }).toBe(1);
 });
+
+test('economo: l’ingrediente dello chef è in «da rivedere»', async ({ page }) => {
+  await accedi(page, 'economoAlfa');
+  await expect(page.getByText(`Pasta secca prova ${codice}`).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Ingrediente nuovo dello chef').first()).toBeVisible();
+});

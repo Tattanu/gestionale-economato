@@ -1061,6 +1061,7 @@ export const CAPITOLI: Capitolo[] = [
             'Menu → «Ingredienti» → «Nuovo ingrediente».',
             'Scrivi il nome, poi «Aggiungi un prodotto» per ogni marca. La ✕ toglie un prodotto (non si cancella nulla: il legame si disattiva).',
             'Sotto vedi gli allergeni dell’ingrediente: l’unione di quelli dei suoi prodotti; arancione se qualche prodotto è da verificare.',
+            'Se l’ingrediente l’ha creato o cambiato lo chef, finisce nell’elenco «da rivedere» dell’economo, che controlla i prodotti collegati quando può: lo chef non resta mai bloccato.',
           ] },
           { tipo: 'esempio', titolo: 'Panna da cucina', testo: 'Panna A: latte. Panna B: latte e soia. L’ingrediente «Panna da cucina» ha latte e soia. Se si aggiunge una panna C non ancora verificata, l’ingrediente mostra «1 da verificare» finché l’economo non controlla la scheda.' },
         ],
