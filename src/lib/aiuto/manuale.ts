@@ -1115,6 +1115,7 @@ export const CAPITOLI: Capitolo[] = [
             '**«Scegli i piatti»**: spunta i piatti del ricettario (c’è la ricerca) e premi «Salva». Togliendo la spunta il piatto esce dal giorno.',
             'Oppure **«Copia da…»**: di base propone lo stesso giorno della settimana scorsa e lo stesso servizio; i piatti si aggiungono a quelli già scelti. Da un giorno di un altro anno i piatti si cercano per nome nel ricettario di quest’anno; quelli che mancano sono elencati.',
             '**«Stampa il libro (PDF)»**: in testa «Cena di sabato 06/06/2027».',
+            'Per lavorare sull’**intera giornata** scegli il servizio **«Tutto il giorno»**: il libro è diviso per servizio (colazione, poi pranzo, poi cena, ognuno con le sue categorie; un piatto servito a pranzo e a cena compare in tutte e due); «Scegli i piatti» ha una scheda per servizio, salvate insieme; «Copia da…» copia l’intera giornata, ogni servizio nel suo.',
           ] },
           { tipo: 'esempio', titolo: 'Menu a rotazione settimanale', testo: 'Il lunedì il menu della cena è quasi uguale a quello del lunedì prima: «Del giorno», cena di lunedì, «Copia da…» (propone già il lunedì prima), «Copia», poi «Scegli i piatti» per togliere il piatto che cambia e spuntare quello nuovo.' },
         ],
@@ -1345,6 +1346,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['04/12/2026', '«Tutto il giorno» nei piatti del giorno: libro diviso per servizio, scelta dei piatti con una scheda per servizio, copia dell’intera giornata'],
             ['04/12/2026', 'Piatti del giorno per servizio (colazione, pranzo, cena e servizi aggiunti) con «Copia da…»; libro allergeni del giorno in PDF ed Excel'],
             ['04/12/2026', 'Libro allergeni: tutti i piatti della stagione con i 14 allergeni, per categoria; stampa PDF ed Excel in italiano e inglese (o altre lingue); piatti da verificare in rosso. Nelle ricette, la spunta «Solo semilavorato»'],
             ['03/12/2026', 'Avvisi «Allergeni dei piatti cambiati» (calcolo sul server, «Visto» personale); domanda di chiusura del ricettario a fine stagione; «Chiudi» e «Riapri il ricettario»'],

@@ -75,7 +75,14 @@ export async function stampaLibroPdf(libro: Libro, o: OpzioniLibro): Promise<voi
   type Cella = { content: string; colSpan?: number; styles?: Record<string, unknown> };
   const corpo: Cella[][] = [];
   const piattoDiRiga: (PiattoLibro | null)[] = [];
+  let sezione: string | undefined;
   for (const g of libro.gruppi) {
+    // libro di tutto il giorno: una fascia scura per ogni servizio
+    if (g.sezione && g.sezione !== sezione) {
+      sezione = g.sezione;
+      corpo.push([{ content: perPdf(g.sezione.toUpperCase()), colSpan: colonneAllergeni + 1, styles: { fillColor: [52, 58, 64], textColor: 255, fontStyle: 'bold', fontSize: 10 } }]);
+      piattoDiRiga.push(null);
+    }
     corpo.push([{ content: perPdf(g.categoria), colSpan: colonneAllergeni + 1, styles: { fillColor: [222, 226, 230], fontStyle: 'bold' } }]);
     piattoDiRiga.push(null);
     for (const p of g.piatti) {
@@ -146,7 +153,9 @@ export async function esportaLibroExcel(libro: Libro, o: OpzioniLibro): Promise<
   file.creator = o.utente;
   const foglio = file.addWorksheet('Libro allergeni', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
   const lingue = o.lingue;
+  const servizio = !!libro.perServizio;
   const intestazioni = [
+    ...(servizio ? ['Servizio'] : []),
     t.categoria,
     'Piatto',
     ...lingue.map((l) => `Piatto (${l})`),
@@ -160,7 +169,7 @@ export async function esportaLibroExcel(libro: Libro, o: OpzioniLibro): Promise<
   foglio.addRow([`Esportato il ${dataOra(new Date())} da ${o.utente} · ${libro.piatti.length} piatti${libro.daVerificare ? ` · ${libro.daVerificare} da verificare (in rosso)` : ''}`]).font = { color: { argb: 'FF555555' } };
   foglio.addRow([]);
   const testa = foglio.addRow(intestazioni);
-  const primoAllergene = 3 + lingue.length;
+  const primoAllergene = 3 + lingue.length + (servizio ? 1 : 0);
   testa.font = { bold: true };
   testa.height = 110;
   testa.eachCell((cella, n) => {
@@ -172,6 +181,7 @@ export async function esportaLibroExcel(libro: Libro, o: OpzioniLibro): Promise<
   const rigaTesta = testa.number;
   for (const p of libro.piatti) {
     const riga = foglio.addRow([
+      ...(servizio ? [p.servizio ?? ''] : []),
       p.categoria,
       p.nome,
       ...lingue.map((l) => p.nomi[l] ?? ''),
@@ -183,14 +193,16 @@ export async function esportaLibroExcel(libro: Libro, o: OpzioniLibro): Promise<
     if (p.daVerificare) riga.font = { color: { argb: 'FFC92A2A' } };
     for (let k = 0; k < ALLERGENI.length; k++) riga.getCell(primoAllergene + k).alignment = { horizontal: 'center' };
   }
-  foglio.getColumn(1).width = 18;
-  foglio.getColumn(2).width = 34;
-  lingue.forEach((_, k) => (foglio.getColumn(3 + k).width = 30));
+  const s = servizio ? 1 : 0;
+  if (servizio) foglio.getColumn(1).width = 16;
+  foglio.getColumn(1 + s).width = 18;
+  foglio.getColumn(2 + s).width = 34;
+  lingue.forEach((_, k) => (foglio.getColumn(3 + s + k).width = 30));
   ALLERGENI.forEach((_, k) => (foglio.getColumn(primoAllergene + k).width = 5.5));
   foglio.getColumn(primoAllergene + ALLERGENI.length).width = 12;
   foglio.getColumn(primoAllergene + ALLERGENI.length + 1).width = 50;
   foglio.getColumn(primoAllergene + ALLERGENI.length + 2).width = 17;
-  foglio.views = [{ state: 'frozen', ySplit: rigaTesta, xSplit: 2 }];
+  foglio.views = [{ state: 'frozen', ySplit: rigaTesta, xSplit: 2 + s }];
   if (libro.piatti.length) {
     foglio.autoFilter = { from: { row: rigaTesta, column: 1 }, to: { row: rigaTesta + libro.piatti.length, column: intestazioni.length } };
   }

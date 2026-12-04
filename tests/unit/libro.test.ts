@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { istante, libroAllergeni, piuRecente, SENZA_CATEGORIA, type RicettaLibro } from '../../src/lib/calcoli/libro';
+import { istante, libroAllergeni, piuRecente, SENZA_CATEGORIA, unisciPerServizio, type RicettaLibro } from '../../src/lib/calcoli/libro';
 import type { DatiPiatti, Marca } from '../../src/lib/calcoli/ricette';
 import { nomeAllergeneIn } from '../../src/lib/dominio';
 
@@ -98,5 +98,18 @@ describe('libro allergeni', () => {
     expect(nomeAllergeneIn('frutta_guscio', 'en')).toBe('Nuts');
     expect(nomeAllergeneIn('sedano', 'de')).toBe('Sellerie');
     expect(nomeAllergeneIn('sedano', 'ru')).toBeNull();
+  });
+
+  it('tutto il giorno: diviso per servizio, piatto ripetuto nei suoi servizi, da verificare contati una volta', () => {
+    const d = dati();
+    const pranzo = libroAllergeni(ricette, d, new Map(), new Set(['las', 'tir']));
+    const cena = libroAllergeni(ricette, d, new Map(), new Set(['las', 'tir', 'ins']));
+    const vuoto = libroAllergeni(ricette, d, new Map(), new Set());
+    const g = unisciPerServizio([{ servizio: 'Colazione', libro: vuoto }, { servizio: 'Pranzo', libro: pranzo }, { servizio: 'Cena', libro: cena }]);
+    expect(g.perServizio).toBe(true);
+    expect([...new Set(g.gruppi.map((x) => x.sezione))]).toEqual(['Pranzo', 'Cena']);
+    expect(g.piatti.filter((p) => p.id === 'las').map((p) => p.servizio)).toEqual(['Pranzo', 'Cena']);
+    expect(g.piatti.length).toBe(5);
+    expect(g.daVerificare).toBe(1);
   });
 });

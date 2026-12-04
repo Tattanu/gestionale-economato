@@ -33,6 +33,7 @@ const secondo = `Macedonia giorno prova ${sigla}`;
 const anno = new Date().getFullYear();
 const giorno1 = `${anno}-07-06`;
 const giorno2 = `${anno}-07-13`;
+const giorno3 = `${anno}-07-20`;
 
 test.beforeAll(async () => {
   const s = servizio();
@@ -95,9 +96,28 @@ test('il ricevimento sceglie i piatti, li copia la settimana dopo, ne toglie uno
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Stampa il libro (PDF)' }).click()]);
   expect(pdf.suggestedFilename()).toMatch(/^Libro allergeni del giorno .*\.pdf$/);
 
+  // tutto il giorno (richiesta dell'utente del 04/12/2026): copia l'intera giornata, poi una scheda per servizio
+  await page.getByRole('textbox', { name: 'Giorno', exact: true }).fill(giorno3);
+  await page.getByRole('combobox', { name: 'Servizio' }).click();
+  await page.getByRole('option', { name: 'Tutto il giorno' }).click();
+  await page.getByRole('button', { name: 'Copia da…' }).click();
+  await expect(page.getByTestId('piano-copia')).toContainText('Da aggiungere: 1');
+  await page.getByRole('button', { name: 'Copia 1 piatti' }).click();
+  const rigaPrimo = page.getByRole('row').filter({ hasText: primo });
+  await expect(rigaPrimo).toContainText(nomeServizio, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Scegli i piatti' }).click();
+  await page.getByRole('dialog').getByRole('tab', { name: new RegExp(`^${nomeServizio}`) }).click();
+  await page.getByRole('dialog').getByLabel('Cerca un piatto').fill(sigla);
+  await page.getByRole('dialog').getByLabel(secondo).check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Salva' }).click();
+  await expect(page.getByRole('row').filter({ hasText: secondo })).toContainText(nomeServizio, { timeout: 30_000 });
+  const [tutto] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Stampa il libro (PDF)' }).click()]);
+  expect(tutto.suggestedFilename()).toMatch(/tutto il giorno.*\.pdf$/);
+
   // sul server: il primo giorno ha ancora due piatti, il secondo uno solo
   const s = servizio();
   const conta = async (data: string) => (await ok(s.from('piatti_del_giorno').select('ricetta_id, servizi!inner(nome)').eq('data', data).eq('attivo', true).eq('servizi.nome', nomeServizio))).length;
   await expect.poll(() => conta(giorno1), { timeout: 60_000 }).toBe(2);
   await expect.poll(() => conta(giorno2), { timeout: 60_000 }).toBe(1);
+  await expect.poll(() => conta(giorno3), { timeout: 60_000 }).toBe(2);
 });

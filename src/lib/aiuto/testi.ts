@@ -374,6 +374,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
     sezioni: [
       { titolo: 'Del giorno', punti: [
         'Scegli giorno e servizio (colazione, pranzo, cena; un servizio nuovo si aggiunge scrivendolo nel menu).',
+        '«Tutto il giorno» lavora sull’intera giornata: libro diviso per servizio, una scheda per servizio in «Scegli i piatti», copia dell’intera giornata.',
         '«Scegli i piatti»: spunta i piatti del ricettario e «Salva». Togliere la spunta toglie il piatto (non si cancella nulla).',
         '«Copia da…»: riprende i piatti di un altro giorno o servizio (di base lo stesso giorno della settimana scorsa) e li aggiunge; poi ritocca con «Scegli i piatti».',
         'Li scelgono economo, chef e ricevimento; il libro del giorno si stampa come quello completo.',
@@ -620,7 +621,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'ricetta.solo-semilavorato': { titolo: 'Solo semilavorato', testo: 'Spunta se la ricetta non si serve da sola (es. besciamella): non entra nel libro allergeni né tra i piatti del giorno. I piatti che la usano prendono comunque i suoi allergeni.' },
   'libro.vista': { titolo: 'Completo o del giorno', testo: 'Completo: tutti i piatti del ricettario della stagione. Del giorno: solo i piatti scelti per un giorno e un servizio.' },
   'libro.giorno': { titolo: 'Giorno e servizio', testo: 'Il giorno e il servizio (colazione, pranzo, cena…) di cui fare il libro. Il ricettario è quello dell’anno del giorno.' },
-  'libro.servizio': { titolo: 'Servizio', testo: 'Colazione, pranzo, cena… Se manca (es. «Snack in piscina») scrivilo e aggiungilo: vale per tutte le strutture.' },
+  'libro.servizio': { titolo: 'Servizio', testo: '«Tutto il giorno» per l’intera giornata, oppure colazione, pranzo, cena… Se manca (es. «Snack in piscina») scrivilo e aggiungilo: vale per tutte le strutture.' },
   'libro.scegli': { titolo: 'Scegli i piatti', testo: 'Spunta i piatti del ricettario serviti in questo giorno e servizio, poi «Salva».' },
   'libro.copia': { titolo: 'Copia da…', testo: 'Aggiunge i piatti di un altro giorno o servizio (di base lo stesso giorno della settimana scorsa). Da un altro anno i piatti si cercano per nome.' },
   'libro.anno': { titolo: 'Anno', testo: 'Il ricettario della stagione da cui si fa il libro.' },

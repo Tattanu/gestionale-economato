@@ -26,10 +26,14 @@ export interface PiattoLibro {
   daVerificare: boolean;
   motivi: string[];
   ultimoCambio: string | null;
+  /** libro di tutto il giorno: il servizio (lo stesso piatto può comparire in più servizi) */
+  servizio?: string;
 }
 
 export interface GruppoLibro {
   categoria: string;
+  /** libro di tutto il giorno: il servizio della sezione (colazione, pranzo, cena…) */
+  sezione?: string;
   piatti: PiattoLibro[];
 }
 
@@ -38,6 +42,8 @@ export interface Libro {
   piatti: PiattoLibro[];
   daVerificare: number;
   aggiornatoAl: string | null;
+  /** diviso per servizio (libro di tutto il giorno) */
+  perServizio?: boolean;
 }
 
 export const SENZA_CATEGORIA = 'Senza categoria';
@@ -122,5 +128,25 @@ export function libroAllergeni(
     piatti: tutti,
     daVerificare: tutti.filter((p) => p.daVerificare).length,
     aggiornatoAl: piuRecente(tutti.map((p) => p.ultimoCambio)),
+  };
+}
+
+/**
+ * Libro di tutto il giorno (decisione del 04/12/2026): diviso per servizio, nell'ordine dei servizi, e dentro ogni
+ * servizio per categoria. Un piatto servito a pranzo e a cena compare in tutte e due le sezioni; i «da verificare» si
+ * contano una volta sola. I servizi senza piatti non compaiono.
+ */
+export function unisciPerServizio(sezioni: { servizio: string; libro: Libro }[]): Libro {
+  const piene = sezioni.filter((s) => s.libro.piatti.length);
+  const gruppi = piene.flatMap((s) => s.libro.gruppi.map((g) => ({
+    ...g, sezione: s.servizio, piatti: g.piatti.map((p) => ({ ...p, servizio: s.servizio })),
+  })));
+  const piatti = gruppi.flatMap((g) => g.piatti);
+  return {
+    gruppi,
+    piatti,
+    daVerificare: new Set(piatti.filter((p) => p.daVerificare).map((p) => p.id)).size,
+    aggiornatoAl: piuRecente(piatti.map((p) => p.ultimoCambio)),
+    perServizio: true,
   };
 }

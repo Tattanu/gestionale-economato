@@ -3,11 +3,11 @@ import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { ScegliPiatti, CopiaPiatti } from '../components/PiattiDelGiorno';
+import { CopiaPiatti, ScegliPiatti, TUTTO_IL_GIORNO, type RigaGiorno } from '../components/PiattiDelGiorno';
 import { SelectConNuovo } from '../components/SelectConNuovo';
 import { TabellaDati, type Colonna } from '../components/TabellaDati';
-import { libroAllergeni, type Libro, type PiattoLibro } from '../lib/calcoli/libro';
-import { giornoSettimana, ricetteScelte, type RigaPiattoGiorno } from '../lib/calcoli/piattiGiorno';
+import { libroAllergeni, unisciPerServizio, type Libro, type PiattoLibro } from '../lib/calcoli/libro';
+import { giornoSettimana, ricetteScelte } from '../lib/calcoli/piattiGiorno';
 import { creaServizio, useServizi } from '../lib/dati/elenchi';
 import { SQL_RICETTE, useDatiPiatti, useRicettari, type RicettaRiga } from '../lib/dati/ricette';
 import { ALLERGENI, nomeAllergene } from '../lib/dominio';
@@ -69,8 +69,11 @@ export function LibroAllergeni() {
   const oggi = oggiRoma();
   const giorno = /^\d{4}-\d{2}-\d{2}$/.test(parametri.get('data') ?? '') ? parametri.get('data')! : oggi;
   const servizi = useServizi();
-  const servizioId = servizi.find((s) => s.value === parametri.get('servizio'))?.value ?? servizi[0]?.value ?? '';
-  const nomeServizio = servizi.find((s) => s.value === servizioId)?.label ?? '';
+  // «Tutto il giorno» (richiesta dell'utente del 04/12/2026): tutti i servizi insieme, libro diviso per servizio
+  const tuttoIlGiorno = parametri.get('servizio') === TUTTO_IL_GIORNO;
+  const servizioId = tuttoIlGiorno ? TUTTO_IL_GIORNO : (servizi.find((s) => s.value === parametri.get('servizio'))?.value ?? servizi[0]?.value ?? '');
+  const nomeServizio = tuttoIlGiorno ? 'Tutto il giorno' : (servizi.find((s) => s.value === servizioId)?.label ?? '');
+  const serviziScelti = useMemo(() => (tuttoIlGiorno ? servizi : servizi.filter((s) => s.value === servizioId)), [tuttoIlGiorno, servizi, servizioId]);
 
   const ricettari = useRicettari(struttura?.id ?? null);
   const annoOggi = Number(oggi.slice(0, 4));
@@ -83,17 +86,24 @@ export function LibroAllergeni() {
   const { data: ricette } = useQuery<RicettaRiga>(SQL_RICETTE, [ricettario?.id ?? '']);
   const dati = useDatiPiatti(ricettario?.id ?? null, struttura?.id ?? null);
   const cambi = useCambi(ricettario?.id ?? '');
-  const { data: righeGiorno } = useQuery<RigaPiattoGiorno>(
-    'SELECT id, ricetta_id, attivo FROM piatti_del_giorno WHERE struttura_id = ? AND data = ? AND servizio_id = ?',
-    [struttura?.id ?? '', giorno, servizioId],
+  const { data: righeGiorno } = useQuery<RigaGiorno>(
+    'SELECT id, ricetta_id, attivo, servizio_id FROM piatti_del_giorno WHERE struttura_id = ? AND data = ?',
+    [struttura?.id ?? '', giorno],
   );
-  const scelte = useMemo(() => ricetteScelte(righeGiorno), [righeGiorno]);
+  const scelte = useMemo(
+    () => ricetteScelte(righeGiorno.filter((r) => serviziScelti.some((s) => s.value === r.servizio_id))),
+    [righeGiorno, serviziScelti],
+  );
   // piatti scelti che non sono più nel ricettario (ricetta tolta dopo la scelta)
   const fuori = [...scelte].filter((id) => !ricette.some((r) => r.id === id)).length;
-  const libro = useMemo(
-    () => libroAllergeni(ricette, dati, cambi, vista === 'giorno' ? scelte : undefined),
-    [ricette, dati, cambi, vista, scelte],
-  );
+  const libro = useMemo(() => {
+    if (vista !== 'giorno') return libroAllergeni(ricette, dati, cambi);
+    if (!tuttoIlGiorno) return libroAllergeni(ricette, dati, cambi, scelte);
+    return unisciPerServizio(servizi.map((s) => ({
+      servizio: s.label,
+      libro: libroAllergeni(ricette, dati, cambi, ricetteScelte(righeGiorno.filter((r) => r.servizio_id === s.value))),
+    })));
+  }, [ricette, dati, cambi, vista, scelte, tuttoIlGiorno, servizi, righeGiorno]);
 
   const [scegli, setScegli] = useState(false);
   const [copia, setCopia] = useState(false);
@@ -101,7 +111,9 @@ export function LibroAllergeni() {
   if (!struttura) return <Text>Nessuna struttura disponibile.</Text>;
   const titolo = vista === 'giorno' ? 'Libro allergeni del giorno' : 'Libro allergeni';
   const sottotitolo = vista === 'giorno'
-    ? `${struttura.nome} · ${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`
+    ? (tuttoIlGiorno
+      ? `${struttura.nome} · ${giornoSettimana(giorno)} ${formatoData(giorno)} · tutto il giorno`
+      : `${struttura.nome} · ${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`)
     : `${struttura.nome} ${annoScelto}`;
 
   return (
@@ -136,7 +148,7 @@ export function LibroAllergeni() {
           <Button variant="default" onClick={() => cambia('data', oggi)}>Oggi</Button>
           <SelectConNuovo
             label="Servizio"
-            data={servizi}
+            data={[{ value: TUTTO_IL_GIORNO, label: 'Tutto il giorno' }, ...servizi]}
             value={servizioId || null}
             onChange={(v) => v && cambia('servizio', v)}
             allowDeselect={false}
@@ -168,12 +180,12 @@ export function LibroAllergeni() {
       )}
 
       {scegli && ricettario && (
-        <ScegliPiatti ricette={ricette} righe={righeGiorno} struttura={struttura.id} data={giorno} servizioId={servizioId}
+        <ScegliPiatti ricette={ricette} righe={righeGiorno} struttura={struttura.id} data={giorno} servizi={serviziScelti}
           titolo={`${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`} onChiudi={() => setScegli(false)} />
       )}
       {copia && ricettario && (
-        <CopiaPiatti ricette={ricette} righe={righeGiorno} struttura={struttura.id} data={giorno} servizioId={servizioId} servizi={servizi}
-          titolo={`${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`} onChiudi={() => setCopia(false)} />
+        <CopiaPiatti ricette={ricette} righe={righeGiorno} struttura={struttura.id} data={giorno} servizi={serviziScelti}
+          tuttoIlGiorno={tuttoIlGiorno} tuttiIServizi={servizi} titolo={`${nomeServizio} di ${giornoSettimana(giorno)} ${formatoData(giorno)}`} onChiudi={() => setCopia(false)} />
       )}
     </Stack>
   );
@@ -203,6 +215,7 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
   const prepara = (f: Formato) => (libro.daVerificare ? setChiedi(f) : esegui(f));
 
   const colonne: Colonna<PiattoLibro>[] = [
+    ...(libro.perServizio ? [{ chiave: 'servizio', titolo: 'Servizio', valore: (p: PiattoLibro) => p.servizio ?? '', filtro: 'elenco' as const }] : []),
     { chiave: 'categoria', titolo: 'Categoria', valore: (p) => p.categoria, filtro: 'elenco' },
     {
       chiave: 'nome', titolo: 'Piatto', valore: (p) => p.nome, filtro: 'testo', sempre: true,
@@ -269,7 +282,7 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
         titolo={`${titolo} ${sottotitolo}`}
         colonne={colonne}
         righe={libro.piatti}
-        chiave={(p) => p.id}
+        chiave={(p) => `${p.servizio ?? ''}:${p.id}`}
         onRiga={(p) => navigate(`/ricette/${p.id}`)}
         minWidth={1100}
         limite={500}

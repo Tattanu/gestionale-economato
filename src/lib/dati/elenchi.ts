@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@powersync/react';
 import { db } from '../powersync/db';
 import { inserisci } from '../scrittura';
@@ -98,7 +99,7 @@ export function useCategoriePiatti(): Voce[] {
 // Fase 5c-2: servizi dei piatti del giorno (colazione, pranzo, cena…)
 export function useServizi(): Voce[] {
   const { data } = useQuery<{ id: string; nome: string }>('SELECT id, nome FROM servizi WHERE attivo = 1 ORDER BY ordine, nome');
-  return data.map((c) => ({ value: c.id, label: c.nome ?? '' }));
+  return useMemo(() => data.map((c) => ({ value: c.id, label: c.nome ?? '' })), [data]);
 }
 
 export async function creaServizio(testo: string, utenteId: string): Promise<string> {
