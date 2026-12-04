@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Chip, Group, Modal, SegmentedControl, Select, Stack, Text, TextInput, Title, Tooltip } from '@mantine/core';
+import { Alert, Badge, Button, Chip, Group, Menu, Modal, SegmentedControl, Select, Stack, Text, TextInput, Title, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
 import { useMemo, useState } from 'react';
@@ -14,6 +14,7 @@ import { ALLERGENI, nomeAllergene } from '../lib/dominio';
 import { data as formatoData, dataOra, oggiRoma } from '../lib/formato';
 import { usePreferenza } from '../lib/preferenze';
 import { useSessione } from '../lib/sessione';
+import { esportaCartelliniCsv, esportaCartelliniExcel } from '../lib/stampa/cartelliniElettronici';
 import { esportaLibroExcel, stampaLibroPdf } from '../lib/stampa/libroAllergeni';
 
 // Fase 5c — libro allergeni (decisioni del 03/12/2026, docs/piano-fase-5.md punto 4-ter).
@@ -21,7 +22,8 @@ import { esportaLibroExcel, stampaLibroPdf } from '../lib/stampa/libroAllergeni'
 // - Del giorno (5c-2): i piatti scelti per un giorno e un servizio (colazione, pranzo, cena…), con «Copia da…».
 // Griglia piatti × 14 allergeni, PDF ed Excel; lingue in più scelte da chi stampa e ricordate per utente.
 
-type Formato = 'pdf' | 'excel';
+/** libro (PDF, Excel) o file per i cartellini elettronici (CSV, Excel) */
+type Formato = 'pdf' | 'excel' | 'csv' | 'cartellini';
 
 /** Lingue del libro scelte dall'utente (di base l'inglese), nell'ordine dell'elenco delle lingue. */
 function useLingueLibro() {
@@ -204,7 +206,9 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
     try {
       const o = { titolo, sottotitolo, lingue, utente: profilo?.nome ?? '' };
       if (f === 'pdf') await stampaLibroPdf(libro, o);
-      else await esportaLibroExcel(libro, o);
+      else if (f === 'excel') await esportaLibroExcel(libro, o);
+      else if (f === 'csv') esportaCartelliniCsv(libro, lingueDb, sottotitolo);
+      else await esportaCartelliniExcel(libro, lingueDb, sottotitolo, o.utente);
     } catch (e) {
       notifications.show({ color: 'red', message: `Non è stato possibile preparare il file: ${(e as Error).message}` });
     } finally {
@@ -241,6 +245,7 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
     })),
     { chiave: 'verifica', titolo: 'Da verificare', valore: (p) => (p.daVerificare ? `Sì: ${p.motivi.join('; ')}` : ''), filtro: 'testo', nascosta: true },
     { chiave: 'cambio', titolo: 'Ultimo cambio', tipo: 'dataOra', valore: (p) => p.ultimoCambio ?? '' },
+    { chiave: 'codice', titolo: 'Codice', valore: (p) => p.codice, filtro: 'testo', nascosta: true },
   ];
 
   return (
@@ -259,6 +264,16 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
           <Group gap="xs">
             <Button size="md" onClick={() => prepara('pdf')} loading={lavoro} data-aiuto="libro.pdf">Stampa il libro (PDF)</Button>
             <Button size="md" variant="light" onClick={() => prepara('excel')} loading={lavoro} data-aiuto="libro.excel">Libro in Excel</Button>
+            <Menu position="bottom-end">
+              <Menu.Target>
+                <Button size="md" variant="light" loading={lavoro} data-aiuto="libro.cartellini">Per i cartellini elettronici</Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Label>Un piatto per riga, con il codice fisso</Menu.Label>
+                <Menu.Item onClick={() => prepara('csv')}>File CSV</Menu.Item>
+                <Menu.Item onClick={() => prepara('cartellini')}>File Excel</Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
           </Group>
         )}
       </Group>
@@ -291,8 +306,10 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
       <Modal opened={!!chiedi} onClose={() => setChiedi(null)} title="Ci sono piatti da verificare" centered>
         <Stack>
           <Text size="sm">
-            {libro.daVerificare === 1 ? '1 piatto ha' : `${libro.daVerificare} piatti hanno`} allergeni da verificare: nel libro
-            compaiono in rosso, con la scritta «da verificare» e gli allergeni noti finora.
+            {libro.daVerificare === 1 ? '1 piatto ha' : `${libro.daVerificare} piatti hanno`} allergeni da verificare:{' '}
+            {chiedi === 'csv' || chiedi === 'cartellini'
+              ? 'nel file hanno «Da verificare: Sì» e gli allergeni noti finora. Meglio controllarli prima di caricare i cartellini.'
+              : 'nel libro compaiono in rosso, con la scritta «da verificare» e gli allergeni noti finora.'}
           </Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setChiedi(null)}>Annulla</Button>

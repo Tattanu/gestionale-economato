@@ -14,10 +14,14 @@ export interface RicettaLibro {
   ordine_categoria: number | null;
   solo_semilavorato: number | null;
   modificato_il: string | null;
+  /** codice fisso del piatto (dal server) */
+  codice?: string | null;
 }
 
 export interface PiattoLibro {
   id: string;
+  /** codice fisso del piatto, per i cartellini elettronici */
+  codice: string;
   nome: string;
   /** nomi nelle altre lingue: {"en": "..."} */
   nomi: Record<string, string>;
@@ -72,6 +76,11 @@ export function piuRecente(ore: (string | null | undefined)[]): string | null {
   return meglio;
 }
 
+/** Come lo calcola il server per una ricetta nuova: vale finché il codice vero non arriva dalla sincronizzazione. */
+export function codiceProvvisorio(id: string): string {
+  return `P${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+}
+
 const confronta = (a: string, b: string) => a.localeCompare(b, 'it', { sensitivity: 'base' });
 
 /**
@@ -104,6 +113,7 @@ export function libroAllergeni(
       const a = allergeniPiatto(r.id, dati);
       return {
         id: r.id,
+        codice: r.codice || codiceProvvisorio(r.id),
         nome: r.nome,
         nomi: leggiNomi(r.nomi),
         categoria: r.categoria?.trim() || SENZA_CATEGORIA,

@@ -4,6 +4,7 @@
 // Lo chef apre il libro, vede i pallini, sceglie le lingue, stampa il PDF (dopo l'avviso dei piatti da verificare) e
 // scarica l'Excel.
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
@@ -106,4 +107,27 @@ test('lo chef apre il libro: pallini, semilavorati esclusi, piatti da verificare
     await page.getByRole('button', { name: 'Esporta lo stesso' }).click();
   })()]);
   expect(xlsx.suggestedFilename()).toMatch(/^Libro allergeni .*\.xlsx$/);
+
+  // Fase 5c-3: file per i cartellini elettronici, con il codice fisso messo dal server
+  const s = servizio();
+  const [{ codice }] = await ok(s.from('ricette').select('codice').eq('nome', piatto));
+  expect(codice).toMatch(/^P[0-9A-F]{8}$/);
+  await page.reload();
+  await expect(page.getByTestId('stato-sync')).toHaveText('Sincronizzato', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Per i cartellini elettronici' }).click();
+  const [csv] = await Promise.all([page.waitForEvent('download'), (async () => {
+    await page.getByRole('menuitem', { name: 'File CSV' }).click();
+    await page.getByRole('button', { name: 'Esporta lo stesso' }).click();
+  })()]);
+  expect(csv.suggestedFilename()).toMatch(/^Cartellini elettronici .*\.csv$/);
+  const testo = (await readFile(await csv.path(), 'utf-8')).replace(/^﻿/, '');
+  const [testa, ...righe] = testo.trim().split('\r\n');
+  expect(testa.startsWith('Codice;Categoria;Nome;Nome (inglese)')).toBe(true);
+  const celle = righe.find((r) => r.includes(piatto))!.split(';');
+  expect(celle[0]).toBe(codice);
+  const col = (nome: string) => testa.split(';').indexOf(nome);
+  expect(celle[col('Glutine')]).toBe('Sì');
+  expect(celle[col('Latte')]).toBe('Sì');
+  expect(celle[col('Uova')]).toBe('No');
+  expect(celle[col('Allergeni (inglese)')]).toBe('Gluten, Milk');
 });

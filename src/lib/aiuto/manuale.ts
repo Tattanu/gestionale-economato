@@ -1117,6 +1117,8 @@ export const CAPITOLI: Capitolo[] = [
             '**«Stampa il libro (PDF)»**: in testa «Cena di sabato 06/06/2027».',
             'Per lavorare sull’**intera giornata** scegli il servizio **«Tutto il giorno»**: il libro è diviso per servizio (colazione, poi pranzo, poi cena, ognuno con le sue categorie; un piatto servito a pranzo e a cena compare in tutte e due); «Scegli i piatti» ha una scheda per servizio, salvate insieme; «Copia da…» copia l’intera giornata, ogni servizio nel suo.',
           ] },
+          { tipo: 'p', testo: '**Cartellini elettronici**: il pulsante **«Per i cartellini elettronici»** (nel libro completo e in quello del giorno) scarica un **file CSV** o **Excel** da caricare nel programma dei cartellini, di qualsiasi marca. Una riga per piatto con: **codice** fisso del piatto, categoria, nome in italiano e in tutte le altre lingue, allergeni a parole (italiano e inglese), una colonna **Sì/No** per ognuno dei 14 allergeni, «Da verificare», data dell’ultimo cambio. Nel libro di tutto il giorno c’è anche il servizio.' },
+          { tipo: 'nota', testo: 'Il **codice** del piatto non cambia mai e una ricetta importata (es. nel ricettario dell’anno dopo) ha lo stesso codice di quella di partenza: il programma dei cartellini riconosce il piatto e lo aggiorna invece di crearne un doppione. Il collegamento automatico, senza passare dal file, arriverà quando sarà scelta la marca dei cartellini.' },
           { tipo: 'esempio', titolo: 'Menu a rotazione settimanale', testo: 'Il lunedì il menu della cena è quasi uguale a quello del lunedì prima: «Del giorno», cena di lunedì, «Copia da…» (propone già il lunedì prima), «Copia», poi «Scegli i piatti» per togliere il piatto che cambia e spuntare quello nuovo.' },
         ],
       },
@@ -1346,6 +1348,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['04/12/2026', 'File per i cartellini elettronici (CSV ed Excel) dal libro allergeni, con il codice fisso del piatto, nomi in tutte le lingue e Sì/No per ogni allergene'],
             ['04/12/2026', '«Tutto il giorno» nei piatti del giorno: libro diviso per servizio, scelta dei piatti con una scheda per servizio, copia dell’intera giornata'],
             ['04/12/2026', 'Piatti del giorno per servizio (colazione, pranzo, cena e servizi aggiunti) con «Copia da…»; libro allergeni del giorno in PDF ed Excel'],
             ['04/12/2026', 'Libro allergeni: tutti i piatti della stagione con i 14 allergeni, per categoria; stampa PDF ed Excel in italiano e inglese (o altre lingue); piatti da verificare in rosso. Nelle ricette, la spunta «Solo semilavorato»'],
@@ -1379,7 +1382,6 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Esportazione per i cartellini elettronici (Fase 5c).',
             'Cartellini del buffet da stampare, con modelli, logo e colori della struttura (Fase 5d).',
           ] },
         ],

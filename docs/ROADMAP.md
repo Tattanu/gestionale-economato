@@ -19,6 +19,7 @@ successiva. Le date sono quelle in cui la fase è stata completata.
 | 5 | Allergeni, ricette, libro allergeni, cartellini del buffet ([`piano-fase-5.md`](piano-fase-5.md)) | in corso |
 | 5a | Allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, menu per ruolo | ✅ 03/12/2026 |
 | 5b | Ricettari per struttura e stagione, ricette con semilavorati, ricettario comune e import, allergeni calcolati anche sul server con avvisi di cambio, chiusura a fine stagione | ✅ 03/12/2026 |
+| 5c | Libro allergeni completo e del giorno (griglia × 14, PDF ed Excel, più lingue), servizi e piatti del giorno con «Copia da…» e «Tutto il giorno», file per i cartellini elettronici con il codice fisso del piatto | ✅ 04/12/2026 |
 | 6 | Messa in produzione, backup, esportazione completa dei dati, guida d'uso | in programma |
 
 ## Idee per dopo (fuori dalle fasi)

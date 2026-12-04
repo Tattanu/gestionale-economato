@@ -225,6 +225,8 @@ const ricette = new Table(
     origine_id: column.text,
     // Fase 5c-1: non entra nel libro allergeni né tra i piatti del giorno
     solo_semilavorato: column.integer,
+    // Fase 5c-3: codice fisso del piatto (lo mette il server; le copie importate hanno quello della ricetta di partenza)
+    codice: column.text,
     attivo: column.integer,
     ...traccia,
   },

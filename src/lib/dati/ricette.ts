@@ -23,6 +23,7 @@ export interface RicettaRiga {
   nota_aggiunti: string | null;
   origine_id: string | null;
   solo_semilavorato: number | null;
+  codice: string | null;
   attivo: number;
   modificato_il: string;
 }

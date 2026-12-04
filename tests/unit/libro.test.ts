@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { istante, libroAllergeni, piuRecente, SENZA_CATEGORIA, unisciPerServizio, type RicettaLibro } from '../../src/lib/calcoli/libro';
 import type { DatiPiatti, Marca } from '../../src/lib/calcoli/ricette';
 import { nomeAllergeneIn } from '../../src/lib/dominio';
+import { tabellaCartellini, testoCsv } from '../../src/lib/stampa/cartelliniElettronici';
 
 // Fase 5c-1 — libro allergeni (decisioni del 03/12/2026).
 
@@ -111,5 +112,25 @@ describe('libro allergeni', () => {
     expect(g.piatti.filter((p) => p.id === 'las').map((p) => p.servizio)).toEqual(['Pranzo', 'Cena']);
     expect(g.piatti.length).toBe(5);
     expect(g.daVerificare).toBe(1);
+  });
+});
+
+describe('esportazione per i cartellini elettronici', () => {
+  it('colonne complete, Sì/No per allergene, codice fisso o provvisorio', () => {
+    const l = libroAllergeni([...ricette.slice(0, 3).map((r) => (r.id === 'las' ? { ...r, codice: 'PABCDEF12' } : r))], dati(), new Map());
+    const t = tabellaCartellini(l, [{ codice: 'en', nome: 'Inglese' }, { codice: 'de', nome: 'Tedesco' }]);
+    expect(t.intestazioni.slice(0, 7)).toEqual(['Codice', 'Categoria', 'Nome', 'Nome (inglese)', 'Nome (tedesco)', 'Allergeni', 'Allergeni (inglese)']);
+    expect(t.intestazioni).toHaveLength(7 + 14 + 2);
+    const las = t.righe.find((r) => r[2] === 'Lasagne')!;
+    expect(las.slice(0, 7)).toEqual(['PABCDEF12', 'Primi', 'Lasagne', 'Lasagna', '', 'Glutine, Uova, Latte, Sedano', 'Gluten, Eggs, Milk, Celery']);
+    expect(las[7]).toBe('Sì'); // glutine
+    expect(las[8]).toBe('No'); // crostacei
+    expect(las[21]).toBe('No'); // da verificare
+    const rag = t.righe.find((r) => r[2] === 'Ragù')!;
+    expect(rag[0]).toBe('PRAG');
+  });
+
+  it('CSV con punto e virgola e virgolette dove servono', () => {
+    expect(testoCsv({ intestazioni: ['A', 'B'], righe: [['x;y', 'di "casa"'], ['1', '2']] })).toBe('A;B\r\n"x;y";"di ""casa"""\r\n1;2\r\n');
   });
 });

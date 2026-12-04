@@ -25,6 +25,8 @@ export const COLONNE_SOLO_SERVER: Record<string, Set<string>> = {
   righe_documento: new Set(['quantita_uscita']),
   // Fase 5b: le mette il server (chiusura del ricettario)
   ricettari: new Set(['chiuso_il', 'chiuso_da']),
+  // Fase 5c-3: codice fisso del piatto
+  ricette: new Set(['codice']),
 };
 
 // Converte una riga locale (SQLite) nel formato atteso da Supabase:
