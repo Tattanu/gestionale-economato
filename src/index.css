@@ -181,3 +181,22 @@ th:last-child > .divisore-colonna {
     display: none;
   }
 }
+
+/* prototipo del menu in aree (05/12/2026): barra delle aree in basso sullo smartphone */
+.barra-aree {
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+  justify-content: space-around;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tasto-barra-aree {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.tasto-barra-aree[aria-current='page'] {
+  background: var(--mantine-primary-color-light);
+}

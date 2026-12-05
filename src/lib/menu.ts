@@ -14,6 +14,8 @@ const CONTROLLO: Ruolo[] = ['direzione', 'controllore'];
 
 export const PAGINE_PER_RUOLO: Record<string, Ruolo[]> = {
   '/': TUTTI,
+  // prototipo del menu in aree (05/12/2026): ogni area contiene solo pagine e azioni ammesse (lib/aree.ts)
+  '/area': TUTTI,
   '/report': [...GESTORI, ...CONTROLLO],
   '/consumo-reparti': [...MAGAZZINO, ...CONTROLLO],
   '/giacenze': [...MAGAZZINO, ...CONTROLLO],

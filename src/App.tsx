@@ -15,6 +15,7 @@ import { Giacenze } from './pages/magazzino/Giacenze';
 import { StoriaArticolo } from './pages/magazzino/StoriaArticolo';
 import { Presenze } from './pages/Presenze';
 import { Principale } from './pages/Principale';
+import { PaginaArea } from './pages/PaginaArea';
 import { Report } from './pages/Report';
 import { ConsumoReparti } from './pages/ConsumoReparti';
 import { Categorie } from './pages/Categorie';
@@ -108,6 +109,8 @@ export function App() {
             <Route path="/ricette/comune" element={<RicettarioComune />} />
             <Route path="/ricette/:id" element={<Ricetta />} />
           </Route>
+          {/* prototipo del menu in aree (05/12/2026): la pagina mostra solo ciò che il ruolo può fare */}
+          <Route path="/area/:id" element={<PaginaArea />} />
           <Route path="/respinti" element={<Respinti />} />
           <Route path="/manuale" element={<Manuale />} />
           <Route path="*" element={<Navigate to="/" replace />} />

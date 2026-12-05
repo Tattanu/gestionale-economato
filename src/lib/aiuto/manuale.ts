@@ -134,6 +134,14 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Il menu a sinistra',
         blocchi: [
           { tipo: 'p', testo: 'Il menu elenca tutte le pagine: Pagina principale, Report budget, Magazzino, Fatture, Listini, Giacenze, Storia articolo, Presenze, Budget e stagione, Articoli, Categorie, Reparti, Strutture, Utenti (amministratore ed economo), Registro modifiche (amministratore), Operazioni respinte, Manuale. In fondo restano sempre visibili il tuo nome, il ruolo e «Esci».' },
+          { tipo: 'p', testo: '**Menu in aree (in prova)**: in fondo al menu, «Modo di navigazione» cambia il modo di muoversi nel programma. La scelta vale su tutti i tuoi dispositivi e si può cambiare quando vuoi.' },
+          { tipo: 'elenco', voci: [
+            '**Come oggi**: una voce per pagina, come sopra.',
+            '**A · aree con tasti**: una voce per area (Oggi, Merce in entrata, Magazzino e reparti, Costi e budget, Cucina e allergeni, Impostazioni). L’area apre una pagina con in alto i tasti per fare le cose e sotto le pagine da consultare.',
+            '**B · gruppi apribili**: le stesse aree sono gruppi che si aprono nel menu e mostrano le loro pagine.',
+            'Nei modi A e B: **＋ Nuovo** in alto apre tutto quello che puoi creare, diviso per area; la **stellina ☆** accanto a una pagina la mette tra i **Preferiti** in cima al menu; sotto ci sono gli **Usati di recente** su questo dispositivo; sullo smartphone le aree sono anche nella **barra in basso** (quelle che non ci stanno sono in «Altro»).',
+            'Ogni ruolo vede solo le aree e le azioni del suo lavoro.',
+          ] },
         ],
       },
       {
@@ -1365,6 +1373,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['05/12/2026', 'Prova del menu in aree: in fondo al menu scegli «Come oggi», «A · aree con tasti» (una pagina per area con i tasti delle azioni) o «B · gruppi apribili» (aree come gruppi apribili). Nei modi A e B: tasto «＋ Nuovo» sempre in alto, preferiti con la stellina ☆, usati di recente e, sullo smartphone, la barra delle aree in basso'],
             ['05/12/2026', 'Cartellini del buffet stampati: «Stampa i cartellini» dal libro allergeni (piatti e copie, PDF con i segni di taglio); modelli con anteprima dal vivo, logo e colori del gruppo nella pagina «Modelli dei cartellini» (amministratore): un lato, a tenda o fronte e retro, allergeni con numero e nome'],
             ['04/12/2026', 'File per i cartellini elettronici (CSV ed Excel) dal libro allergeni, con il codice fisso del piatto, nomi in tutte le lingue e Sì/No per ogni allergene'],
             ['04/12/2026', '«Tutto il giorno» nei piatti del giorno: libro diviso per servizio, scelta dei piatti con una scheda per servizio, copia dell’intera giornata'],

@@ -12,6 +12,8 @@ import { Aspetto } from './Aspetto';
 import { Guida } from './Guida';
 import { RicercaGlobale } from './RicercaGlobale';
 import { StatoSincronizzazione } from './StatoSincronizzazione';
+import { BarraAree, PreferitiERecenti, SceltaModo, TastoNuovo, VociAree } from './Navigazione';
+import { useModoNavigazione, useRecenti } from '../lib/navigazione';
 
 // Regola «semplificare» (03/12/2026): ogni ruolo vede solo le voci del suo lavoro; chi vede cosa è in lib/menu.ts.
 const VOCI: { percorso: string; etichetta: string }[] = [
@@ -61,6 +63,10 @@ export function Layout() {
   }, [posizione.pathname, posizione.search, chiudiCerca]);
 
   const voci = VOCI.filter((v) => vedePagina(ruolo, v.percorso));
+  // prototipo del menu in aree (05/12/2026): «classico» = menu di prima; A e B = aree (vedi lib/navigazione.ts)
+  const [modo] = useModoNavigazione();
+  const recenti = useRecenti(posizione.pathname);
+  const aree = modo !== 'classico';
 
   const uscita = async () => {
     try {
@@ -74,7 +80,8 @@ export function Layout() {
     <AppShell
       // la barra di ricerca (20/10/2026): su schermi stretti va su una riga sua
       header={{ height: telefono ? 52 : { base: 158, sm: 112, lg: 64 }, collapsed: scrive }}
-      navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !aperto } }}
+      navbar={{ width: aree ? 270 : 240, breakpoint: 'sm', collapsed: { mobile: !aperto } }}
+      footer={{ height: 58, collapsed: !aree || !telefono || scrive }}
       padding={telefono ? 'xs' : 'md'}
     >
       <AppShell.Header px={telefono ? 'xs' : 'md'} py={telefono ? 6 : 8}>
@@ -107,6 +114,7 @@ export function Layout() {
               <ActionIcon variant="default" size="lg" onClick={apriCerca} aria-label="Cerca nel programma" data-aiuto="ricerca">
                 🔍
               </ActionIcon>
+              {aree && <TastoNuovo compatto />}
             </Group>
             <span data-aiuto="stato-sync" style={{ flexShrink: 0 }}><StatoSincronizzazione /></span>
           </Group>
@@ -140,6 +148,7 @@ export function Layout() {
             <RicercaGlobale />
           </div>
           <Group gap="xs" wrap="nowrap">
+            {aree && <TastoNuovo />}
             <Guida />
             <Aspetto />
             <span data-aiuto="stato-sync"><StatoSincronizzazione /></span>
@@ -156,6 +165,12 @@ export function Layout() {
       <AppShell.Navbar p="sm">
         {/* le voci scorrono; utente ed «Esci» restano sempre visibili in fondo, anche su schermi bassi */}
         <AppShell.Section grow component={ScrollArea} type="auto" data-testid="menu-voci">
+          {aree ? (
+            <Stack gap={2}>
+              <PreferitiERecenti recenti={recenti} telefono={telefono} onClick={close} />
+              <VociAree modo={modo as 'A' | 'B'} telefono={telefono} onClick={close} />
+            </Stack>
+          ) : (
           <Stack gap={4}>
             {voci.map((v) => (
               <NavLink
@@ -170,9 +185,11 @@ export function Layout() {
               />
             ))}
           </Stack>
+          )}
         </AppShell.Section>
         <AppShell.Section pt="sm">
           <Stack gap={4}>
+            <SceltaModo />
             <Text size="sm" fw={600} data-aiuto="utente">
               {profilo?.nome}
             </Text>
@@ -191,6 +208,12 @@ export function Layout() {
           </Stack>
         </AppShell.Section>
       </AppShell.Navbar>
+
+      {aree && telefono && (
+        <AppShell.Footer>
+          <BarraAree modo={modo as 'A' | 'B'} />
+        </AppShell.Footer>
+      )}
 
       <AppShell.Main>
         <Outlet />
