@@ -34,6 +34,8 @@ export const PAGINE_PER_RUOLO: Record<string, Ruolo[]> = {
   '/libro-allergeni': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
   '/ingredienti': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
   '/allergeni': [...GESTORI, 'chef', 'ricevimento', ...CONTROLLO],
+  // Fase 5d: modelli dei cartellini, logo e colori (decisione del 05/12/2026: solo l'amministratore)
+  '/cartellini': ['amministratore'],
   '/respinti': TUTTI,
   '/manuale': TUTTI,
 };

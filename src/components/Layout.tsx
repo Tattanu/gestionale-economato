@@ -28,6 +28,7 @@ const VOCI: { percorso: string; etichetta: string }[] = [
   { percorso: '/articoli', etichetta: 'Articoli' },
   { percorso: '/ricette', etichetta: 'Ricettario' },
   { percorso: '/libro-allergeni', etichetta: 'Libro allergeni' },
+  { percorso: '/cartellini', etichetta: 'Modelli dei cartellini' },
   { percorso: '/ingredienti', etichetta: 'Ingredienti' },
   { percorso: '/allergeni', etichetta: 'Allergeni dei prodotti' },
   { percorso: '/categorie', etichetta: 'Categorie' },

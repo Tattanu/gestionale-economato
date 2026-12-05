@@ -187,6 +187,22 @@ const piatti_del_giorno = new Table(
   { indexes: { giorno: ['struttura_id', 'data', 'servizio_id'] } },
 );
 
+// Fase 5d: modelli dei cartellini stampati e impostazioni di gruppo (logo), dell'amministratore
+const modelli_cartellino = new Table({
+  nome: column.text,
+  impostazioni: column.text,
+  ordine: column.integer,
+  attivo: column.integer,
+  ...traccia,
+});
+
+const impostazioni_gruppo = new Table({
+  chiave: column.text,
+  valore: column.text,
+  attivo: column.integer,
+  ...traccia,
+});
+
 const lingue = new Table({
   codice: column.text,
   nome: column.text,
@@ -675,6 +691,8 @@ export const AppSchema = new Schema({
   lingue,
   servizi,
   piatti_del_giorno,
+  modelli_cartellino,
+  impostazioni_gruppo,
   ricettari,
   ricette,
   righe_ricetta,

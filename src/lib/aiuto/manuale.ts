@@ -28,7 +28,7 @@ export interface Capitolo {
   sezioni: Sezione[];
 }
 
-export const AGGIORNATO_IL = '04/12/2026';
+export const AGGIORNATO_IL = '05/12/2026';
 
 export const CAPITOLI: Capitolo[] = [
   // ---------------------------------------------------------------------------------------------
@@ -183,8 +183,8 @@ export const CAPITOLI: Capitolo[] = [
             ['Controllore (controllori e manager, anche l’F&B manager)', 'Le strutture assegnate (tutte o alcune): le stesse pagine della direzione', 'Consultazione; rivede gli ingredienti creati o cambiati dallo chef («da rivedere» nella pagina principale)'],
             ['Economo', 'Le sue strutture (anche più di una) e l\'anagrafica', 'Tutto sulle sue strutture: documenti di ogni tipo (anche carico manuale), fatture e note di credito, articoli (anche a mano, e correzione della scheda), reparti, listini delle sue strutture, presenze; crea i magazzinieri delle sue strutture; controlla «da rivedere»'],
             ['Magazziniere', 'La sua struttura e l\'anagrafica: Magazzino, Fatture, Giacenze, Storia articolo, Presenze, Articoli, Consumo dei reparti', 'Spostamenti, scarichi, carichi da DDT, giacenza iniziale, fatture e note di credito (con gli articoli nuovi che ne nascono), presenze, categorie e unità di misura al volo'],
-            ['Chef', 'La sua struttura: ingredienti, allergeni dei prodotti; mai costi, fatture, listini, budget, magazzino', 'Ingredienti (e, con i prossimi aggiornamenti, ricette, libro allergeni e cartellini del buffet)'],
-            ['Ricevimento (segretario di ricevimento, assistente alla direzione…)', 'La sua struttura, senza costi: ingredienti e allergeni dei prodotti in sola lettura', 'Libro allergeni e cartellini del buffet (con i prossimi aggiornamenti)'],
+            ['Chef', 'La sua struttura: ingredienti, allergeni dei prodotti; mai costi, fatture, listini, budget, magazzino', 'Ricette e ingredienti, piatti del giorno, libro allergeni e cartellini del buffet'],
+            ['Ricevimento (segretario di ricevimento, assistente alla direzione…)', 'La sua struttura, senza costi: ingredienti e allergeni dei prodotti in sola lettura', 'Piatti del giorno, libro allergeni e cartellini del buffet; ricette solo con il permesso «Può scrivere le ricette»'],
           ] },
           { tipo: 'p', testo: 'Ogni ruolo vede nel menu e nella barra di ricerca **solo le pagine del suo lavoro**: meno voci, meno confusione. Listini, Budget e stagione, Categorie, Reparti, Strutture e Utenti sono di economo e amministratore. Dai collegamenti dentro le pagine (per esempio «Apri documento» nel Report) si possono comunque aprire i documenti che il proprio ruolo può leggere.' },
           { tipo: 'p', testo: 'Chef e ricevimento hanno un’interfaccia ridotta: vedono solo le loro pagine. I dati di costo non arrivano nemmeno sul loro dispositivo. L’economo crea magazzinieri, chef e ricevimento della sua struttura.' },
@@ -1122,6 +1122,23 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'esempio', titolo: 'Menu a rotazione settimanale', testo: 'Il lunedì il menu della cena è quasi uguale a quello del lunedì prima: «Del giorno», cena di lunedì, «Copia da…» (propone già il lunedì prima), «Copia», poi «Scegli i piatti» per togliere il piatto che cambia e spuntare quello nuovo.' },
         ],
       },
+      {
+        id: 'cartellini',
+        titolo: 'Cartellini del buffet',
+        blocchi: [
+          { tipo: 'p', testo: 'I **cartellini stampati** del buffet riportano **solo il nome del piatto e gli allergeni** (mai lotti o scadenze), nelle lingue scelte. Gli allergeni sono scritti con il **numero dell’Allegato II** in un cerchio colorato (1 glutine … 14 molluschi) e il nome accanto, ad esempio «① Glutine / Gluten». Un piatto senza allergeni porta «Nessuno dei 14 allergeni».' },
+          { tipo: 'passi', voci: [
+            'Libro allergeni (completo, del giorno o di tutto il giorno) → **«Stampa i cartellini»**.',
+            'Scegli il **modello**; se serve, cambia le lingue e i segni di taglio solo per questa stampa. L’anteprima mostra il primo piatto spuntato.',
+            'Tutti i piatti del libro sono già spuntati: **togli** quelli che non servono (o «Nessuno» e poi spunta i pochi da ristampare) e scegli le **copie** per piatto.',
+            '**«Stampa i cartellini (PDF)»**: fogli A4 con i cartellini uno accanto all’altro e i **segni di taglio** sul bordo; si taglia seguendo i segni.',
+          ] },
+          { tipo: 'attenzione', testo: 'I piatti **da verificare** partono **senza spunta**: al buffet il cliente non vede l’avviso, quindi conviene prima confermare le schede dei prodotti. Se li spunti, il programma chiede conferma prima di stampare.' },
+          { tipo: 'p', testo: '**Modelli, logo e colori** li prepara l’**amministratore** nella pagina **«Modelli dei cartellini»**, uguali per tutto il gruppo. «＋ Nuovo modello» parte da una preimpostazione: **10×5 cm** (10 per foglio, per i porta-cartellini in plexiglass), **a tenda** (alto il doppio, si piega a metà e si legge dai due lati del buffet; 4 per foglio), **fronte e retro** (seconda pagina da stampare sul retro, girando il foglio sul lato lungo) e **grande 15×10 cm**. Nell’editor si cambiano misura, lati, posizione del logo, modo di scrivere gli allergeni (numero e nome, solo numero, solo nome), carattere, lingue, bordo, riga «Per informazioni sugli allergeni rivolgersi al personale» e segni di taglio, con l’**anteprima dal vivo**: il cartellino stampato è uguale.' },
+          { tipo: 'nota', testo: 'Il nome lungo di un piatto va a capo e il carattere si rimpicciolisce da solo perché tutto stia nel cartellino. Se cambiano gli allergeni di un piatto, l’avviso «Allergeni dei piatti cambiati» ricorda di ristampare il suo cartellino: «Stampa i cartellini», «Nessuno», spunta quel piatto.' },
+          { tipo: 'esempio', titolo: 'Fronte e retro senza stampante fronte-retro', testo: 'Stampa la prima pagina, rimetti il foglio nel cassetto girato sul lato lungo e stampa la seconda: ogni retro cade dietro il suo cartellino. Se i lati non combaciano, meglio un modello «a tenda», che va con qualsiasi stampante.' },
+        ],
+      },
     ],
   },
 
@@ -1348,6 +1365,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['05/12/2026', 'Cartellini del buffet stampati: «Stampa i cartellini» dal libro allergeni (piatti e copie, PDF con i segni di taglio); modelli con anteprima dal vivo, logo e colori del gruppo nella pagina «Modelli dei cartellini» (amministratore): un lato, a tenda o fronte e retro, allergeni con numero e nome'],
             ['04/12/2026', 'File per i cartellini elettronici (CSV ed Excel) dal libro allergeni, con il codice fisso del piatto, nomi in tutte le lingue e Sì/No per ogni allergene'],
             ['04/12/2026', '«Tutto il giorno» nei piatti del giorno: libro diviso per servizio, scelta dei piatti con una scheda per servizio, copia dell’intera giornata'],
             ['04/12/2026', 'Piatti del giorno per servizio (colazione, pranzo, cena e servizi aggiunti) con «Copia da…»; libro allergeni del giorno in PDF ed Excel'],
@@ -1382,7 +1400,8 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'In arrivo',
         blocchi: [
           { tipo: 'elenco', voci: [
-            'Cartellini del buffet da stampare, con modelli, logo e colori della struttura (Fase 5d).',
+            'Collegamento automatico con i cartellini elettronici, quando sarà scelta la marca (ora si passa dal file CSV o Excel).',
+            'Costo dei piatti calcolato dalle ricette.',
           ] },
         ],
       },

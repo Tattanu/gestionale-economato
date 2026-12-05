@@ -28,6 +28,7 @@ import { Utenti } from './pages/Utenti';
 import { Allergeni } from './pages/Allergeni';
 import { Ingredienti } from './pages/Ingredienti';
 import { LibroAllergeni } from './pages/LibroAllergeni';
+import { Cartellini } from './pages/Cartellini';
 import { Ricetta } from './pages/Ricetta';
 import { Ricette } from './pages/Ricette';
 import { RicettarioComune } from './pages/RicettarioComune';
@@ -103,6 +104,7 @@ export function App() {
             {/* Fase 5b: ricettario della struttura per stagione */}
             <Route path="/ricette" element={<Ricette />} />
             <Route path="/libro-allergeni" element={<LibroAllergeni />} />
+            <Route path="/cartellini" element={<Cartellini />} />
             <Route path="/ricette/comune" element={<RicettarioComune />} />
             <Route path="/ricette/:id" element={<Ricetta />} />
           </Route>

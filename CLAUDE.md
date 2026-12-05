@@ -59,7 +59,7 @@ Leggetelo per intero prima di cominciare. Documenti collegati:
 
 | Ruolo | Legge | Scrive |
 |---|---|---|
-| Amministratore di gruppo | tutto | anagrafica articoli e categorie, strutture, utenti, tipi di budget; anche i dati di struttura; unico che rinomina o disattiva categorie, unità di misura e tipi di reparto |
+| Amministratore di gruppo | tutto | anagrafica articoli e categorie, strutture, utenti, tipi di budget; anche i dati di struttura; unico che rinomina o disattiva categorie, unità di misura e tipi di reparto; **modelli, logo e colori dei cartellini** (uguali per tutto il gruppo) |
 | Direzione | tutte le strutture; nel menu solo Report budget, Consumo dei reparti, Giacenze, Ingredienti, Allergeni dei prodotti | nulla |
 | Controllore (controllori e manager, anche l'F&B manager) | strutture assegnate dall'amministratore (tutte o alcune); stesso menu della direzione | nulla sul database; rivede gli ingredienti dello chef («da rivedere» nella pagina principale, «visto» personale) |
 | Economo | le proprie strutture (anche più di una) + anagrafica | tutto sulle proprie strutture; crea magazzinieri, chef e ricevimento delle proprie strutture; fatture, articoli nuovi dalle fatture e articoli a mano; carico manuale; reparti; **modifica la scheda degli articoli** (anagrafica di gruppo, con registro) e i listini delle proprie strutture |

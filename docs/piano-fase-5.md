@@ -1,6 +1,6 @@
 # Piano della Fase 5 — Allergeni, ricette, libro allergeni, cartellini del buffet
 
-Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette; dettaglio della 5b (ricettari) al punto 4-bis, deciso il 03/12/2026 sera. 5a (allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, migrazione 21) fatta il 03/12/2026, da provare.
+Stato: **approvato il 03/12/2026**, con le quantità facoltative nelle ricette; 5d decisa il 05/12/2026 (punto 4-quater); dettaglio della 5b (ricettari) al punto 4-bis, deciso il 03/12/2026 sera. 5a (allergeni dei prodotti, ingredienti, ruoli Chef e Ricevimento, migrazione 21) fatta il 03/12/2026, da provare.
 Fonti: `docs/prompt-originale.md` (M6), `docs/piano-fase-0.md` (modello dati), decisioni del 03/12/2026 in
 `docs/DECISIONI.md`. Elenco degli allergeni: Allegato II del Regolamento (UE) n. 1169/2011
 ([EUR-Lex](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32011R1169)).
@@ -75,6 +75,23 @@ Manuale (capitolo e Novità), ricerca, commit.
 
 Chi fa cosa: economo, chef e ricevimento (anche senza il permesso delle ricette) compilano i piatti del giorno, stampano ed
 esportano; controllore e direzione leggono e stampano.
+
+## 4-quater. Dettaglio della 5d (decisioni del 05/12/2026)
+
+| Tema | Regola |
+|---|---|
+| Chi fa cosa | **L'amministratore** crea e modifica i modelli e carica **logo e colori, unici per tutto il gruppo**. Tutti quelli che vedono il libro allergeni (economo, chef, ricevimento, controllore, direzione) **stampano** |
+| Quali piatti | Dal **libro allergeni** (completo, del giorno o di tutto il giorno) «Stampa i cartellini»: tutti i piatti già spuntati, si tolgono quelli che non servono, copie per piatto |
+| Piatti da verificare | Nella scelta partono **senza spunta**, in rosso; spuntarli chiede una conferma esplicita |
+| Lati | Nell'editor si sceglie **un lato**, **a tenda** (alto il doppio, piegato a metà, il lato dietro capovolto: si legge dai due lati del buffet) o **fronte e retro** (seconda pagina con le colonne a specchio, per stampanti fronte-retro sul lato lungo) |
+| Allergeni | **Numero dell'Allegato II in un cerchio + nome** nelle lingue scelte; nell'editor anche «solo numero» o «solo nome». Nessun allergene: «Nessuno dei 14 allergeni» |
+| Editor | Misura in mm (preimpostazione 100×50, 10 per A4; a tenda 4 per A4), logo sopra / a sinistra / nessuno, carattere (tre caratteri standard dei PDF), colori di sfondo, testo e cerchi, bordo, lingue, riga in fondo «Per informazioni sugli allergeni rivolgersi al personale», segni di taglio. **Anteprima dal vivo** con lo stesso calcolo del PDF. Alla stampa si sceglie il modello e si possono ritoccare lingue e segni di taglio |
+| Logo | Immagine PNG o JPG ridotta sul dispositivo (lato massimo 600 punti) e salvata nel database: funziona anche senza rete, non entra nel codice pubblico |
+
+Database: migrazione 28, tabelle `modelli_cartellino` (impostazioni in testo JSON) e `impostazioni_gruppo` (logo e colori,
+un id fisso per voce); lettura per tutti, scrittura solo dell'amministratore. Pagina nuova «Modelli dei cartellini»
+(solo amministratore); stampa in `src/lib/stampa/cartellini.ts`, disegno comune a PDF e anteprima in
+`src/lib/cartellini/`.
 
 ## 5. Fuori da questa fase
 

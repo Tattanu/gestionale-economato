@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { CopiaPiatti, ScegliPiatti, TUTTO_IL_GIORNO, type RigaGiorno } from '../components/PiattiDelGiorno';
 import { SelectConNuovo } from '../components/SelectConNuovo';
+import { StampaCartellini } from '../components/StampaCartellini';
 import { TabellaDati, type Colonna } from '../components/TabellaDati';
 import { libroAllergeni, unisciPerServizio, type Libro, type PiattoLibro } from '../lib/calcoli/libro';
 import { giornoSettimana, ricetteScelte } from '../lib/calcoli/piattiGiorno';
@@ -199,6 +200,7 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
   const { lingueDb, lingue, salva } = useLingueLibro();
   const [chiedi, setChiedi] = useState<Formato | null>(null);
   const [lavoro, setLavoro] = useState(false);
+  const [cartellini, setCartellini] = useState(false);
 
   const esegui = async (f: Formato) => {
     setChiedi(null);
@@ -264,6 +266,7 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
           <Group gap="xs">
             <Button size="md" onClick={() => prepara('pdf')} loading={lavoro} data-aiuto="libro.pdf">Stampa il libro (PDF)</Button>
             <Button size="md" variant="light" onClick={() => prepara('excel')} loading={lavoro} data-aiuto="libro.excel">Libro in Excel</Button>
+            <Button size="md" variant="light" onClick={() => setCartellini(true)} data-aiuto="libro.cartellini-stampati">Stampa i cartellini</Button>
             <Menu position="bottom-end">
               <Menu.Target>
                 <Button size="md" variant="light" loading={lavoro} data-aiuto="libro.cartellini">Per i cartellini elettronici</Button>
@@ -303,6 +306,7 @@ function VistaLibro({ libro, titolo, sottotitolo, idTabella, fuori }: { libro: L
         limite={500}
         vuoto="Nessun piatto."
       />
+      {cartellini && <StampaCartellini libro={libro} titolo={sottotitolo} onChiudi={() => setCartellini(false)} />}
       <Modal opened={!!chiedi} onClose={() => setChiedi(null)} title="Ci sono piatti da verificare" centered>
         <Stack>
           <Text size="sm">

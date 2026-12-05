@@ -31,6 +31,9 @@ streams:
       - SELECT * FROM lingue
       # Fase 5c-2: servizi (colazione, pranzo, cena…)
       - SELECT * FROM servizi
+      # Fase 5d: modelli dei cartellini stampati e logo del gruppo
+      - SELECT * FROM modelli_cartellino
+      - SELECT * FROM impostazioni_gruppo
 
   # Fase 5a: anagrafica con i prezzi, solo a chi vede i costi (non a chef e ricevimento).
   # utenti.ambito_costi = 'costi' o null (dal ruolo, sul server); le tabelle hanno ambito = 'costi'.
