@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
+import { apriArea, apriMenu, apriPagina, schedaPagina, vociMenu } from './menu';
 
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD || !env?.SUPABASE_SECRET_KEY, 'Serve .env.prova (vedi README)');
@@ -14,10 +15,6 @@ async function entra(pagina: Page) {
   await pagina.getByRole('textbox', { name: 'Password' }).fill(env!.PROVA_PASSWORD);
   await pagina.getByRole('button', { name: 'Accedi' }).click();
   await expect(pagina.getByTestId('stato-sync')).toHaveText('Sincronizzato', { timeout: 60_000 });
-}
-async function apriMenu(pagina: Page) {
-  const menu = pagina.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
 }
 
 test('tema scuro scelto sul dispositivo e ricordato', async ({ page }) => {
@@ -35,8 +32,7 @@ test('tema scuro scelto sul dispositivo e ricordato', async ({ page }) => {
 
 test('guida della pagina corrente, del programma e dell\'interfaccia', async ({ page }) => {
   await entra(page);
-  await apriMenu(page);
-  await page.getByTestId('menu-voci').getByRole('link', { name: 'Giacenze', exact: true }).click();
+  await apriPagina(page, 'Giacenze');
   await page.getByRole('button', { name: 'Guida' }).click();
   const guida = page.getByRole('dialog');
   await expect(guida.getByRole('heading', { name: 'Giacenze' })).toBeVisible();
@@ -48,8 +44,7 @@ test('guida della pagina corrente, del programma e dell\'interfaccia', async ({ 
 
 test('suggerimento approfondito dopo 3 secondi fermi (mouse e dito)', async ({ page }) => {
   await entra(page);
-  await apriMenu(page);
-  await page.getByTestId('menu-voci').getByRole('link', { name: 'Giacenze', exact: true }).click();
+  await apriPagina(page, 'Giacenze');
   await expect(page.getByRole('heading', { name: /^Giacenze/ })).toBeVisible();
   const excel = page.getByRole('button', { name: 'Excel' });
   await excel.hover();
@@ -81,8 +76,7 @@ test('suggerimento approfondito dopo 3 secondi fermi (mouse e dito)', async ({ p
 test('documento salvato: si aggiungono articoli sulla sua pagina, con avviso e barra Salva', async ({ page }) => {
   const s = createClient(env!.SUPABASE_URL, env!.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
   await entra(page);
-  await apriMenu(page);
-  await page.getByTestId('menu-voci').getByRole('link', { name: 'Magazzino', exact: true }).click();
+  await apriPagina(page, 'Documenti di magazzino');
   await page.getByRole('combobox', { name: 'Tipo' }).click();
   await page.getByRole('option', { name: 'Spostamento' }).click();
   const riga = page.locator('tbody tr').filter({ hasText: 'Spostamento' }).filter({ hasNotText: 'annullato' }).first();
@@ -113,8 +107,7 @@ test('Report e Magazzino si aprono sulla stagione intera fino a oggi', async ({ 
   const dal = await page.getByRole('textbox', { name: 'Dal', exact: true }).inputValue();
   const al = await page.getByRole('textbox', { name: 'Al', exact: true }).inputValue();
   expect(dal < al).toBe(true);
-  await apriMenu(page);
-  await page.getByTestId('menu-voci').getByRole('link', { name: 'Magazzino', exact: true }).click();
+  await apriPagina(page, 'Documenti di magazzino');
   await expect(page.getByRole('textbox', { name: 'Dal', exact: true })).toHaveValue(dal);
   await expect(page.getByRole('textbox', { name: 'Al', exact: true })).toHaveValue(al);
 });
@@ -124,24 +117,26 @@ test('su uno schermo basso «Esci» resta visibile e le voci del menu scorrono',
   await page.setViewportSize({ width: 1280, height: 420 });
   await apriMenu(page);
   await expect(page.getByRole('button', { name: 'Esci' })).toBeInViewport();
-  const ultimaVoce = page.getByTestId('menu-voci').getByRole('link', { name: 'Operazioni respinte', exact: true });
+  const ultimaVoce = vociMenu(page).getByRole('link', { name: '📖 Manuale' });
   await ultimaVoce.scrollIntoViewIfNeeded();
   await expect(ultimaVoce).toBeInViewport();
   await expect(page.getByRole('button', { name: 'Esci' })).toBeInViewport();
 });
 
-test('suggerimento approfondito sulle voci del menu a sinistra', async ({ page }) => {
+test('suggerimento approfondito sulle voci del menu e sulle pagine dell’area', async ({ page }) => {
   await entra(page);
   await apriMenu(page);
-  await page.getByTestId('menu-voci').getByRole('link', { name: 'Storia articolo', exact: true }).hover();
+  await vociMenu(page).getByRole('link', { name: /Magazzino e reparti/ }).hover();
+  await expect(page.getByTestId('aiuto-approfondito')).toContainText('Esce o si conta merce', { timeout: 4500 });
+  await apriArea(page, 'Magazzino e reparti');
+  await schedaPagina(page, 'Storia articolo').hover();
   await expect(page.getByTestId('aiuto-approfondito')).toContainText('Tutti i movimenti di un articolo', { timeout: 4500 });
 });
 
 test('togliere una riga dopo averne svuotato la quantità: annullata senza essere respinta', async ({ page }) => {
   const s = createClient(env!.SUPABASE_URL, env!.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
   await entra(page);
-  await apriMenu(page);
-  await page.getByTestId('menu-voci').getByRole('link', { name: 'Magazzino', exact: true }).click();
+  await apriPagina(page, 'Documenti di magazzino');
   const riga = page.locator('tbody tr').filter({ hasText: 'Spostamento' }).filter({ hasNotText: 'annullato' }).first();
   await expect(riga).toBeVisible();
   await page.waitForTimeout(500);

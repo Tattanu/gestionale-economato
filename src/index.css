@@ -166,7 +166,7 @@ th:last-child > .divisore-colonna {
   /* barra di salvataggio in fondo: più bassa, pulsanti normali */
   .barra-salva {
     padding: 6px 8px !important;
-    bottom: 4px !important;
+    bottom: calc(var(--app-shell-footer-offset, 0rem) + 4px) !important;
   }
   .barra-salva .mantine-Text-root {
     font-size: var(--mantine-font-size-sm) !important;

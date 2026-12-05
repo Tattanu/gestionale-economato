@@ -14,7 +14,7 @@ export interface Guida {
 
 export const GUIDA_PAGINE: Record<string, Guida> = {
   principale: {
-    titolo: 'Pagina principale',
+    titolo: 'Oggi (pagina principale)',
     intro: 'Si apre dopo ogni accesso: mostra cosa c\'è da fare oggi e porta con un tocco al lavoro di tutti i giorni. È diversa per ogni ruolo.',
     sezioni: [
       { titolo: 'Da fare', punti: [
@@ -26,13 +26,19 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
         '«Avvio della stagione»: stagione e budget, reparti, giacenza iniziale, presenze, prime uscite. Ogni passo si spunta da solo quando i dati ci sono; «Vai» porta al passo da fare.',
       ] },
       { titolo: 'Maxi tasti', punti: [
-        'Raggruppati per area: uscite dal magazzino, merce in entrata, presenze, controllo merce, report, gestione. I tasti blu pieni creano qualcosa di nuovo o hanno qualcosa in sospeso.',
-        'Il magazziniere trova tutto quello che serve per lavorare anche senza l\'economo: spostamenti, scarichi, resi al fornitore, distruzioni, fatture, giacenza iniziale, presenze.',
+        'Raggruppati per area: uscite dal magazzino, merce in entrata, presenze, controllo merce, budget e report, gestione. I tasti blu pieni creano qualcosa di nuovo o hanno qualcosa in sospeso.',
+        'Il magazziniere trova tutto quello che serve per lavorare anche senza l\'economo: spostamenti, scarichi, resi dai reparti e al fornitore, distruzioni, inventari, fatture, carichi da DDT, giacenza iniziale, presenze.',
       ] },
       { titolo: 'Economo', punti: [
         '«Le tue strutture»: se segui più strutture, un riquadro per ognuna con gli avvisi aperti e il costo pasto di ieri; «Lavora su questa» la sceglie.',
-        '«Da rivedere»: quello che i magazzinieri hanno fatto in autonomia (giacenze iniziali, fatture caricate, presenze, resi, distruzioni, note di credito, articoli, categorie, unità e motivi nuovi) dall\'ultimo «Segna tutto come visto». Non blocca nulla: serve a controllare.',
+        '«Da rivedere»: quello che magazzinieri e chef hanno fatto in autonomia (giacenze iniziali, fatture caricate, presenze, resi, distruzioni, note di credito, articoli, categorie, unità e motivi nuovi, ingredienti dello chef) dall\'ultimo «Segna tutto come visto». Non blocca nulla: serve a controllare.',
         'Costo pasto di ieri e della stagione fino a ieri, con il collegamento al Report.',
+      ] },
+      { titolo: 'Altri riquadri', punti: [
+        'Durante la pre-apertura: la scheda del forfait (speso, residuo, disponibile al giorno, proiezione).',
+        '«Allergeni dei piatti cambiati»: il piatto, cosa è cambiato e perché; ognuno segna «Visto» per sé.',
+        'Il controllore (anche l’F&B manager) ha un suo «Da rivedere» con i soli ingredienti dello chef.',
+        'Chef e ricevimento hanno una pagina propria, senza costi: Ricettario, Libro allergeni, Ingredienti e Allergeni dei prodotti.',
       ] },
     ],
   },
@@ -58,7 +64,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
         'Giorni da controllare: presenze senza trasferimenti, trasferimenti senza presenze, giorni fuori stagione.',
       ] },
       { titolo: 'Dal dato ai documenti', punti: [
-        'Accanto ai riquadri e su ogni riga delle tabelle c\'è «Vedi»: apre l\'elenco Magazzino con periodo e filtri già impostati, cioè solo i documenti che hanno prodotto quel dato.',
+        'Accanto ai riquadri e su ogni riga delle tabelle c\'è «Vedi»: apre i «Documenti di magazzino» con periodo e filtri già impostati, cioè solo i documenti che hanno prodotto quel dato.',
         'Esempio: «Vedi i documenti da attribuire» elenca gli spostamenti con righe senza destinazione. Apri un documento, scegli la destinazione, «Salva modifiche», poi «Indietro»: l\'elenco si aggiorna e quel documento sparisce.',
         'Nell\'elenco filtrato la colonna «Valore righe trovate» sommata in fondo è il dato del report.',
         'Nella vista di gruppo i pulsanti non compaiono: l\'elenco documenti è di una struttura alla volta.',
@@ -66,13 +72,13 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
     ],
   },
   magazzino: {
-    titolo: 'Magazzino · documenti',
-    intro: 'Tutti i movimenti del magazzino centrale: spostamenti ai reparti, scarichi di materiale di consumo, carichi manuali e giacenze iniziali.',
+    titolo: 'Documenti di magazzino',
+    intro: 'Tutti i movimenti del magazzino centrale: spostamenti, scarichi, carichi, resi, distruzioni e inventari. I documenti nuovi si creano anche con «＋ Nuovo» in alto, da qualsiasi pagina.',
     sezioni: [
       { titolo: 'Creare un documento', punti: [
         'Nuovo spostamento: la merce esce dal magazzino centrale verso un reparto ed è consumata quel giorno, sul budget della destinazione.',
         'Scarico materiale di consumo: uscita diretta sul budget materiale di consumo, senza passare dai reparti.',
-        'Carico manuale e Giacenza iniziale (solo economo e amministratore): fanno entrare merce con il suo costo.',
+        'Giacenza iniziale (magazziniere ed economo) e Carico manuale (solo economo e amministratore): fanno entrare merce con il suo costo.',
         'Carico da DDT (magazziniere ed economo): merce arrivata con il documento di trasporto prima della fattura. Fornitore (anche nuovo, con la partita IVA), numero e data del DDT; il prezzo è facoltativo: senza prezzo vale l\'ultimo costo noto, come valore provvisorio. Un prodotto mai visto: «＋ Articolo nuovo dal DDT».',
         'Quando arriva la fattura il DDT si abbina dalla pagina della fattura e prende quantità e prezzi della fattura; lo speso dei giorni passati si ricalcola. Se la fattura non arriva entro la fine del mese successivo, la pagina principale lo segnala.',
         'DDT di reso (magazziniere ed economo): merce restituita al fornitore. Indica il fornitore e, se la conosci, la fattura d\'acquisto: escono prima i lotti di quella fattura, al loro costo. Il valore del reso è proposto dal costo e si può cambiare; i dati di trasporto sono tutti facoltativi.',
@@ -187,7 +193,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
   },
   articoli: {
     titolo: 'Articoli',
-    intro: 'Anagrafica unica per tutto il gruppo. Gli articoli nascono soprattutto dalle fatture; da questa pagina li scrive l\'amministratore.',
+    intro: 'Anagrafica unica per tutto il gruppo. Gli articoli nascono soprattutto dalle fatture e dai DDT; a mano li creano economo e amministratore («＋ Nuovo articolo»).',
     sezioni: [
       { titolo: 'Uso', punti: [
         'Tocca un articolo e scegli: «Storia dei movimenti» oppure «Scheda articolo» (i suoi dati; li correggono economo e amministratore). Lo stesso vale toccando un articolo in Categorie, Giacenze e Listini. Un articolo non si cancella: si disattiva.',
@@ -300,7 +306,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
     titolo: 'Utenti',
     intro: 'Le persone che usano il programma, con ruolo e strutture visibili. Serve la connessione internet.',
     sezioni: [{ titolo: 'Uso', punti: [
-      'L\'amministratore crea tutti gli utenti; l\'economo solo i magazzinieri della propria struttura.',
+      'L\'amministratore crea tutti gli utenti; l\'economo magazzinieri, chef e ricevimento delle proprie strutture (al ricevimento può dare il permesso «Può scrivere le ricette»).',
       'Un utente non si cancella: si disattiva.',
     ] }],
   },
@@ -340,7 +346,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       { titolo: 'Segnare gli allergeni', punti: [
         '«Da verificare»: prodotti che nessuno ha ancora controllato. Non vuol dire «senza allergeni».',
         'Tocca il prodotto, tocca gli allergeni presenti (comprese le tracce: «può contenere tracce» vale come «contiene») e premi «Salva e conferma». Se non ce n’è nessuno, salva senza toccare nulla.',
-        'Li segnano l’economo e l’amministratore; lo chef li legge.',
+        'Li segnano l’economo e l’amministratore; chef, ricevimento, controllori e direzione li leggono.',
       ] },
     ],
   },
@@ -429,6 +435,16 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       ] },
     ],
   },
+  area: {
+    titolo: 'Pagina dell’area',
+    intro: 'Un’area raccoglie tutto quello che serve per un compito (es. Merce in entrata). Vedi solo quello che il tuo ruolo può fare.',
+    sezioni: [{ titolo: 'Uso', punti: [
+      '«Cosa vuoi fare»: i tasti per creare (documenti, ricette, presenze…). Un tocco e sei nella pagina giusta.',
+      '«Da consultare»: le pagine dell’area, con una riga che dice a cosa servono.',
+      'La stellina ☆ mette una pagina tra i Preferiti, in cima al menu; un altro tocco la toglie.',
+      'Le stesse azioni sono anche in «＋ Nuovo», in alto, da qualsiasi pagina.',
+    ] }],
+  },
   respinti: {
     titolo: 'Operazioni respinte',
     intro: 'Operazioni fatte su questo dispositivo che il server non ha accettato (es. permesso mancante, codice doppio). Non sono perse.',
@@ -438,6 +454,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
 
 export function chiavePagina(percorso: string): string {
   if (percorso === '/') return 'principale';
+  if (percorso.startsWith('/area/')) return 'area';
   if (percorso.startsWith('/magazzino/')) return 'documento';
   if (percorso.startsWith('/fatture/')) return 'fattura';
   if (percorso === '/ricette/comune') return 'ricettario-comune';
@@ -449,20 +466,26 @@ export function chiavePagina(percorso: string): string {
 
 export const GUIDA_PROGRAMMA: Guida = {
   titolo: 'Il programma',
-  intro: 'Gestionale di economato per le strutture del gruppo: magazzino centrale, spostamenti ai reparti, presenze, budget e report.',
+  intro: 'Gestionale di economato per le strutture del gruppo: magazzino centrale, spostamenti ai reparti, presenze, budget e report, allergeni e ricette.',
   sezioni: [
     { titolo: 'Il percorso della merce', punti: [
-      'La merce entra nel magazzino centrale (giacenza iniziale, carico manuale e, dalla Fase 3, fatture). Ogni carico crea un lotto con il suo costo.',
+      'La merce entra nel magazzino centrale con le fatture, i DDT, la giacenza iniziale o un carico manuale. Ogni carico crea un lotto con il suo costo.',
       'Esce verso i reparti solo con il documento di spostamento: la merce trasferita è consumata quel giorno, al valore FIFO/FEFO, sul budget della destinazione.',
       'Il materiale di consumo va direttamente sul suo budget e non entra mai nel costo pasto.',
+      'Escono senza essere consumo dei reparti il reso al fornitore, la distruzione e gli ammanchi dell\'inventario (sulle perdite); il reso dal reparto riporta merce al magazzino.',
     ] },
     { titolo: 'Budget', punti: [
       'Ogni voce ha un importo per presenza fissato a inizio stagione. Budget del giorno = presenze della base × importo.',
       'Costo pasto del giorno = budget colazione + pranzo + cena. Le medie sono sempre ponderate.',
     ] },
     { titolo: 'Ruoli', punti: [
-      'Amministratore: anagrafica, strutture, utenti, budget. Direzione: legge tutto. Controllore: legge le strutture assegnate.',
+      'Amministratore: anagrafica, strutture, utenti, budget, modelli dei cartellini. Direzione e controllori: consultano report, giacenze, ricettario e allergeni (i controllori delle strutture assegnate).',
       'Economo: tutto sulla propria struttura (anche più strutture). Magazziniere: movimenti di magazzino, fatture, giacenza iniziale e presenze: deve potersela cavare anche senza l\'economo.',
+      'Chef: ricette, ingredienti, piatti del giorno, libro allergeni e cartellini, senza dati di costo. Ricevimento: libro allergeni, piatti del giorno e cartellini; ricette solo con il permesso.',
+    ] },
+    { titolo: 'Cucina e allergeni', punti: [
+      'Ogni prodotto ha i suoi 14 allergeni dalla scheda tecnica; gli ingredienti raccolgono i prodotti equivalenti; le ricette prendono gli allergeni dalle marche in magazzino.',
+      'Dal ricettario nascono il libro allergeni (completo o del giorno) e i cartellini del buffet; se gli allergeni di un piatto cambiano, la pagina principale lo avvisa.',
     ] },
     { titolo: 'Anche senza rete', punti: [
       'Si lavora anche offline: i dati restano sul dispositivo e partono da soli quando torna la rete. In alto a destra lo stato (Sincronizzato, Senza rete, operazioni in attesa).',
@@ -477,7 +500,8 @@ export const GUIDA_INTERFACCIA: Guida = {
   intro: 'Le stesse regole valgono in tutte le pagine.',
   sezioni: [
     { titolo: 'Muoversi', punti: [
-      'Menu a sinistra (sul tablet in verticale si apre con ☰). «← Indietro» in alto torna alla pagina precedente.',
+      'Menu a sinistra, diviso in aree per compito (sul tablet in verticale e sul telefono si apre con ☰): ogni area apre una pagina con i tasti delle azioni e le pagine da consultare. «← Indietro» in alto torna alla pagina precedente.',
+      '«＋ Nuovo» in alto: tutto quello che puoi creare, diviso per area. La stellina ☆ mette una pagina tra i Preferiti, in cima al menu; sotto ci sono gli Usati di recente. Sullo smartphone le aree sono anche nella barra in basso.',
       'In alto si sceglie la struttura su cui lavorare. Il pulsante «? Guida» apre questa guida, con la spiegazione della pagina in cui sei.',
       'Barra di ricerca in alto (anche con Ctrl+K): scrivi cosa vuoi fare o cosa cerchi. Trova le funzioni (es. «ddt», «spostamento», «nota di credito»), le pagine, le spiegazioni della Guida e i dati della struttura: articoli, fatture, documenti e DDT (anche per numero), reparti, categorie, listini. Frecce per scegliere, Invio per aprire, Esc per chiudere.',
     ] },
@@ -494,7 +518,7 @@ export const GUIDA_INTERFACCIA: Guida = {
       'Tutto resta salvato sul tuo account, su qualsiasi dispositivo; gli altri utenti non lo vedono. «Ripristina come in origine» torna alla disposizione standard.',
     ] },
     { titolo: 'Colori', punti: [
-      'Verde pieno: salvare. Colore principale: creare qualcosa di nuovo. Rosso: annullare o disattivare, valori negativi, sopra budget. Arancione: avvisi e modifiche non salvate. Azzurro: dove si inserisce (es. Aggiungi articoli).',
+      'Verde pieno: salvare. Colore principale: creare qualcosa di nuovo. Rosso: annullare o disattivare, valori negativi, sopra budget. Arancione: avvisi e modifiche non salvate. Azzurro: dove si inserisce (es. Aggiungi articoli). Viola: filtri e collegamenti «Vedi».',
       'Le informazioni importanti sono sempre scritte anche a parole: si leggono anche in stampa in bianco e nero.',
     ] },
     { titolo: 'Suggerimenti', punti: [
@@ -507,7 +531,7 @@ export const GUIDA_INTERFACCIA: Guida = {
       'Categorie e unità: amministratore, economo e magazziniere. Reparti e tipi di reparto: amministratore ed economo. La voce vale subito per tutte le strutture; la rinomina o disattiva solo l\'amministratore.',
     ] },
     { titolo: 'Aspetto', punti: [
-      'Pulsante «Aspetto» in alto a destra, accanto alla Guida: Chiara, Scura o Automatica (segue l\'impostazione del dispositivo). La scelta resta su quel dispositivo.',
+      'Pulsante «Aspetto» in alto a destra, accanto alla Guida (sullo smartphone nel menu ☰): Chiara, Scura o Automatica (segue l\'impostazione del dispositivo). La scelta resta su quel dispositivo.',
     ] },
   ],
 };
@@ -577,8 +601,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'preferito': { titolo: 'Preferiti', testo: 'La stellina aggiunge la pagina ai tuoi preferiti, in cima al menu; un altro tocco la toglie. I preferiti ti seguono su ogni tuo dispositivo.' },
   'preferiti': { titolo: 'Preferiti', testo: 'Le pagine che hai segnato con la stellina ☆.' },
   'recenti': { titolo: 'Usati di recente', testo: 'Le ultime pagine aperte su questo dispositivo.' },
-  'modo-navigazione': { titolo: 'Modo di navigazione (prova)', testo: '«Come oggi»: una voce per pagina. «A · aree con tasti»: una voce per area, che apre una pagina con i tasti delle azioni e le pagine da consultare. «B · gruppi apribili»: le aree sono gruppi che si aprono nel menu. Scegli quello che ti fa lavorare più veloce: la scelta vale su tutti i tuoi dispositivi.' },
-  'barra-aree': { titolo: 'Barra delle aree', testo: 'Sullo smartphone, le aree del tuo lavoro a portata di pollice. Nel modo A apre la pagina dell’area, nel modo B l’elenco delle sue pagine. Quelle che non ci stanno sono in «Altro».' },
+  'barra-aree': { titolo: 'Barra delle aree', testo: 'Sullo smartphone, le aree del tuo lavoro a portata di pollice: un tocco apre la pagina dell’area. Quelle che non ci stanno sono in «Altro».' },
   'pagina-area': { titolo: 'Pagina dell’area', testo: 'In alto i tasti per fare le cose dell’area, sotto le pagine da consultare. Vedi solo quello che il tuo ruolo può fare.' },
   'area.entrata': { titolo: 'Merce in entrata', testo: 'È arrivata merce o una fattura: importa e carica fatture, DDT, note di credito, reso al fornitore, listini.' },
   'area.magazzino': { titolo: 'Magazzino e reparti', testo: 'Esce o si conta merce: spostamenti, scarichi, resi dai reparti, distruzioni, inventari, giacenze.' },
@@ -621,7 +644,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'budget.importi': { titolo: 'Importi unitari', testo: 'Euro per presenza di ogni voce di budget, fissati a inizio stagione e invariati in stagione. Li inserisce l\'amministratore.' },
 
   // menu a sinistra
-  'menu.principale': { titolo: 'Pagina principale', testo: 'Cosa c\'è da fare oggi, i percorsi a passi e i maxi tasti del lavoro di tutti i giorni. Si apre dopo ogni accesso.' },
+  'menu.principale': { titolo: 'Oggi (pagina principale)', testo: 'Cosa c\'è da fare oggi, i percorsi a passi e i maxi tasti del lavoro di tutti i giorni. Si apre dopo ogni accesso.' },
   'principale.riepilogo': { titolo: 'Le tue strutture', testo: 'Un riquadro per ogni struttura che segui: avvisi aperti e costo pasto di ieri. «Lavora su questa» la sceglie per tutte le pagine.' },
   'principale.avvisi': { titolo: 'Da fare', testo: 'Compaiono solo quando c\'è qualcosa da sistemare nella struttura scelta. Il pulsante di ogni avviso porta dove si risolve.' },
   'allergeni.vista': { titolo: 'Quali prodotti', testo: 'Da verificare: prodotti senza controllo della scheda tecnica. Verificati: già controllati. Tutti: l’elenco completo dei prodotti alimentari (il materiale di consumo non ha allergeni).' },
@@ -682,13 +705,13 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'principale.ingredienti': { titolo: 'Ingredienti', testo: 'Gruppi di prodotti equivalenti con i loro allergeni.' },
   'principale.allergeni': { titolo: 'Allergeni dei prodotti', testo: 'Allergeni di ogni prodotto dalla scheda tecnica; quelli da verificare li controlla l’economo.' },
   aggiornamento: { titolo: 'Versione nuova del programma', testo: 'Il programma controlla da solo se c\'è una versione nuova: all\'apertura, ogni 30 minuti e quando torni sull\'app. Se la trova compare questo avviso: salva il lavoro in corso e tocca «Aggiorna ora» (l\'app si ricarica in pochi secondi, i dati salvati restano). «Più tardi» lo nasconde per mezz\'ora; la versione nuova si installa comunque alla prossima apertura dell\'app.' },
-  'principale.rivedere': { titolo: 'Da rivedere', testo: 'Per il controllore (anche l\'F&B manager): solo gli ingredienti creati o cambiati dallo chef, da controllare con i prodotti collegati. Per l\'economo: quello che i magazzinieri hanno fatto in autonomia dall\'ultima volta che hai segnato «visto»: giacenze iniziali, fatture caricate, presenze, articoli, categorie e unità nuove; dal 03/12/2026 anche gli ingredienti creati o cambiati dallo chef. Il lavoro vale già: qui lo controlli. Ogni riga dice cosa è cambiato (per le presenze giorno e numeri); toccandola si apre la pagina con quell\'elemento evidenziato per qualche secondo.' },
+  'principale.rivedere': { titolo: 'Da rivedere', testo: 'Per il controllore (anche l\'F&B manager): solo gli ingredienti creati o cambiati dallo chef, da controllare con i prodotti collegati. Per l\'economo: quello che magazzinieri e chef hanno fatto in autonomia dall\'ultima volta che hai segnato «visto»: giacenze iniziali, fatture caricate, presenze, resi, distruzioni, note di credito, articoli, categorie, unità e motivi nuovi, ingredienti creati o cambiati dallo chef. Il lavoro vale già: qui lo controlli. Ogni riga dice cosa è cambiato (per le presenze giorno e numeri); toccandola si apre la pagina con quell\'elemento evidenziato per qualche secondo.' },
   'principale.rivedere-voce': { titolo: 'Visto', testo: 'Toglie dall\'elenco solo questa voce. Se il magazziniere modifica di nuovo lo stesso dato, la voce ricompare.' },
   'principale.report': { titolo: 'Costo pasto', testo: 'Speso contro budget del costo pasto (colazione + pranzo + cena) di ieri e della stagione fino a ieri. Il dettaglio è nel Report.' },
   'principale.percorso-fatture': { titolo: 'Caricare le fatture', testo: 'Per ogni fattura da caricare: 1 importata, 2 articoli abbinati (quante righe mancano), 3 carico in magazzino. «Continua» apre la fattura al punto giusto.' },
   'principale.percorso-avvio': { titolo: 'Avvio della stagione', testo: 'I passi per partire con la stagione. Si spuntano da soli quando i dati ci sono; i passi che spettano ad altri ruoli lo dicono tra parentesi.' },
   'principale.area-uscite': { titolo: 'Uscite dal magazzino', testo: 'Lo spostamento è l\'unico modo per far uscire merce verso i reparti; lo scarico porta il materiale di consumo direttamente sul suo budget.' },
-  'principale.area-entrata': { titolo: 'Merce in entrata', testo: 'Fatture da importare e caricare, giacenza iniziale di inizio stagione e (per l\'economo) carico manuale.' },
+  'principale.area-entrata': { titolo: 'Merce in entrata', testo: 'Fatture da importare e caricare, carichi da DDT, giacenza iniziale di inizio stagione, (per l\'economo) carico manuale e listini.' },
   'principale.spostamento': { titolo: 'Nuovo spostamento', testo: 'Merce dal magazzino centrale a un reparto: è consumata nel giorno dello spostamento, sul budget della destinazione.' },
   'principale.scarico': { titolo: 'Scarico materiale di consumo', testo: 'Materiale di consumo dal magazzino centrale direttamente sul suo budget, senza passare dai reparti.' },
   'principale.fatture': { titolo: 'Fatture', testo: 'Importa le fatture elettroniche e caricale in magazzino. Il numero arancione dice quante sono ancora da caricare.' },
@@ -696,7 +719,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'principale.carico-manuale': { titolo: 'Carico manuale', testo: 'Merce entrata senza fattura da importare (solo economo).' },
   'principale.presenze': { titolo: 'Presenze del giorno', testo: 'Inserisci o importa le presenze: sono la base del budget. Il numero arancione dice quanti giorni mancano.' },
   'menu.report': { titolo: 'Report budget', testo: 'Speso contro budget per ogni voce e per il costo pasto, con medie ponderate, progressivi, proiezione a fine stagione, dove va lo speso e giorni da controllare. Si apre sulla stagione intera.' },
-  'menu.magazzino': { titolo: 'Magazzino', testo: 'Elenco dei documenti di magazzino (spostamenti, scarichi, carichi, giacenze iniziali) e creazione di nuovi documenti. Qui si cerca anche dentro il contenuto dei documenti.' },
+  'menu.magazzino': { titolo: 'Documenti di magazzino', testo: 'Elenco di tutti i documenti di magazzino (spostamenti, scarichi, carichi, resi, distruzioni, inventari) e creazione di nuovi documenti. Qui si cerca anche dentro il contenuto dei documenti.' },
   'documento.stampa': { titolo: 'Stampa documento (PDF)', testo: 'Crea il PDF completo del documento salvato: in testa i dati societari della struttura, poi tutte le righe, i totali, i riepiloghi (IVA o per destinazione), le note e gli spazi per le firme. Per spostamenti e scarichi scegli se stampare i valori in euro (copia per l\'ufficio) o no (copia per il reparto). Funziona anche senza rete.' },
   'strutture.societa': { titolo: 'Dati societari', testo: 'La società a cui appartiene la struttura: compare in testa a ogni documento stampato (spostamenti, carichi, fatture, DDT di reso). Se le strutture sono di società diverse, ognuna ha i suoi dati.' },
   'articolo.storia': { titolo: 'Storia dei movimenti', testo: 'Entrate, uscite e giacenza progressiva dell\'articolo nella struttura scelta, con i riepiloghi per reparto e destinazione.' },
@@ -736,6 +759,12 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'menu.strutture': { titolo: 'Strutture', testo: 'Le strutture del gruppo che puoi vedere e le loro impostazioni (materiale di consumo, soglia prezzo).' },
   'menu.utenti': { titolo: 'Utenti', testo: 'Le persone che usano il programma, con ruolo e strutture. Serve la connessione internet.' },
   'menu.registro': { titolo: 'Registro modifiche', testo: 'Chi ha cambiato cosa e quando, con il valore prima e dopo. Evidenzia i conflitti tra modifiche fatte senza rete.' },
+  'menu.consumo-reparti': { titolo: 'Consumo dei reparti', testo: 'Consumo reale di ogni reparto nel periodo (inventario iniziale + trasferito − resi − inventario finale), accanto al trasferito che va nel budget. Solo informativo.' },
+  'menu.ricette': { titolo: 'Ricettario', testo: 'Le ricette della struttura per stagione, con gli allergeni di ogni piatto calcolati dalle marche in magazzino; da qui anche il ricettario comune e «Importa ricette».' },
+  'menu.libro-allergeni': { titolo: 'Libro allergeni', testo: 'Tutti i piatti con i 14 allergeni, completo o del giorno (per servizio), in PDF ed Excel e in più lingue; da qui si stampano i cartellini del buffet e il file per quelli elettronici.' },
+  'menu.ingredienti': { titolo: 'Ingredienti', testo: 'Gruppi di prodotti equivalenti di marche diverse (es. «Panna da cucina»), con gli allergeni di tutti i loro prodotti. Le ricette usano gli ingredienti.' },
+  'menu.allergeni': { titolo: 'Allergeni dei prodotti', testo: 'I 14 allergeni di ogni prodotto alimentare, dalla scheda tecnica del fornitore. Si apre sui prodotti ancora da verificare.' },
+  'menu.cartellini': { titolo: 'Modelli dei cartellini', testo: 'Modelli dei cartellini stampati del buffet, logo e colori del gruppo, con l’anteprima dal vivo. Solo l’amministratore.' },
   'menu.respinti': { titolo: 'Operazioni respinte', testo: 'Operazioni fatte su questo dispositivo che il server non ha accettato: non sono perse, sono qui da ricontrollare.' },
   respinte: { titolo: 'Operazioni respinte', testo: 'Il server non ha accettato alcune operazioni fatte su questo dispositivo (es. permesso mancante, codice doppio). Non sono perse: tocca per vedere quali sono, perché sono state respinte e aprire il documento da correggere.' },
   ricollega: { titolo: 'Ricollega', testo: 'C\'è la rete ma il collegamento con il server si è interrotto: ricarica la pagina e lo riapre. I dati salvati sul dispositivo non si perdono e partono appena il collegamento torna.' },
@@ -755,7 +784,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'report.dove': { titolo: 'Dove va lo speso', testo: 'Lo speso del periodo (esclusa la vendita diretta) diviso per reparto, per categoria e per articolo. Utile per capire cosa pesa di più.' },
   'report.anomalie': { titolo: 'Giorni da controllare', testo: 'Giorni con presenze ma senza trasferimenti, con trasferimenti ma senza presenze, o fuori dalle date di stagione: spesso è un dato mancante o una data sbagliata.' },
 
-  'report.vedi-documenti': { titolo: 'Vedi i documenti', testo: 'Apre l\'elenco Magazzino con periodo e filtri già impostati: solo i documenti che hanno prodotto questo dato. La colonna «Valore righe trovate» sommata in fondo corrisponde al dato del report. Apri un documento per correggerlo; con «Indietro» torni all\'elenco filtrato.' },
+  'report.vedi-documenti': { titolo: 'Vedi i documenti', testo: 'Apre i «Documenti di magazzino» con periodo e filtri già impostati: solo i documenti che hanno prodotto questo dato. La colonna «Valore righe trovate» sommata in fondo corrisponde al dato del report. Apri un documento per correggerlo; con «Indietro» torni all\'elenco filtrato.' },
 
   // Magazzino e documenti
   'magazzino.filtri-report': { titolo: 'Filtri sul contenuto', testo: 'Restano solo i documenti con almeno una riga che corrisponde (es. destinazione vuota = speso non attribuito). ✕ toglie un filtro. I documenti annullati sono esclusi. Dopo una correzione il documento sparisce dall\'elenco se non corrisponde più.' },
@@ -781,7 +810,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   // altre pagine
   'storia.periodo': { titolo: 'Periodo', testo: 'Restringe movimenti e riepiloghi alle date scelte. Senza date si vede tutto lo storico. La giacenza dopo ogni movimento conta comunque tutto quello che è successo prima.' },
   'storia.giacenza': { titolo: 'Giacenza oggi', testo: 'La giacenza attuale calcolata dal server, con il suo valore FIFO/FEFO.' },
-  'storia.entrato': { titolo: 'Entrato', testo: 'Quantità e valore entrati nel periodo con carichi e giacenze iniziali (dalla Fase 3 anche con le fatture).' },
+  'storia.entrato': { titolo: 'Entrato', testo: 'Quantità e valore entrati nel periodo: carichi (da fattura, da DDT, manuali) e giacenze iniziali.' },
   'storia.uscito': { titolo: 'Uscito', testo: 'Quantità e valore usciti nel periodo con spostamenti e scarichi diretti.' },
   'storia.costo-medio': { titolo: 'Costo medio in uscita', testo: 'Valore delle uscite diviso quantità uscita: quanto è costato in media ogni unità consumata nel periodo.' },
   'presenze.mese': { titolo: 'Mese', testo: 'Il mese delle presenze in tabella. I giorni senza dati compaiono come «mancante».' },
@@ -793,10 +822,10 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'budget.nuovo-tipo-presenza': { titolo: 'Nuovo tipo di presenza', testo: 'Crea un tipo di presenza nuovo (es. Infant). Poi crea il budget che lo usa come base con «＋ Nuovo budget».' },
   'budget.avviso-presenze': { titolo: 'Avviso se mancano le presenze', testo: 'Ogni giorno di stagione: avvisa per ogni giorno fino a ieri senza numero. Solo nei giorni con speso: avvisa se quel giorno è uscita merce su questo budget ma il numero manca o è zero. Nessun avviso: mai.' },
   'budget.nuovo-tipo': { titolo: 'Nuovo budget', testo: 'Crea una nuova voce di budget scegliendo nome, base di calcolo e se fa parte del costo pasto. Diventa subito una destinazione negli spostamenti.' },
-  'articoli.nuovo': { titolo: 'Nuovo articolo', testo: 'Crea un articolo con codice, descrizione, categoria, unità di acquisto e di uscita con il fattore di conversione. Dalla Fase 3 gli articoli nasceranno dalle fatture.' },
+  'articoli.nuovo': { titolo: 'Nuovo articolo', testo: 'Crea un articolo con codice, descrizione, categoria, unità di acquisto e di uscita con il fattore di conversione. Di solito gli articoli nascono dalle fatture e dai DDT: a mano servono per esempio per la giacenza iniziale.' },
   'articoli.disattivati': { titolo: 'Mostra disattivati', testo: 'Include gli articoli disattivati: non si usano più nei nuovi documenti ma restano nello storico.' },
   'categorie.nuova': { titolo: 'Nuova categoria', testo: 'Scrivi il nome e premi Aggiungi (o Invio). Non si possono avere due categorie con lo stesso nome.' },
   'reparti.nuovo': { titolo: 'Nuovo reparto', testo: 'Aggiunge un reparto alla struttura, con tipo ed eventuali destinazioni ammesse.' },
   'strutture.nuova': { titolo: 'Nuova struttura', testo: 'Aggiunge una struttura al gruppo (amministratore). Amministratore e direzione la vedono subito; gli altri se assegnati.' },
-  'utenti.nuovo': { titolo: 'Nuovo utente', testo: 'Crea un\'utenza con email, password iniziale, ruolo e strutture visibili. L\'economo può creare solo magazzinieri della propria struttura.' },
+  'utenti.nuovo': { titolo: 'Nuovo utente', testo: 'Crea un\'utenza con email, password iniziale, ruolo e strutture visibili. L\'economo può creare magazzinieri, chef e ricevimento delle proprie strutture.' },
 };

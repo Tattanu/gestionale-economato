@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
+import { pagineDelMenu } from './menu';
 
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD || !env?.SUPABASE_SECRET_KEY || !env?.AMMINISTRATORE_EMAIL, 'Serve .env.prova (vedi README)');
@@ -101,7 +102,7 @@ test('l\'amministratore crea un modello a tenda con l\'anteprima e carica il log
 
 test('lo chef stampa i cartellini dal libro allergeni; il piatto da verificare chiede conferma', async ({ page }) => {
   await accedi(page, chef(), env!.PROVA_PASSWORD);
-  await expect(page.getByRole('navigation').getByText('Modelli dei cartellini')).toHaveCount(0);
+  expect(await pagineDelMenu(page)).not.toContain('Modelli dei cartellini');
   await page.goto('/libro-allergeni');
   await page.getByPlaceholder('Cerca nella tabella').fill(sigla);
   await expect(page.getByRole('row').filter({ hasText: piatto })).toBeVisible({ timeout: 30_000 });

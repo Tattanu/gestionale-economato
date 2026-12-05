@@ -1,8 +1,9 @@
 import { Button, Group, Paper, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { Link, Navigate, useParams } from 'react-router';
 import { Stella, useAree } from '../components/Navigazione';
+import { AIUTI } from '../lib/aiuto/testi';
 
-// Pagina d'area (prototipo del modo A, 05/12/2026): in alto i tasti delle azioni dell'area (colore principale =
+// Pagina d'area (menu in aree, scelta dell'utente del 06/12/2026): in alto i tasti delle azioni dell'area (colore principale =
 // creare), sotto le pagine da consultare, con la stellina dei preferiti. Ogni ruolo vede solo ciò che può fare.
 
 export function PaginaArea() {
@@ -49,7 +50,7 @@ export function PaginaArea() {
             {area.pagine.map((p) => (
               <Paper key={p.link} withBorder p={0}>
                 <Group wrap="nowrap" gap={0} align="stretch">
-                  <UnstyledButton component={Link} to={p.link} p="sm" style={{ flex: 1 }}>
+                  <UnstyledButton component={Link} to={p.link} p="sm" style={{ flex: 1 }} data-aiuto={AIUTI[`menu.${p.link.slice(1)}`] ? `menu.${p.link.slice(1)}` : undefined}>
                     <Text fw={600}>{p.etichetta}</Text>
                     <Text fz="sm" c="dimmed">{p.descrizione}</Text>
                   </UnstyledButton>

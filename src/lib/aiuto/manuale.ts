@@ -1,5 +1,5 @@
 // Manuale completo del programma (richiesta del 20/10/2026): raggiungibile da ogni pagina
-// (pulsante «Manuale» in alto, voce di menu, barra di ricerca), diviso in capitoli con indice e ricerca.
+// (dalla Guida, dal menu e dalla barra di ricerca), diviso in capitoli con indice e ricerca.
 // REGOLA: a ogni funzione nuova o cambiata si aggiorna il capitolo giusto e il capitolo «Novità».
 // Nei testi **parola** = grassetto. I blocchi: p (paragrafo), elenco, passi (numerati), nota (consiglio),
 // attenzione, esempio, tabella.
@@ -28,7 +28,7 @@ export interface Capitolo {
   sezioni: Sezione[];
 }
 
-export const AGGIORNATO_IL = '05/12/2026';
+export const AGGIORNATO_IL = '06/12/2026';
 
 export const CAPITOLI: Capitolo[] = [
   // ---------------------------------------------------------------------------------------------
@@ -45,10 +45,11 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'Il gestionale segue la **merce** di ogni struttura del gruppo dal momento in cui arriva al magazzino centrale (economato) fino a quando viene consegnata ai reparti, e confronta quanto si **spende** con il **budget** stabilito per ogni presenza di ospiti.' },
           { tipo: 'p', testo: 'In pratica risponde ogni giorno a tre domande: **quanta merce c\'è e quanto vale** (giacenze), **quanto abbiamo speso e per cosa** (speso per budget, reparto, articolo), **siamo dentro il budget?** (costo pasto e altre voci di budget per presenza).' },
           { tipo: 'elenco', voci: [
-            '**Magazzino**: carichi (fatture, DDT, giacenza iniziale, carichi manuali), spostamenti ai reparti, scarichi di materiale di consumo, giacenze e storia di ogni articolo.',
+            '**Magazzino**: carichi (fatture, DDT, giacenza iniziale, carichi manuali), spostamenti ai reparti, scarichi di materiale di consumo, resi dai reparti e ai fornitori, distruzioni, inventari del magazzino e dei reparti, giacenze e storia di ogni articolo.',
             '**Fatture**: import delle fatture elettroniche, controllo dei conti e dei prezzi rispetto ai listini, carico in magazzino al centesimo, note di credito.',
             '**Presenze e budget**: presenze giornaliere per pasto, importi del budget per presenza, report del costo pasto e delle altre voci.',
-            '**Controllo**: report con scostamenti, avvisi di cose da sistemare, elenco «da rivedere» per l\'economo, registro di ogni modifica.',
+            '**Controllo**: report con scostamenti, consumo reale dei reparti, avvisi di cose da sistemare, elenco «da rivedere» per l\'economo, registro di ogni modifica.',
+            '**Cucina e allergeni**: allergeni dei prodotti, ingredienti, ricettari per stagione, libro allergeni completo e del giorno, cartellini del buffet stampati ed elettronici.',
           ] },
         ],
       },
@@ -98,7 +99,7 @@ export const CAPITOLI: Capitolo[] = [
             'Apri il programma dal browser (o dall\'icona installata sul tablet).',
             'Scrivi **email** e **password** che ti ha dato l\'amministratore (o l\'economo, se sei magazziniere) e premi «Accedi».',
             'Al primo accesso su un dispositivo il programma scarica i dati delle tue strutture: compare «Primo allineamento con il cloud in corso…». Serve la rete e qualche secondo.',
-            'Si apre la **Pagina principale**, diversa per ogni ruolo.',
+            'Si apre la pagina **☀️ Oggi** (la pagina principale), diversa per ogni ruolo.',
           ] },
           { tipo: 'p', testo: 'Per uscire: menu a sinistra, in fondo, «Esci». Sul tablet in verticale il menu si apre con il pulsante ☰ in alto a sinistra.' },
           { tipo: 'attenzione', testo: 'Su un dispositivo condiviso esci sempre a fine lavoro: le operazioni restano registrate con il tuo nome.' },
@@ -114,14 +115,16 @@ export const CAPITOLI: Capitolo[] = [
             '**Struttura**: la struttura su cui stai lavorando. Tutte le pagine mostrano i suoi dati. Vedi solo le strutture assegnate a te.',
             '**← Indietro**: torna alla pagina precedente con i filtri come li avevi lasciati.',
             '**Barra di ricerca**: trova funzioni, pagine, spiegazioni e dati (capitolo «Cercare»).',
-            '**? Guida**: la spiegazione rapida della pagina in cui sei. **📖 Manuale**: questo manuale.',
+            '**＋ Nuovo**: tutto quello che puoi creare, diviso per area (sezione «Il menu a sinistra»).',
+            '**? Guida**: la spiegazione rapida della pagina in cui sei; in cima c\'è «📖 Apri il manuale completo».',
             '**Aspetto**: tema chiaro, scuro o automatico (segue il dispositivo). La scelta vale solo per quel dispositivo.',
             '**Stato della sincronizzazione**: «Sincronizzato», «Senza rete», «Server non raggiungibile» o il numero di operazioni in attesa di invio.',
           ] },
           { tipo: 'p', testo: '**Sullo smartphone** il programma ha un aspetto suo, più compatto (tablet e PC restano come sono):' },
           { tipo: 'elenco', voci: [
-            'la barra in alto sta su **una riga**: ☰, sigla della struttura, **←** (Indietro), **🔍** (apre la ricerca a tutto schermo) e lo stato della sincronizzazione in breve (es. «Senza rete · 2 in attesa di invio»);',
+            'la barra in alto sta su **una riga**: ☰, sigla della struttura, **←** (Indietro), **🔍** (apre la ricerca a tutto schermo), **＋** (Nuovo) e lo stato della sincronizzazione in breve (es. «Senza rete · 2 in attesa di invio»);',
             '**? Guida** e **Aspetto** sono nel menu ☰, in fondo, sopra «Esci»;',
+            'in basso c\'è la **barra delle aree**, a portata di pollice (sezione «Il menu a sinistra»);',
             'i campi stanno **uno sotto l’altro, a tutta larghezza**: si leggono per intero;',
             'mentre scrivi in un campo (tastiera a schermo aperta) **la barra in alto e quella di salvataggio si nascondono**, per lasciarti vedere il resto; riappaiono appena chiudi la tastiera o tocchi fuori dal campo;',
             'le finestre (conferme, import, articolo nuovo…) occupano tutto lo schermo;',
@@ -133,14 +136,23 @@ export const CAPITOLI: Capitolo[] = [
         id: 'menu',
         titolo: 'Il menu a sinistra',
         blocchi: [
-          { tipo: 'p', testo: 'Il menu elenca tutte le pagine: Pagina principale, Report budget, Magazzino, Fatture, Listini, Giacenze, Storia articolo, Presenze, Budget e stagione, Articoli, Categorie, Reparti, Strutture, Utenti (amministratore ed economo), Registro modifiche (amministratore), Operazioni respinte, Manuale. In fondo restano sempre visibili il tuo nome, il ruolo e «Esci».' },
-          { tipo: 'p', testo: '**Menu in aree (in prova)**: in fondo al menu, «Modo di navigazione» cambia il modo di muoversi nel programma. La scelta vale su tutti i tuoi dispositivi e si può cambiare quando vuoi.' },
+          { tipo: 'p', testo: 'Il menu è diviso in **aree**, una per ogni compito. Ogni ruolo vede solo le aree, le pagine e le azioni del suo lavoro. In fondo restano sempre visibili il tuo nome, il ruolo e «Esci».' },
           { tipo: 'elenco', voci: [
-            '**Come oggi**: una voce per pagina, come sopra.',
-            '**A · aree con tasti**: una voce per area (Oggi, Merce in entrata, Magazzino e reparti, Costi e budget, Cucina e allergeni, Impostazioni). L’area apre una pagina con in alto i tasti per fare le cose e sotto le pagine da consultare.',
-            '**B · gruppi apribili**: le stesse aree sono gruppi che si aprono nel menu e mostrano le loro pagine.',
-            'Nei modi A e B: **＋ Nuovo** in alto apre tutto quello che puoi creare, diviso per area; la **stellina ☆** accanto a una pagina la mette tra i **Preferiti** in cima al menu; sotto ci sono gli **Usati di recente** su questo dispositivo; sullo smartphone le aree sono anche nella **barra in basso** (quelle che non ci stanno sono in «Altro»).',
-            'Ogni ruolo vede solo le aree e le azioni del suo lavoro.',
+            '**☀️ Oggi**: la pagina principale, con le cose da fare, i percorsi a passi e i maxi tasti.',
+            '**📥 Merce in entrata** (è arrivata merce o una fattura): Fatture, Listini; importare e caricare fatture, DDT, note di credito, reso al fornitore, carico manuale, giacenza iniziale.',
+            '**📦 Magazzino e reparti** (esce merce o si conta la merce): Documenti di magazzino, Giacenze, Storia articolo; spostamenti, scarichi, resi dai reparti, distruzioni, inventari.',
+            '**💶 Costi e budget** (quanto abbiamo speso, siamo nel budget): Report budget, Consumo dei reparti, Presenze, Budget e stagione.',
+            '**🍽️ Cucina e allergeni** (cosa serviamo, cosa contiene): Ricettario, Libro allergeni, Ingredienti, Allergeni dei prodotti; piatti del giorno, cartellini.',
+            '**⚙️ Impostazioni** (come è configurato il programma): Articoli, Categorie, Reparti, Strutture, Utenti, Modelli dei cartellini, Registro modifiche, Operazioni respinte.',
+            '**📖 Manuale**: questa guida.',
+          ] },
+          { tipo: 'p', testo: 'Toccando un’area si apre la sua **pagina**: in alto «Cosa vuoi fare», i tasti per creare (es. «Nuovo spostamento», «Inventario»); sotto «Da consultare», le pagine dell’area con una riga che dice a cosa servono.' },
+          { tipo: 'elenco', voci: [
+            '**＋ Nuovo**, sempre in alto: tutto quello che puoi creare, diviso per area. È la via più veloce per un documento nuovo.',
+            'La **stellina ☆** accanto a una pagina la mette tra i **★ Preferiti**, in cima al menu: le pagine che usi spesso le apri con un tocco. I preferiti ti seguono su ogni tuo dispositivo; un altro tocco sulla stellina li toglie.',
+            'Sotto i preferiti, gli **🕘 Usati di recente**: le ultime pagine aperte su questo dispositivo.',
+            'Sullo **smartphone** le aree sono anche nella **barra in basso**, a portata di pollice; quelle che non ci stanno sono in «Altro». La barra si nasconde mentre scrivi.',
+            'Chef, ricevimento, direzione e controllori non hanno l’area Impostazioni: le «Operazioni respinte», se ce ne sono, si aprono dall’avviso in «Oggi» o dalla barra di ricerca.',
           ] },
         ],
       },
@@ -186,15 +198,15 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'I ruoli',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Ruolo', 'Vede', 'Può fare'], righe: [
-            ['Amministratore di gruppo', 'Tutto, tutte le strutture', 'Anagrafica (articoli, categorie), strutture, utenti, stagioni e importi del budget, tipi di budget e di presenza, listini di tutte le strutture; anche tutto quello che fanno economo e magazziniere'],
-            ['Direzione', 'Tutte le strutture: Report budget, Consumo dei reparti, Giacenze, Ingredienti, Allergeni dei prodotti', 'Solo consultazione'],
+            ['Amministratore di gruppo', 'Tutto, tutte le strutture', 'Anagrafica (articoli, categorie), strutture, utenti, stagioni e importi del budget, tipi di budget e di presenza, listini di tutte le strutture, modelli, logo e colori dei cartellini del buffet; anche tutto quello che fanno economo e magazziniere'],
+            ['Direzione', 'Tutte le strutture: Report budget, Consumo dei reparti, Giacenze, Ricettario, Libro allergeni, Ingredienti, Allergeni dei prodotti', 'Solo consultazione'],
             ['Controllore (controllori e manager, anche l’F&B manager)', 'Le strutture assegnate (tutte o alcune): le stesse pagine della direzione', 'Consultazione; rivede gli ingredienti creati o cambiati dallo chef («da rivedere» nella pagina principale)'],
-            ['Economo', 'Le sue strutture (anche più di una) e l\'anagrafica', 'Tutto sulle sue strutture: documenti di ogni tipo (anche carico manuale), fatture e note di credito, articoli (anche a mano, e correzione della scheda), reparti, listini delle sue strutture, presenze; crea i magazzinieri delle sue strutture; controlla «da rivedere»'],
-            ['Magazziniere', 'La sua struttura e l\'anagrafica: Magazzino, Fatture, Giacenze, Storia articolo, Presenze, Articoli, Consumo dei reparti', 'Spostamenti, scarichi, carichi da DDT, giacenza iniziale, fatture e note di credito (con gli articoli nuovi che ne nascono), presenze, categorie e unità di misura al volo'],
-            ['Chef', 'La sua struttura: ingredienti, allergeni dei prodotti; mai costi, fatture, listini, budget, magazzino', 'Ricette e ingredienti, piatti del giorno, libro allergeni e cartellini del buffet'],
-            ['Ricevimento (segretario di ricevimento, assistente alla direzione…)', 'La sua struttura, senza costi: ingredienti e allergeni dei prodotti in sola lettura', 'Piatti del giorno, libro allergeni e cartellini del buffet; ricette solo con il permesso «Può scrivere le ricette»'],
+            ['Economo', 'Le sue strutture (anche più di una) e l\'anagrafica', 'Tutto sulle sue strutture: documenti di ogni tipo (anche carico manuale), fatture e note di credito, articoli (anche a mano, e correzione della scheda), reparti, listini delle sue strutture, presenze, inventari e resi; allergeni dei prodotti, ingredienti, ricette, libro allergeni e cartellini; crea magazzinieri, chef e ricevimento delle sue strutture; controlla «da rivedere»'],
+            ['Magazziniere', 'La sua struttura e l\'anagrafica: Documenti di magazzino, Fatture, Giacenze, Storia articolo, Presenze, Articoli, Consumo dei reparti', 'Spostamenti, scarichi, carichi da DDT, giacenza iniziale, resi dai reparti e al fornitore, distruzioni, inventari (quello del magazzino lo chiude l\'economo), fatture e note di credito (con gli articoli nuovi che ne nascono), presenze, categorie e unità di misura al volo'],
+            ['Chef', 'La sua struttura: ricettario, libro allergeni, ingredienti, allergeni dei prodotti; il ricettario comune di tutte le strutture; mai costi, fatture, listini, budget, magazzino', 'Ricette e ingredienti, piatti del giorno, libro allergeni e cartellini del buffet'],
+            ['Ricevimento (segretario di ricevimento, assistente alla direzione…)', 'La sua struttura, senza costi: libro allergeni; ricettario, ingredienti e allergeni dei prodotti in sola lettura', 'Piatti del giorno, libro allergeni e cartellini del buffet; ricette solo con il permesso «Può scrivere le ricette»'],
           ] },
-          { tipo: 'p', testo: 'Ogni ruolo vede nel menu e nella barra di ricerca **solo le pagine del suo lavoro**: meno voci, meno confusione. Listini, Budget e stagione, Categorie, Reparti, Strutture e Utenti sono di economo e amministratore. Dai collegamenti dentro le pagine (per esempio «Apri documento» nel Report) si possono comunque aprire i documenti che il proprio ruolo può leggere.' },
+          { tipo: 'p', testo: 'Ogni ruolo vede nel menu (aree, pagine e tasti), in «＋ Nuovo» e nella barra di ricerca **solo ciò che riguarda il suo lavoro**: meno voci, meno confusione. Listini, Budget e stagione, Categorie, Reparti, Strutture e Utenti sono di economo e amministratore. Dai collegamenti dentro le pagine (per esempio «Apri documento» nel Report) si possono comunque aprire i documenti che il proprio ruolo può leggere.' },
           { tipo: 'p', testo: 'Chef e ricevimento hanno un’interfaccia ridotta: vedono solo le loro pagine. I dati di costo non arrivano nemmeno sul loro dispositivo. L’economo crea magazzinieri, chef e ricevimento della sua struttura.' },
           { tipo: 'p', testo: 'Il magazziniere deve potersela cavare **da solo** anche quando l\'economo segue più strutture: per questo può fare quasi tutto il lavoro quotidiano. Quello che fa in autonomia finisce nell\'elenco «da rivedere» dell\'economo, che lo controlla senza bloccare nulla.' },
           { tipo: 'nota', testo: 'Se una funzione che ti aspetti non c\'è, probabilmente non è del tuo ruolo: chiedi all\'economo o all\'amministratore.' },
@@ -217,10 +229,10 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'Ogni struttura ha **un solo magazzino centrale** (senza scaffali o locazioni). La merce:' },
           { tipo: 'passi', voci: [
             '**Entra** nel magazzino centrale: con la fattura del fornitore, con il DDT quando la fattura non è ancora arrivata, con la giacenza iniziale a inizio stagione o con un carico manuale dell\'economo. Ogni entrata crea un **lotto** con quantità, costo, data ed eventuale scadenza.',
-            '**Esce** verso un reparto (cucina, bar, sala…) **solo** con il documento di **spostamento**, oppure va direttamente sul budget con lo **scarico di materiale di consumo**.',
+            '**Esce** verso un reparto (cucina, bar, sala…) **solo** con il documento di **spostamento**, oppure va direttamente sul budget con lo **scarico di materiale di consumo**. Esce anche, senza essere consumo dei reparti, con il **reso al fornitore**, la **distruzione** e gli ammanchi dell\'**inventario** (sulle perdite); un reparto può riportarla con il **reso dal reparto**.',
             'Nel momento in cui esce è **consumata**: il suo valore conta quel giorno sul budget della **destinazione** scelta (colazione, pranzo, cena, AI bar, frigobar…).',
           ] },
-          { tipo: 'p', testo: 'Le giacenze dei reparti non si gestiscono: quello che è uscito dal magazzino centrale è già speso.' },
+          { tipo: 'p', testo: 'Le giacenze dei reparti non si gestiscono: quello che è uscito dal magazzino centrale è già speso. L\'**inventario di reparto**, facoltativo, serve solo a vedere il consumo reale (capitolo «Report budget»).' },
         ],
       },
       {
@@ -325,10 +337,13 @@ export const CAPITOLI: Capitolo[] = [
             'giorni di stagione fino a ieri **senza presenze** (anche dei tipi nuovi, secondo l\'avviso scelto sul loro budget);',
             '**fatture da caricare** in magazzino;',
             '**DDT senza fattura** oltre la fine del mese successivo alla data del DDT;',
+            '**resi al fornitore senza nota di credito** oltre la fine del mese successivo;',
+            '**note di credito per merce resa** da abbinare al DDT di reso;',
             'righe di speso **senza destinazione**;',
             'uscite con **valore provvisorio**;',
             '**operazioni respinte** dal server su questo dispositivo.',
           ] },
+          { tipo: 'p', testo: 'Sotto gli avvisi, secondo il ruolo: la scheda del **forfait di pre-apertura** (finché dura la pre-apertura), **«Allergeni dei piatti cambiati»** (economo, controllori, direzione), la domanda **«Chiudere il ricettario?»** a fine stagione (economo) e il riquadro **«Costo pasto»** di ieri e della stagione fino a ieri, con «Apri il Report» (tutti tranne il magazziniere).' },
         ],
       },
       {
@@ -344,12 +359,19 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Per l\'economo: le tue strutture e «da rivedere»',
         blocchi: [
           { tipo: 'p', testo: 'L\'economo che segue più strutture vede un riquadro per ognuna, con gli avvisi aperti e il costo pasto di ieri; «Lavora su questa» la sceglie in alto.' },
-          { tipo: 'p', testo: '**Da rivedere** elenca quello che i magazzinieri hanno fatto in autonomia, con il dato esatto: giacenze iniziali, fatture caricate, presenze inserite o corrette (anche dei tipi nuovi), articoli, categorie e unità nuove, prezzi fuori listino visti, articoli aggiunti a un listino, quantità diverse tra DDT e fattura, merce dei DDT non fatturata, note di credito applicate.' },
+          { tipo: 'p', testo: '**Da rivedere** elenca quello che magazzinieri e chef hanno fatto in autonomia, con il dato esatto: giacenze iniziali, fatture caricate, presenze inserite o corrette (anche dei tipi nuovi), articoli, categorie, unità e motivi di distruzione nuovi, prezzi fuori listino visti, articoli aggiunti a un listino, quantità diverse tra DDT e fattura, merce dei DDT non fatturata, note di credito applicate o abbinate al reso, resi dal reparto, resi al fornitore, distruzioni, ingredienti creati, cambiati o disattivati dallo chef. Il **controllore** (anche l’F&B manager) ha un suo «Da rivedere» con i soli ingredienti dello chef.' },
           { tipo: 'elenco', voci: [
             'Tocca una voce: si apre la pagina giusta con l\'elemento **evidenziato** (lampeggia qualche secondo).',
             '«✓ Visto» su una voce la toglie; ricompare se il dato viene modificato di nuovo. «Segna tutto come visto» le toglie tutte.',
             'Non blocca nulla: il lavoro del magazziniere vale subito, l\'elenco serve a controllarlo.',
           ] },
+        ],
+      },
+      {
+        id: 'principale-cucina',
+        titolo: 'Per chef e ricevimento',
+        blocchi: [
+          { tipo: 'p', testo: 'Chef e ricevimento hanno una pagina principale propria, senza costi: gli avvisi **«Allergeni dei piatti cambiati»**, il **Ricettario** della stagione con «Apri il ricettario» e «Libro allergeni», gli **Ingredienti** e gli **Allergeni dei prodotti** con quanti sono ancora da verificare (li verifica l’economo). Se ci sono operazioni respinte, in alto compare «Vedi».' },
         ],
       },
     ],
@@ -387,7 +409,7 @@ export const CAPITOLI: Capitolo[] = [
         id: 'cercare-tabelle',
         titolo: 'Cercare dentro una tabella',
         blocchi: [
-          { tipo: 'p', testo: 'Ogni tabella ha il suo campo «Cerca nella tabella» e i filtri per colonna: vedi il capitolo «Tabelle, Excel e PDF». Nell\'elenco Magazzino si cerca anche nel **contenuto** dei documenti (codici e descrizioni degli articoli), senza aprirli.' },
+          { tipo: 'p', testo: 'Ogni tabella ha il suo campo «Cerca nella tabella» e i filtri per colonna: vedi il capitolo «Tabelle, Excel e PDF». Nei «Documenti di magazzino» si cerca anche nel **contenuto** dei documenti (codici e descrizioni degli articoli), senza aprirli.' },
         ],
       },
     ],
@@ -410,7 +432,7 @@ export const CAPITOLI: Capitolo[] = [
             'Anno, apertura, chiusura; se serve, pre-apertura dal/al e forfait in euro.',
             '«Salva». Per cambiarle: «Modifica date»; report e budget si ricalcolano sulle nuove date.',
           ] },
-          { tipo: 'p', testo: 'Il report del forfait di pre-apertura (speso progressivo, residuo, disponibile al giorno, proiezione) arriverà con una fase successiva.' },
+          { tipo: 'p', testo: 'Durante la pre-apertura il Report e la pagina principale mostrano la scheda del forfait: speso, residuo, disponibile al giorno e proiezione (capitolo «Report budget»).' },
         ],
       },
       {
@@ -517,7 +539,7 @@ export const CAPITOLI: Capitolo[] = [
             ['DDT di reso al fornitore', 'Merce restituita al fornitore: esce dal magazzino senza essere consumo dei reparti', 'Magazziniere, economo'],
             ['Distruzione', 'Merce eliminata (scaduta, avariata, rotta…) con il motivo: va sulle perdite o sul budget scelto', 'Magazziniere, economo'],
           ] },
-          { tipo: 'p', testo: 'Si creano dalla pagina Magazzino (pulsanti in alto), dalla pagina principale o dalla barra di ricerca.' },
+          { tipo: 'p', testo: 'Si creano con «＋ Nuovo» in alto, dalla pagina dell\'area (Merce in entrata o Magazzino e reparti), dai «Documenti di magazzino» (pulsanti in alto), dalla pagina principale o dalla barra di ricerca.' },
         ],
       },
       {
@@ -570,7 +592,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'Quando la merce torna al fornitore (non conforme, sbagliata, in eccesso) si fa il **DDT di reso**: la merce esce dal magazzino centrale ma **non è consumo** di nessun reparto. Il DDT stampato accompagna la merce.' },
           { tipo: 'passi', voci: [
-            '«＋ DDT di reso» (Magazzino o pagina principale).',
+            '«＋ Nuovo» → «Reso al fornitore (DDT di reso)», oppure dalla pagina principale.',
             '**Fornitore** a cui si restituisce la merce (obbligatorio).',
             '**Fattura d\'acquisto** (facoltativa): se la indichi escono **prima i lotti di quella fattura**, al loro costo; senza fattura la merce esce in FIFO/FEFO come in uno spostamento.',
             '**Dati di trasporto**: indirizzo del destinatario, causale, trasportatore, data e ora del ritiro, colli, peso, aspetto dei beni, porto. **Nessuno è obbligatorio**: se non li hai il reso si emette lo stesso.',
@@ -591,7 +613,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'Quando un reparto riporta al magazzino centrale merce che non ha usato (es. avanzata dopo un evento), si registra un **reso dal reparto**: la merce torna in giacenza e lo speso del reparto cala.' },
           { tipo: 'passi', voci: [
-            '«＋ Reso dal reparto» (pagina Magazzino, pagina principale o barra di ricerca).',
+            '«＋ Reso dal reparto» («＋ Nuovo», pagina principale o barra di ricerca).',
             '**Reparto che restituisce** e **Chi riporta** la merce.',
             'Aggiungi gli articoli con la quantità. Per ognuno il programma propone lo **spostamento d\'origine**: l\'ultimo spostamento di quell\'articolo verso quel reparto con merce ancora da restituire. Puoi sceglierne un altro o toglierlo.',
             '**Destinazione**: proposta quella dello spostamento d\'origine; puoi cambiarla o lasciarla vuota (speso non attribuito).',
@@ -609,7 +631,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'L\'**inventario** confronta la merce contata con la giacenza dei documenti e corregge le giacenze. Può essere **completo** (tutto il magazzino) o **parziale** (alcune categorie o alcuni articoli, per esempio solo le bevande).' },
           { tipo: 'passi', voci: [
-            '«＋ Inventario» (pagina Magazzino, pagina principale o barra di ricerca).',
+            '«＋ Inventario» («＋ Nuovo», pagina principale o barra di ricerca).',
             '**Data e ora di riferimento**: di solito adesso. Il lavoro non si ferma: i movimenti registrati dopo quell\'ora non toccano l\'inventario.',
             '**Cosa si conta**: tutto il magazzino, alcune categorie o alcuni articoli. «Apri inventario».',
             'Per ogni articolo scrivi la **quantità contata** (anche 0) e premi Invio: si registra subito, anche senza rete, e passi al successivo. A fianco vedi la **giacenza teorica** e la differenza. Possono contare più persone insieme, ognuna dal suo dispositivo (meglio dividersi gli scaffali).',
@@ -628,7 +650,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'L\'**inventario di reparto** registra la merce rimasta in un reparto (cucina, bar…). È **facoltativo e solo informativo**: non cambia giacenze né budget e serve a calcolare il **consumo reale**. Di solito lo conta il personale del reparto (cuoco, barista) su richiesta dell\'economo, che lo controlla e lo scrive; lo possono scrivere e chiudere economo e magazziniere.' },
           { tipo: 'passi', voci: [
-            '«＋ Inventario di reparto» (pagina Magazzino, pagina principale o barra di ricerca).',
+            '«＋ Inventario di reparto» («＋ Nuovo», pagina principale o barra di ricerca).',
             'Scegli il **reparto**, la **data e l\'ora del conteggio** (la merce arrivata dopo non è compresa) e chi ha contato. «Apri inventario di reparto».',
             'L\'elenco propone la merce arrivata al reparto dall\'inventario precedente (il primo: negli ultimi 30 giorni) e quella contata la volta prima. Scrivi la quantità (anche 0) e premi Invio: si registra subito, anche senza rete.',
             'Merce trovata ma non in elenco: «＋ Articolo trovato nel reparto ma non nell\'elenco».',
@@ -667,7 +689,7 @@ export const CAPITOLI: Capitolo[] = [
         id: 'elenco-documenti',
         titolo: 'Trovare i documenti',
         blocchi: [
-          { tipo: 'p', testo: 'La pagina Magazzino si apre sulla **stagione intera** (fino a oggi). Puoi cambiare il periodo (Dal/Al, Stagione, Ultimi 7 giorni, Tutto lo storico), il tipo di documento, e «Contiene l\'articolo» per vedere solo i documenti con quell\'articolo (con quantità e valore dell\'articolo in ogni documento). La colonna «Documento di origine» dice da dove nasce ogni carico: per i carichi da fattura numero, data e fornitore della fattura; per i carichi da DDT numero e fornitore del DDT, con la fattura abbinata oppure «in attesa di fattura». Scrivendo il numero della fattura in «Cerca nella tabella» (o nella barra di ricerca in alto) trovi subito il suo carico. Se non compare, controlla il periodo: il carico ha la data del DDT o della fattura, che può cadere prima dell\'apertura della stagione (usa «Tutto lo storico»).' },
+          { tipo: 'p', testo: 'La pagina «Documenti di magazzino» si apre sulla **stagione intera** (fino a oggi). Puoi cambiare il periodo (Dal/Al, Stagione, Ultimi 7 giorni, Tutto lo storico), il tipo di documento, e «Contiene l\'articolo» per vedere solo i documenti con quell\'articolo (con quantità e valore dell\'articolo in ogni documento). La colonna «Documento di origine» dice da dove nasce ogni carico: per i carichi da fattura numero, data e fornitore della fattura; per i carichi da DDT numero e fornitore del DDT, con la fattura abbinata oppure «in attesa di fattura». Scrivendo il numero della fattura in «Cerca nella tabella» (o nella barra di ricerca in alto) trovi subito il suo carico. Se non compare, controlla il periodo: il carico ha la data del DDT o della fattura, che può cadere prima dell\'apertura della stagione (usa «Tutto lo storico»).' },
         ],
       },
       {
@@ -831,7 +853,7 @@ export const CAPITOLI: Capitolo[] = [
           ] },
           { tipo: 'elenco', voci: [
             'Il magazzino non cambia: la merce era già uscita con il reso. Cambia solo la differenza sulle perdite.',
-            'Nessun reso aperto per quel fornitore: prima registra il reso dal Magazzino.',
+            'Nessun reso aperto per quel fornitore: prima registra il DDT di reso («＋ Nuovo» → «Reso al fornitore (DDT di reso)»).',
             '**Annullare la nota** libera il reso: torna al valore scritto e si può abbinare un\'altra nota.',
           ] },
         ],
@@ -898,7 +920,7 @@ export const CAPITOLI: Capitolo[] = [
   {
     id: 'anagrafica',
     titolo: 'Articoli, categorie e unità di misura',
-    perChi: 'Tutti (consultano); economo e amministratore (correggono)',
+    perChi: 'Magazziniere (consulta gli articoli); economo e amministratore (correggono)',
     intro: 'L\'anagrafica degli articoli è unica per tutto il gruppo.',
     sezioni: [
       {
@@ -939,7 +961,7 @@ export const CAPITOLI: Capitolo[] = [
   {
     id: 'giacenze-storia',
     titolo: 'Giacenze e storia di un articolo',
-    perChi: 'Tutti',
+    perChi: 'Magazziniere, economo, amministratore; direzione e controllori (giacenze)',
     intro: 'Quanta merce c\'è, quanto vale, e tutto quello che è successo a un articolo.',
     sezioni: [
       {
@@ -969,7 +991,7 @@ export const CAPITOLI: Capitolo[] = [
   {
     id: 'report',
     titolo: 'Report budget',
-    perChi: 'Tutti',
+    perChi: 'Economo, amministratore, direzione, controllori (il magazziniere vede «Consumo dei reparti»)',
     intro: 'Quanto si è speso rispetto al budget, per giorno e per periodo, e dove è andato lo speso.',
     sezioni: [
       {
@@ -1002,7 +1024,7 @@ export const CAPITOLI: Capitolo[] = [
         id: 'vedi',
         titolo: 'Dal dato ai documenti: «Vedi»',
         blocchi: [
-          { tipo: 'p', testo: 'Accanto ai riquadri e su ogni riga c\'è «**Vedi**»: apre l\'elenco Magazzino con periodo e filtri già impostati, cioè i documenti che hanno prodotto quel dato. Il totale «Valore righe trovate» in fondo è il dato del Report. Nella vista di gruppo non c\'è.' },
+          { tipo: 'p', testo: 'Accanto ai riquadri e su ogni riga c\'è «**Vedi**»: apre i «Documenti di magazzino» con periodo e filtri già impostati, cioè i documenti che hanno prodotto quel dato. Il totale «Valore righe trovate» in fondo è il dato del Report. Nella vista di gruppo non c\'è.' },
           { tipo: 'esempio', titolo: 'Sistemare lo speso non attribuito', testo: '«Vedi i documenti da attribuire» → apri un documento → scegli la destinazione sulle righe → «Salva modifiche» → «Indietro»: il documento sparisce dall\'elenco e il Report si aggiorna.' },
         ],
       },
@@ -1025,7 +1047,7 @@ export const CAPITOLI: Capitolo[] = [
         id: 'consumo-reparti',
         titolo: 'Consumo reale dei reparti',
         blocchi: [
-          { tipo: 'p', testo: 'La pagina **«Consumo dei reparti»** (menu, pagina principale o barra di ricerca) mostra per ogni reparto e articolo, nel periodo scelto: **consumo reale = inventario di reparto iniziale + trasferito − resi − inventario finale**. Accanto c\'è il **trasferito netto**, cioè lo speso che va nel budget.' },
+          { tipo: 'p', testo: 'La pagina **«Consumo dei reparti»** (area «Costi e budget», pagina principale o barra di ricerca) mostra per ogni reparto e articolo, nel periodo scelto: **consumo reale = inventario di reparto iniziale + trasferito − resi − inventario finale**. Accanto c\'è il **trasferito netto**, cioè lo speso che va nel budget.' },
           { tipo: 'elenco', voci: [
             'Inventario iniziale: l\'ultimo inventario di reparto **chiuso prima** del periodo; finale: l\'ultimo chiuso **fino alla fine** del periodo.',
             '**Senza inventari** di reparto tutto il trasferito risulta consumato. Un articolo non contato in un inventario vale zero.',
@@ -1042,7 +1064,7 @@ export const CAPITOLI: Capitolo[] = [
   {
     id: 'allergeni',
     titolo: 'Allergeni e ingredienti',
-    perChi: 'Economo, chef, amministratore',
+    perChi: 'Economo, chef, ricevimento, amministratore; controllori e direzione consultano',
     intro: 'Allergeni di ogni prodotto e ingredienti (gruppi di prodotti equivalenti), base di ricette, libro allergeni e cartellini del buffet.',
     sezioni: [
       {
@@ -1054,7 +1076,7 @@ export const CAPITOLI: Capitolo[] = [
             'Glutine (cereali che lo contengono), crostacei, uova, pesce, arachidi, soia, latte, frutta a guscio, sedano, senape, sesamo, solfiti (oltre 10 mg/kg o mg/l), lupini, molluschi.',
           ] },
           { tipo: 'passi', voci: [
-            'Menu → «Allergeni dei prodotti»: si apre sui prodotti **da verificare**.',
+            'Menu → «Cucina e allergeni» → «Allergeni dei prodotti»: si apre sui prodotti **da verificare**.',
             'Tocca il prodotto, tocca gli allergeni presenti, premi **«Salva e conferma»**. Nessun allergene: salva senza toccare nulla.',
             'Il prodotto diventa **verificato**, con nome e ora di chi l’ha controllato.',
           ] },
@@ -1067,7 +1089,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'Un **ingrediente** raccoglie i prodotti equivalenti di marche diverse: «Panna da cucina» con la panna del fornitore A e quella del fornitore B. Le ricette useranno l’ingrediente: se la marca cambia, gli allergeni dei piatti si aggiornano da soli.' },
           { tipo: 'passi', voci: [
-            'Menu → «Ingredienti» → «Nuovo ingrediente».',
+            'Menu → «Cucina e allergeni» → «Ingredienti» → «Nuovo ingrediente».',
             'Scrivi il nome, poi «Aggiungi un prodotto» per ogni marca. La ✕ toglie un prodotto (non si cancella nulla: il legame si disattiva).',
             'Sotto vedi gli allergeni dell’ingrediente: l’unione di quelli dei suoi prodotti; arancione se qualche prodotto è da verificare.',
             'Se l’ingrediente l’ha creato o cambiato lo chef, finisce nell’elenco «da rivedere» dell’economo, che controlla i prodotti collegati quando può: lo chef non resta mai bloccato.',
@@ -1081,7 +1103,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'Ogni struttura ha un **ricettario per stagione** (es. «Struttura A 2027»), che si può preparare anche prima dell’apertura. Lo scrivono economo e chef; il ricevimento solo se economo o amministratore gli danno il permesso «Può scrivere le ricette». Controllori e direzione lo leggono.' },
           { tipo: 'passi', voci: [
-            'Menu → «Ricettario». In alto scegli l’anno; se è «(da aprire)», premi **«Apri il ricettario»**.',
+            'Menu → «Cucina e allergeni» → «Ricettario». In alto scegli l’anno; se è «(da aprire)», premi **«Apri il ricettario»**.',
             '**«Nuova ricetta»**: nome in italiano (obbligatorio) e, se vuoi, in inglese; categoria (antipasti, primi…).',
             '**«Aggiungi un ingrediente»** per ogni ingrediente; **«Aggiungi un semilavorato»** per usare un’altra ricetta dello stesso ricettario (es. il ragù nelle lasagne).',
             'Quantità, unità, porzioni e procedimento sono **facoltativi**: si scrivono anche dopo, quando c’è tempo.',
@@ -1110,7 +1132,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'Il **libro allergeni** elenca tutti i piatti del ricettario della stagione con i 14 allergeni di legge (Regolamento UE n. 1169/2011, Allegato II): una riga per piatto, una colonna per allergene, un **pallino** dove l’allergene c’è, anche solo in tracce. I piatti sono divisi per categoria. Lo preparano e lo stampano economo, chef e ricevimento; controllori e direzione lo consultano.' },
           { tipo: 'passi', voci: [
-            'Menu → **«Libro allergeni»** (oppure dal Ricettario o dalla pagina principale dello chef). In alto scegli l’anno del ricettario.',
+            'Menu → «Cucina e allergeni» → **«Libro allergeni»** (oppure dal Ricettario o dalla pagina principale dello chef). In alto scegli l’anno del ricettario.',
             '**«Lingue del libro»**: l’italiano c’è sempre; di base c’è anche l’inglese. Puoi toglierlo o aggiungere le altre lingue: compaiono il nome del piatto (se scritto nella ricetta) e il nome degli allergeni. La scelta resta ricordata.',
             '**«Stampa il libro (PDF)»**: A4 orizzontale, con la data «aggiornato al» e il numero di pagina in ogni foglio. **«Libro in Excel»** dà lo stesso libro in un foglio di calcolo, con il perché dei piatti da verificare.',
           ] },
@@ -1251,7 +1273,7 @@ export const CAPITOLI: Capitolo[] = [
         id: 'utenti',
         titolo: 'Utenti',
         blocchi: [
-          { tipo: 'p', testo: 'L\'amministratore crea tutti gli utenti, con ruolo e strutture (per il controllore: tutte o alcune). L\'economo crea solo i magazzinieri delle sue strutture. Serve la rete. Un utente non si cancella: si disattiva.' },
+          { tipo: 'p', testo: 'L\'amministratore crea tutti gli utenti, con ruolo e strutture (per il controllore: tutte o alcune). L\'economo crea magazzinieri, chef e ricevimento delle sue strutture (al ricevimento può dare il permesso «Può scrivere le ricette»). Serve la rete. Un utente non si cancella: si disattiva.' },
         ],
       },
       {
@@ -1277,7 +1299,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'esempio', titolo: 'La merce è arrivata ma la fattura no: cosa faccio?', testo: 'Fai un «Carico da DDT», anche senza prezzi. La merce è subito in giacenza e la puoi spostare. Quando arriva la fattura, aprila: il DDT si abbina e prende i prezzi veri.' },
           { tipo: 'esempio', titolo: 'Posso far uscire merce che risulta finita?', testo: 'Sì: la giacenza «dopo» diventa rossa ma si salva. Il valore resta provvisorio finché qualcuno non registra il carico mancante; poi si ricalcola da solo.' },
-          { tipo: 'esempio', titolo: 'Ho sbagliato la quantità in uno spostamento di ieri.', testo: 'Apri il documento (Magazzino, o cercalo con la barra in alto), correggi la quantità e «Salva modifiche». I valori e il Report si ricalcolano; la correzione resta nel registro.' },
+          { tipo: 'esempio', titolo: 'Ho sbagliato la quantità in uno spostamento di ieri.', testo: 'Apri il documento (Documenti di magazzino, o cercalo con la barra in alto), correggi la quantità e «Salva modifiche». I valori e il Report si ricalcolano; la correzione resta nel registro.' },
           { tipo: 'esempio', titolo: 'Ho fatto un documento che non dovevo fare.', testo: '«Annulla documento» con il motivo. Non si cancella, ma smette di contare.' },
           { tipo: 'esempio', titolo: 'Devo rendere merce al fornitore ma non so ancora quanto mi riconosce.', testo: 'Fai il «DDT di reso» lasciando il valore proposto (il costo). Quando arriva la nota di credito la abbini al reso: vale la nota e l\'eventuale differenza va sulle perdite.' },
           { tipo: 'esempio', titolo: 'Un cartone di uova si è rotto durante la colazione.', testo: 'Fai una «Distruzione» con motivo «Rotto o danneggiato» e, sulla riga, «Dove va il costo» = Colazione: conta come speso della colazione invece che sulle perdite.' },
@@ -1333,8 +1355,11 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'tabella', intestazioni: ['Termine', 'Significato'], righe: [
             ['Abbuono', 'Riduzione del costo della merce dovuta a una nota di credito di prezzo'],
             ['AI', 'All Inclusive: ospiti con trattamento tutto compreso'],
+            ['Allergeni (i 14)', 'Le sostanze dell’Allegato II del Regolamento (UE) n. 1169/2011 da dichiarare ai clienti; «può contenere tracce» vale come «contiene»'],
+            ['Area', 'Gruppo del menu per compito (es. Merce in entrata): apre una pagina con i tasti delle azioni e le pagine da consultare'],
             ['BB / HB / FB', 'Pernottamento e colazione / mezza pensione / pensione completa'],
             ['Costo a parte', 'Righe di fattura non di magazzino (trasporto, contributi, sconti di testata): fuori da giacenze e budget'],
+            ['Consumo reale', 'Quello che un reparto ha davvero usato: inventario iniziale + trasferito − resi − inventario finale (solo informativo)'],
             ['Costo pasto', 'Somma dei budget (o dello speso) di colazione, pranzo e cena'],
             ['DDT', 'Documento di trasporto che accompagna la merce alla consegna'],
             ['Destinazione', 'La voce di budget su cui va lo speso di una riga di spostamento'],
@@ -1344,13 +1369,19 @@ export const CAPITOLI: Capitolo[] = [
             ['Forfait', 'Importo fisso del budget di pre-apertura'],
             ['Giacenza', 'Merce presente nel magazzino centrale, in quantità e valore'],
             ['Imponibile', 'Importo senza IVA: è il costo usato in magazzino'],
+            ['Ingrediente', 'Gruppo di prodotti equivalenti di marche diverse (es. Panna da cucina), usato nelle ricette'],
+            ['Inventario', 'Conteggio della merce: nel magazzino centrale corregge le giacenze; nei reparti è solo informativo'],
+            ['Libro allergeni', 'Elenco dei piatti con i 14 allergeni, da tenere a disposizione dei clienti'],
             ['Lotto', 'Ogni entrata di merce, con la sua quantità, il suo costo e la sua data'],
             ['Nota di credito', 'Documento del fornitore che riduce un importo fatturato (TD04)'],
             ['Perdite e distruzioni', 'Merce distrutta e differenze dei resi al fornitore; budget a parte o dentro il costo pasto, secondo la regola della stagione'],
+            ['Pre-apertura', 'Periodo prima dell’apertura in cui si prepara la struttura, con un budget a forfait'],
             ['Presenze totali', 'Le presenze a colazione: base di frigobar, animazione, materiale di consumo'],
             ['Provvisorio', 'Valore non ancora definitivo (vedi capitolo «Come ragiona il programma»)'],
             ['Reso (DDT di reso)', 'Documento che accompagna la merce restituita al fornitore'],
+            ['Reso dal reparto', 'Merce che un reparto riporta al magazzino centrale: rientra al costo con cui era uscita'],
             ['SdI', 'Sistema di Interscambio dell\'Agenzia delle Entrate, da cui arrivano le fatture elettroniche'],
+            ['Semilavorato', 'Ricetta usata dentro un’altra (es. il ragù nelle lasagne); con «Solo semilavorato» non entra nel libro allergeni'],
             ['Sigla', 'Le 3 lettere del fornitore nei codici articolo (es. -MAR)'],
             ['Speso', 'Valore della merce uscita dal magazzino centrale (trasferito = consumato)'],
             ['Speso non attribuito', 'Speso senza destinazione: conta nel reparto ma in nessun budget'],
@@ -1373,7 +1404,8 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
-            ['05/12/2026', 'Prova del menu in aree: in fondo al menu scegli «Come oggi», «A · aree con tasti» (una pagina per area con i tasti delle azioni) o «B · gruppi apribili» (aree come gruppi apribili). Nei modi A e B: tasto «＋ Nuovo» sempre in alto, preferiti con la stellina ☆, usati di recente e, sullo smartphone, la barra delle aree in basso'],
+            ['06/12/2026', 'Menu in aree definitivo: una voce per compito (Oggi, Merce in entrata, Magazzino e reparti, Costi e budget, Cucina e allergeni, Impostazioni); ogni area apre una pagina con i tasti delle azioni e le pagine da consultare. Restano «＋ Nuovo» in alto, i preferiti con la stellina ☆, gli usati di recente e, sullo smartphone, la barra delle aree in basso'],
+            ['06/12/2026', 'Manuale e Guida ricontrollati da cima a fondo e allineati al programma di oggi (ruoli, avvisi, pagina principale, glossario); Guida propria per le pagine delle aree'],
             ['05/12/2026', 'Cartellini del buffet stampati: «Stampa i cartellini» dal libro allergeni (piatti e copie, PDF con i segni di taglio); modelli con anteprima dal vivo, logo e colori del gruppo nella pagina «Modelli dei cartellini» (amministratore): un lato, a tenda o fronte e retro, allergeni con numero e nome'],
             ['04/12/2026', 'File per i cartellini elettronici (CSV ed Excel) dal libro allergeni, con il codice fisso del piatto, nomi in tutte le lingue e Sì/No per ogni allergene'],
             ['04/12/2026', '«Tutto il giorno» nei piatti del giorno: libro diviso per servizio, scelta dei piatti con una scheda per servizio, copia dell’intera giornata'],
@@ -1411,6 +1443,8 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'elenco', voci: [
             'Collegamento automatico con i cartellini elettronici, quando sarà scelta la marca (ora si passa dal file CSV o Excel).',
             'Costo dei piatti calcolato dalle ricette.',
+            'Percorsi guidati per i momenti della stagione (pre-apertura, ogni giorno, fine mese, chiusura) nella pagina «Oggi».',
+            'Messa in produzione, copie di sicurezza automatiche ed esportazione completa dei dati.',
           ] },
         ],
       },

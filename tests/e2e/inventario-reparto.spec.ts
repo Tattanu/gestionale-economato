@@ -10,6 +10,8 @@ import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD || !env?.SUPABASE_SECRET_KEY, 'Serve .env.prova (vedi README)');
 const email = (chiave: string) => UTENTI_PROVA.find((u: { chiave: string }) => u.chiave === chiave).email as string;
+// data di oggi in Italia (dopo mezzanotte la data UTC è ancora quella di ieri: lo spostamento finiva prima dell'inventario)
+const oggiRoma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
 const servizio = () => createClient(env!.SUPABASE_URL, env!.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 
 async function ok<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
@@ -28,7 +30,7 @@ test('inventario di reparto: consumo reale dal precedente, chiude il magazzinier
   const codice = `INVR-${Date.now().toString().slice(-7)}`;
   const [art] = await ok(s.from('articoli').insert({ codice, descrizione: `Prova inventario reparto ${codice}`, um_acquisto: 'KG', um_uscita: 'KG' }).select('id'));
   const documento = async (tipo: string, righe: Record<string, unknown>[], testata: Record<string, unknown> = {}) => {
-    const [d] = await ok(s.from('documenti').insert({ struttura_id: alfa, tipo, data: new Date().toISOString().slice(0, 10), ...testata }).select('id'));
+    const [d] = await ok(s.from('documenti').insert({ struttura_id: alfa, tipo, data: oggiRoma, ...testata }).select('id'));
     for (const r of righe) await ok(s.from('righe_documento').insert({ documento_id: d.id, struttura_id: alfa, articolo_id: art.id, unita: 'KG', ...r }).select('id'));
     return d.id as string;
   };

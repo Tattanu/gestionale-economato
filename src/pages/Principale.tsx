@@ -302,7 +302,7 @@ function PrincipaleGestione() {
     : gestisceStruttura
       ? [
           { etichetta: 'Reparti', descrizione: 'Reparti che ricevono la merce', link: '/reparti' },
-          { etichetta: 'Magazzinieri', descrizione: 'Utenze dei magazzinieri della struttura', link: '/utenti' },
+          { etichetta: 'Utenti', descrizione: 'Magazzinieri, chef e ricevimento della struttura', link: '/utenti' },
           { etichetta: 'Struttura', descrizione: 'Impostazioni e dati societari', link: '/strutture' },
         ]
       : [];

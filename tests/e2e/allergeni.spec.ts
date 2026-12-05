@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
+import { pagineDelMenu } from './menu';
 
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD || !env?.SUPABASE_SECRET_KEY, 'Serve .env.prova (vedi README)');
@@ -98,9 +99,9 @@ test('chef: solo le sue pagine, nessun dato di costo, ingrediente con gli allerg
 
   await accedi(page, 'chefAlfa');
   // menu ridotto
-  const menu = page.getByRole('navigation');
-  await expect(menu.getByRole('link', { name: 'Ingredienti' })).toBeVisible();
-  for (const voce of ['Report budget', 'Fatture', 'Magazzino', 'Listini', 'Giacenze']) await expect(menu.getByRole('link', { name: voce })).toHaveCount(0);
+  const pagine = await pagineDelMenu(page);
+  expect(pagine).toContain('Ingredienti');
+  for (const voce of ['Report budget', 'Fatture', 'Documenti di magazzino', 'Listini', 'Giacenze']) expect(pagine).not.toContain(voce);
   // anche scrivendo l'indirizzo si torna alla pagina principale
   await page.goto('/fatture');
   await expect(page).toHaveURL(/\/$/);
@@ -138,9 +139,9 @@ test('economo: l’ingrediente dello chef è in «da rivedere»', async ({ page 
 // revisione dei menu (03/12/2026): il ricevimento legge ingredienti e allergeni senza poterli cambiare
 test('ricevimento: ingredienti e allergeni in sola lettura', async ({ page }) => {
   await accedi(page, 'ricevimentoAlfa');
-  const menu = page.getByTestId('menu-voci');
-  await expect(menu.getByRole('link', { name: 'Ingredienti', exact: true })).toHaveCount(1);
-  await expect(menu.getByRole('link', { name: 'Allergeni dei prodotti', exact: true })).toHaveCount(1);
+  const pagine = await pagineDelMenu(page);
+  expect(pagine).toContain('Ingredienti');
+  expect(pagine).toContain('Allergeni dei prodotti');
   await page.goto('/ingredienti');
   await expect(page.getByRole('row', { name: new RegExp(`Pasta secca prova ${codice}`) })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Nuovo ingrediente' })).toHaveCount(0);

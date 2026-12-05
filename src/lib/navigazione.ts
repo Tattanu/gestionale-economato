@@ -2,18 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { titoloIndirizzo } from './aree';
 import { usePreferenza } from './preferenze';
 
-// Prototipo del menu in aree (05/12/2026): l'utente sceglie come navigare e lo prova sui dati veri.
-// «classico» = menu di prima (una voce per pagina); «A» = una voce per area, con la pagina d'area (tasti delle azioni,
-// pagine); «B» = menu laterale con le aree come gruppi apribili. Modo e preferiti seguono l'utente su ogni dispositivo
-// (preferenze_utente); gli «usati di recente» restano sul dispositivo (cambiano a ogni pagina: non serve inviarli).
-
-export type ModoNavigazione = 'classico' | 'A' | 'B';
-
-export function useModoNavigazione(): [ModoNavigazione, (m: ModoNavigazione) => void] {
-  const [valore, salva] = usePreferenza('Modo di navigazione');
-  const modo: ModoNavigazione = valore === 'A' || valore === 'B' ? valore : 'classico';
-  return [modo, salva];
-}
+// Menu in aree (scelta dell'utente del 06/12/2026, dopo la prova dei prototipi A e B: tenuto il modo A).
+// I preferiti seguono l'utente su ogni dispositivo (preferenze_utente); gli «usati di recente» restano sul dispositivo
+// (cambiano a ogni pagina: non serve inviarli).
 
 /** Indirizzi preferiti dell'utente, nell'ordine in cui li ha aggiunti. */
 export function usePreferiti(): { preferiti: string[]; preferito: (link: string) => boolean; cambia: (link: string) => void } {

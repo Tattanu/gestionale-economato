@@ -178,7 +178,8 @@ export function Fattura() {
       <Group justify="space-between" wrap="wrap" align="flex-start">
         <Stack gap={2}>
           <Title order={2}>{titolo}</Title>
-          <Text>
+          {/* div e non p: dentro c'è l'etichetta della sigla (un div non può stare in un paragrafo) */}
+          <Text component="div">
             {f.fornitore} · {f.id_fiscale}
             {f.sigla && <Badge ml="xs" variant="outline" data-aiuto="fattura.sigla">sigla {f.sigla}</Badge>}
           </Text>

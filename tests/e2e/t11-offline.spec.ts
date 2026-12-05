@@ -6,6 +6,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
+import { apriPagina } from './menu';
 
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.SUPABASE_SECRET_KEY || !env?.PROVA_PASSWORD, 'Serve .env.prova (vedi README)');
@@ -25,20 +26,14 @@ async function dispositivo(browser: Browser, utente: string, password: string): 
   return pagina;
 }
 
-// Sul tablet in verticale il menu è chiuso dietro il pulsante «Menu».
-async function apriSezione(pagina: Page, nome: string) {
-  const menu = pagina.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await pagina.getByTestId('menu-voci').getByRole('link', { name: nome, exact: true }).click();
-}
 
 test('articolo creato senza rete arriva nel cloud una volta e compare sull\'altro dispositivo', async ({ browser }) => {
   const codice = `T11${Date.now().toString().slice(-8)}`;
   const a = await dispositivo(browser, env!.AMMINISTRATORE_EMAIL, env!.AMMINISTRATORE_PASSWORD);
   const b = await dispositivo(browser, email('magazziniereAlfa'), env!.PROVA_PASSWORD);
 
-  await apriSezione(a, 'Articoli');
-  await apriSezione(b, 'Articoli');
+  await apriPagina(a, 'Articoli');
+  await apriPagina(b, 'Articoli');
 
   // Dispositivo A senza rete
   await a.context().setOffline(true);
@@ -74,7 +69,7 @@ test('reparto creato senza rete dall\'economo A: lo vede il magazziniere A, non 
   const b = await dispositivo(browser, email('magazziniereAlfa'), env!.PROVA_PASSWORD);
   const c = await dispositivo(browser, email('economoBeta'), env!.PROVA_PASSWORD);
 
-  await apriSezione(a, 'Reparti');
+  await apriPagina(a, 'Reparti');
   await a.context().setOffline(true);
   await a.getByRole('button', { name: 'Nuovo reparto' }).click();
   await a.getByLabel('Nome').fill(nome);
@@ -90,7 +85,7 @@ test('reparto creato senza rete dall\'economo A: lo vede il magazziniere A, non 
   await b.goto('/reparti');
   await expect(b.getByRole('cell', { name: nome })).toBeVisible({ timeout: 60_000 });
 
-  await apriSezione(c, 'Reparti');
+  await apriPagina(c, 'Reparti');
   await expect(c.getByRole('heading', { name: /Reparti/ })).toBeVisible();
   await expect(c.getByRole('cell', { name: nome })).toHaveCount(0);
 });
@@ -105,7 +100,7 @@ test('spostamento creato senza rete: arriva una volta, il server assegna il nume
   const a = await dispositivo(browser, email('economoAlfa'), env!.PROVA_PASSWORD);
   const b = await dispositivo(browser, email('magazziniereAlfa'), env!.PROVA_PASSWORD);
 
-  await apriSezione(a, 'Magazzino');
+  await apriPagina(a, 'Documenti di magazzino');
   await a.context().setOffline(true);
   await a.getByRole('button', { name: 'Nuovo spostamento' }).click();
   await a.getByRole('combobox', { name: 'Reparto che riceve' }).click();
@@ -139,7 +134,7 @@ test('spostamento creato senza rete: arriva una volta, il server assegna il nume
   // Il numero definitivo torna sul dispositivo A e compare sul magazziniere
   const numero = `${docs![0].anno}/${String(docs![0].numero).padStart(4, '0')}`;
   await expect(riga).toContainText(numero, { timeout: 60_000 });
-  await apriSezione(b, 'Magazzino');
+  await apriPagina(b, 'Documenti di magazzino');
   await expect(b.getByRole('row').filter({ hasText: riceve })).toContainText(numero, { timeout: 60_000 });
 });
 
@@ -148,7 +143,7 @@ test('codice doppio creato senza rete: operazione respinta, spiegata e raggiungi
   const a = await dispositivo(browser, env!.AMMINISTRATORE_EMAIL, env!.AMMINISTRATORE_PASSWORD);
   const b = await dispositivo(browser, env!.AMMINISTRATORE_EMAIL, env!.AMMINISTRATORE_PASSWORD);
   const nuovo = async (p: Page, descrizione: string) => {
-    await apriSezione(p, 'Articoli');
+    await apriPagina(p, 'Articoli');
     await p.getByRole('button', { name: 'Nuovo articolo' }).click();
     await p.getByLabel('Codice interno').fill(codice);
     await p.getByLabel('Descrizione').fill(descrizione);

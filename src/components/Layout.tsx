@@ -1,10 +1,9 @@
-import { ActionIcon, AppShell, Burger, Button, Group, Modal, NavLink, ScrollArea, Select, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, AppShell, Burger, Button, Group, Modal, ScrollArea, Select, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useEffect } from 'react';
-import { NavLink as RouterLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { etichettaRuolo } from '../lib/dominio';
-import { vedePagina } from '../lib/menu';
 import { useScriveSulTelefono, useTelefono } from '../lib/schermo';
 import { useSessione } from '../lib/sessione';
 import { AiutoProlungato } from './AiutoProlungato';
@@ -12,37 +11,11 @@ import { Aspetto } from './Aspetto';
 import { Guida } from './Guida';
 import { RicercaGlobale } from './RicercaGlobale';
 import { StatoSincronizzazione } from './StatoSincronizzazione';
-import { BarraAree, PreferitiERecenti, SceltaModo, TastoNuovo, VociAree } from './Navigazione';
-import { useModoNavigazione, useRecenti } from '../lib/navigazione';
+import { BarraAree, PreferitiERecenti, TastoNuovo, VociAree } from './Navigazione';
+import { useRecenti } from '../lib/navigazione';
 
-// Regola «semplificare» (03/12/2026): ogni ruolo vede solo le voci del suo lavoro; chi vede cosa è in lib/menu.ts.
-const VOCI: { percorso: string; etichetta: string }[] = [
-  { percorso: '/', etichetta: 'Pagina principale' },
-  { percorso: '/report', etichetta: 'Report budget' },
-  { percorso: '/consumo-reparti', etichetta: 'Consumo dei reparti' },
-  { percorso: '/magazzino', etichetta: 'Magazzino' },
-  { percorso: '/fatture', etichetta: 'Fatture' },
-  { percorso: '/listini', etichetta: 'Listini' },
-  { percorso: '/giacenze', etichetta: 'Giacenze' },
-  { percorso: '/storia', etichetta: 'Storia articolo' },
-  { percorso: '/presenze', etichetta: 'Presenze' },
-  { percorso: '/budget', etichetta: 'Budget e stagione' },
-  { percorso: '/articoli', etichetta: 'Articoli' },
-  { percorso: '/ricette', etichetta: 'Ricettario' },
-  { percorso: '/libro-allergeni', etichetta: 'Libro allergeni' },
-  { percorso: '/cartellini', etichetta: 'Modelli dei cartellini' },
-  { percorso: '/ingredienti', etichetta: 'Ingredienti' },
-  { percorso: '/allergeni', etichetta: 'Allergeni dei prodotti' },
-  { percorso: '/categorie', etichetta: 'Categorie' },
-  { percorso: '/reparti', etichetta: 'Reparti' },
-  { percorso: '/strutture', etichetta: 'Strutture' },
-  { percorso: '/utenti', etichetta: 'Utenti' },
-  { percorso: '/registro', etichetta: 'Registro modifiche' },
-  { percorso: '/respinti', etichetta: 'Operazioni respinte' },
-  // 20/10/2026: manuale completo, da ogni pagina
-  { percorso: '/manuale', etichetta: '📖 Manuale' },
-];
-
+// Menu in aree (scelta dell'utente del 06/12/2026): ogni ruolo vede solo le aree, le pagine e le azioni del suo
+// lavoro (lib/aree.ts, lib/menu.ts); «＋ Nuovo» sempre in alto; sullo smartphone le aree anche nella barra in basso.
 export function Layout() {
   const [aperto, { toggle, close }] = useDisclosure();
   const { profilo, ruolo, strutture, struttura, scegliStruttura, esci } = useSessione();
@@ -62,11 +35,7 @@ export function Layout() {
     chiudiCerca();
   }, [posizione.pathname, posizione.search, chiudiCerca]);
 
-  const voci = VOCI.filter((v) => vedePagina(ruolo, v.percorso));
-  // prototipo del menu in aree (05/12/2026): «classico» = menu di prima; A e B = aree (vedi lib/navigazione.ts)
-  const [modo] = useModoNavigazione();
   const recenti = useRecenti(posizione.pathname);
-  const aree = modo !== 'classico';
 
   const uscita = async () => {
     try {
@@ -80,8 +49,8 @@ export function Layout() {
     <AppShell
       // la barra di ricerca (20/10/2026): su schermi stretti va su una riga sua
       header={{ height: telefono ? 52 : { base: 158, sm: 112, lg: 64 }, collapsed: scrive }}
-      navbar={{ width: aree ? 270 : 240, breakpoint: 'sm', collapsed: { mobile: !aperto } }}
-      footer={{ height: 58, collapsed: !aree || !telefono || scrive }}
+      navbar={{ width: 270, breakpoint: 'sm', collapsed: { mobile: !aperto } }}
+      footer={{ height: 58, collapsed: !telefono || scrive }}
       padding={telefono ? 'xs' : 'md'}
     >
       <AppShell.Header px={telefono ? 'xs' : 'md'} py={telefono ? 6 : 8}>
@@ -114,7 +83,7 @@ export function Layout() {
               <ActionIcon variant="default" size="lg" onClick={apriCerca} aria-label="Cerca nel programma" data-aiuto="ricerca">
                 🔍
               </ActionIcon>
-              {aree && <TastoNuovo compatto />}
+              <TastoNuovo compatto />
             </Group>
             <span data-aiuto="stato-sync" style={{ flexShrink: 0 }}><StatoSincronizzazione /></span>
           </Group>
@@ -148,7 +117,7 @@ export function Layout() {
             <RicercaGlobale />
           </div>
           <Group gap="xs" wrap="nowrap">
-            {aree && <TastoNuovo />}
+            <TastoNuovo />
             <Guida />
             <Aspetto />
             <span data-aiuto="stato-sync"><StatoSincronizzazione /></span>
@@ -165,31 +134,13 @@ export function Layout() {
       <AppShell.Navbar p="sm">
         {/* le voci scorrono; utente ed «Esci» restano sempre visibili in fondo, anche su schermi bassi */}
         <AppShell.Section grow component={ScrollArea} type="auto" data-testid="menu-voci">
-          {aree ? (
-            <Stack gap={2}>
-              <PreferitiERecenti recenti={recenti} telefono={telefono} onClick={close} />
-              <VociAree modo={modo as 'A' | 'B'} telefono={telefono} onClick={close} />
-            </Stack>
-          ) : (
-          <Stack gap={4}>
-            {voci.map((v) => (
-              <NavLink
-                key={v.percorso}
-                component={RouterLink}
-                to={v.percorso}
-                label={v.etichetta}
-                data-aiuto={v.percorso === '/' ? 'menu.principale' : `menu${v.percorso.replace('/', '.')}`}
-                active={v.percorso === '/' ? posizione.pathname === '/' : posizione.pathname.startsWith(v.percorso)}
-                onClick={close}
-                py={telefono ? 6 : 'md'}
-              />
-            ))}
+          <Stack gap={2}>
+            <PreferitiERecenti recenti={recenti} telefono={telefono} onClick={close} />
+            <VociAree telefono={telefono} onClick={close} />
           </Stack>
-          )}
         </AppShell.Section>
         <AppShell.Section pt="sm">
           <Stack gap={4}>
-            <SceltaModo />
             <Text size="sm" fw={600} data-aiuto="utente">
               {profilo?.nome}
             </Text>
@@ -209,9 +160,9 @@ export function Layout() {
         </AppShell.Section>
       </AppShell.Navbar>
 
-      {aree && telefono && (
+      {telefono && (
         <AppShell.Footer>
-          <BarraAree modo={modo as 'A' | 'B'} />
+          <BarraAree />
         </AppShell.Footer>
       )}
 

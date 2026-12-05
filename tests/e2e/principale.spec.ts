@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
+import { apriMenu, pagineDelMenu, vociMenu } from './menu';
 
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD, 'Serve .env.prova (vedi README)');
@@ -30,10 +31,9 @@ test('magazziniere: si apre la pagina principale con i tasti per lavorare da sol
   // il maxi tasto porta al documento nuovo
   await page.getByRole('link', { name: /Nuovo spostamento/ }).first().click();
   await expect(page).toHaveURL(/\/magazzino\/nuovo\/spostamento$/);
-  // «Pagina principale» nel menu riporta qui
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole('link', { name: 'Pagina principale' }).click();
+  // «Oggi» nel menu riporta qui
+  await apriMenu(page);
+  await vociMenu(page).getByRole('link', { name: '☀️ Oggi' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -51,24 +51,16 @@ test('controllore: solo consultazione, niente tasti per creare', async ({ page }
   await expect(page.getByRole('link', { name: /＋/ })).toHaveCount(0);
   // revisione dei menu (03/12/2026): solo report, giacenze, ingredienti e allergeni; rivede gli ingredienti dello chef
   await expect(page.getByText('Da rivedere: ingredienti dello chef')).toBeVisible();
-  const menu = page.getByTestId('menu-voci');
-  for (const voce of ['Report budget', 'Consumo dei reparti', 'Giacenze', 'Ingredienti', 'Allergeni dei prodotti']) {
-    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(1);
-  }
-  for (const voce of ['Magazzino', 'Fatture', 'Listini', 'Budget e stagione', 'Categorie', 'Reparti', 'Strutture']) {
-    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(0);
-  }
+  const pagine = await pagineDelMenu(page);
+  for (const voce of ['Report budget', 'Consumo dei reparti', 'Giacenze', 'Ingredienti', 'Allergeni dei prodotti']) expect(pagine).toContain(voce);
+  for (const voce of ['Documenti di magazzino', 'Fatture', 'Listini', 'Budget e stagione', 'Categorie', 'Reparti', 'Strutture']) expect(pagine).not.toContain(voce);
 });
 
 test('magazziniere: nel menu solo il lavoro quotidiano', async ({ page }) => {
   await entraDa(page, 'magazziniereAlfa', '/');
-  const menu = page.getByTestId('menu-voci');
-  for (const voce of ['Magazzino', 'Fatture', 'Giacenze', 'Presenze', 'Articoli']) {
-    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(1);
-  }
-  for (const voce of ['Report budget', 'Listini', 'Budget e stagione', 'Categorie', 'Reparti', 'Strutture', 'Ingredienti']) {
-    await expect(menu.getByRole('link', { name: voce, exact: true })).toHaveCount(0);
-  }
+  const pagine = await pagineDelMenu(page);
+  for (const voce of ['Documenti di magazzino', 'Fatture', 'Giacenze', 'Presenze', 'Articoli']) expect(pagine).toContain(voce);
+  for (const voce of ['Report budget', 'Listini', 'Budget e stagione', 'Categorie', 'Reparti', 'Strutture', 'Ingredienti']) expect(pagine).not.toContain(voce);
 });
 
 test('elemento indicato dal collegamento evidenziato; «Indietro» fisso nella barra in alto', async ({ page }) => {

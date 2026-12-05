@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 // @ts-expect-error modulo JavaScript degli script
 import { UTENTI_PROVA, leggiEnvProva } from '../../scripts/env-prova.mjs';
+import { apriPagina } from './menu';
 
 const env = leggiEnvProva() as Record<string, string> | null;
 test.skip(!env?.PROVA_PASSWORD, 'Serve .env.prova (vedi README)');
@@ -15,16 +16,11 @@ async function entra(pagina: Page) {
   await pagina.getByRole('button', { name: 'Accedi' }).click();
   await expect(pagina.getByTestId('stato-sync')).toHaveText('Sincronizzato', { timeout: 60_000 });
 }
-async function apriSezione(pagina: Page, nome: string) {
-  const menu = pagina.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
-  await pagina.getByTestId('menu-voci').getByRole('link', { name: nome, exact: true }).click();
-}
 const numeroIt = (s: string) => Number(s.replace(/[^\d,−-]/g, '').replace('−', '-').replace(',', '.'));
 
 test('giacenze: ordinamento, filtro, Excel e PDF con le sole righe filtrate', async ({ page }, info) => {
   await entra(page);
-  await apriSezione(page, 'Giacenze');
+  await apriPagina(page, 'Giacenze');
   const righe = page.locator('tbody tr');
   await expect(righe.first()).toBeVisible({ timeout: 60_000 });
 
@@ -73,7 +69,7 @@ test('giacenze: ordinamento, filtro, Excel e PDF con le sole righe filtrate', as
 
 test('spostamento oltre la giacenza: consentito, giacenza "dopo" in rosso; «Indietro» torna all\'elenco', async ({ page }) => {
   await entra(page);
-  await apriSezione(page, 'Magazzino');
+  await apriPagina(page, 'Documenti di magazzino');
   await page.getByRole('button', { name: 'Nuovo spostamento' }).click();
   await page.getByTestId('cerca-articolo-documento').fill('PAS');
   await page.getByRole('button', { name: /PAS.*giacenza/ }).first().click();
@@ -91,7 +87,7 @@ test('spostamento oltre la giacenza: consentito, giacenza "dopo" in rosso; «Ind
 
 test('ricerca nel contenuto dei documenti e storia dell\'articolo (aceto balsamico)', async ({ page }) => {
   await entra(page);
-  await apriSezione(page, 'Magazzino');
+  await apriPagina(page, 'Documenti di magazzino');
   await page.getByRole('button', { name: 'Tutto lo storico' }).click();
 
   // ricerca libera: trova i documenti che contengono l'articolo senza aprirli

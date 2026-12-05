@@ -8,6 +8,12 @@ import { useSessione } from '../lib/sessione';
 // Fase 5a — pagina principale di chef e ricevimento: poche cose, solo quelle che possono fare (regola «semplificare»,
 // 03/12/2026). Niente costi, fatture, magazzino.
 
+/** Saluto secondo l'ora di Roma, come nella pagina principale di gestione. */
+function saluto(): string {
+  const ora = Number(new Intl.DateTimeFormat('it-IT', { hour: 'numeric', hour12: false, timeZone: 'Europe/Rome' }).format(new Date()));
+  return ora < 13 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera';
+}
+
 export function PrincipaleCucina() {
   const { profilo, ruolo, struttura, scriveRicette } = useSessione();
   const { data: daVerificare } = useQuery<{ n: number }>(
@@ -25,7 +31,7 @@ export function PrincipaleCucina() {
   return (
     <Stack>
       <div>
-        <Title order={2}>Buongiorno{profilo?.nome ? `, ${profilo.nome}` : ''}</Title>
+        <Title order={2}>{saluto()}{profilo?.nome ? `, ${profilo.nome}` : ''}</Title>
         <Text c="dimmed">{etichettaRuolo(ruolo)}{struttura ? ` · ${struttura.nome}` : ''}</Text>
       </div>
       {nRespinti > 0 && (
@@ -69,7 +75,7 @@ export function PrincipaleCucina() {
       </SimpleGrid>
       {!scriveRicette && (
         <Paper withBorder p="md">
-          <Text>Ricettario, ingredienti e allergeni sono in sola lettura (l'economo può darti il permesso di scrivere le ricette). Il libro allergeni lo stampi tu; i cartellini del buffet arrivano con i prossimi aggiornamenti.</Text>
+          <Text>Ricettario, ingredienti e allergeni sono in sola lettura (l'economo può darti il permesso di scrivere le ricette). Libro allergeni, piatti del giorno e cartellini del buffet li prepari e stampi tu, dal Libro allergeni.</Text>
         </Paper>
       )}
     </Stack>
