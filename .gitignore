@@ -41,3 +41,6 @@ playwright-report
 *.njsproj
 *.sln
 *.sw?
+
+# app compilata per il server di casa (contiene il suo indirizzo di rete): mai nel repository
+dist-rete/
