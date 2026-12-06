@@ -1,8 +1,12 @@
-import { Badge, Stack, Switch, Text, Title } from '@mantine/core';
+import { Badge, Group, Stack, Switch, Text, Title } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useApriArticolo } from '../../components/ApriArticolo';
+import { ModuloInventario } from '../../components/ModuloInventario';
 import { TabellaDati, type Colonna } from '../../components/TabellaDati';
+import { apriInventarioCompilato } from '../../lib/dati/conteggi';
 import { Big, daDatabase } from '../../lib/decimale';
 import { quantita } from '../../lib/formato';
 import { useSessione } from '../../lib/sessione';
@@ -45,7 +49,10 @@ const COLONNE: Colonna<Riga>[] = [
 ];
 
 export function Giacenze() {
-  const { struttura } = useSessione();
+  const { struttura, utenteId, ruolo, gestisceStruttura } = useSessione();
+  const navigate = useNavigate();
+  // rettifica da Excel (06/12/2026): economo e magazziniere; le quantità vanno in un inventario da controllare
+  const puoRettificare = gestisceStruttura || ruolo === 'magazziniere';
   // un tocco: storia dei movimenti o scheda dell'articolo (19/10/2026)
   const { apri, finestra } = useApriArticolo();
   const [anche0, setAnche0] = useState(false);
@@ -63,6 +70,29 @@ export function Giacenze() {
     <Stack>
       <Title order={2}>Giacenze magazzino centrale · {struttura.nome}</Title>
       <Text c="dimmed">Calcolate dal server con FIFO/FEFO. Il totale in fondo considera solo le righe filtrate. Tocca un articolo per la sua storia o la sua scheda.</Text>
+      {puoRettificare && (
+        <Group data-aiuto="giacenze.rettifica">
+          <ModuloInventario
+            etichetta="Rettifica da Excel: scarica modulo"
+            testId="rettifica-excel"
+            chiediOra
+            prepara={() => ({
+              dati: { tipo: 'magazzino', struttura: { id: struttura.id, nome: struttura.nome ?? '' }, ora: new Date().toISOString(), titolo: `Inventario magazzino ${struttura.nome}` },
+              colonneInfo: ['Giacenza teorica'],
+              righe: righe.map((r) => ({
+                articoloId: r.articolo_id, codice: r.codice, descrizione: r.descrizione, categoria: r.categoria, um: r.um_uscita, info: [q(r)],
+              })),
+            })}
+            usa={async (conteggi, ora) => {
+              const id = await apriInventarioCompilato(
+                { tipo: 'inventario', strutturaId: struttura.id, ora: ora ?? new Date().toISOString(), note: 'Rettifica da modulo Excel' }, conteggi, utenteId,
+              );
+              notifications.show({ color: 'green', message: `Inventario aperto con ${conteggi.length} articoli contati: controlla e sistema le differenze.` });
+              navigate(`/magazzino/${id}`);
+            }}
+          />
+        </Group>
+      )}
       <Switch data-aiuto="giacenze.zero" label="Mostra anche a zero" checked={anche0} onChange={(e) => setAnche0(e.currentTarget.checked)} />
       <TabellaDati
         titolo="Giacenze magazzino centrale"

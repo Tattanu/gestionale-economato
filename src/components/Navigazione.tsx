@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Group, Menu, NavLink, Stack, Text, UnstyledButton } from '@mantine/core';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink as RouterLink, useLocation, useNavigate } from 'react-router';
 import { areaDiIndirizzo, areeDelRuolo, titoloIndirizzo, type Area } from '../lib/aree';
 import { usePreferiti } from '../lib/navigazione';
@@ -136,52 +136,60 @@ export function VociAree({ telefono, onClick }: { telefono: boolean; onClick: ()
 }
 
 /**
- * Smartphone: barra in basso con le aree del ruolo, a portata di pollice. Al massimo 5 posti: «Oggi», le aree e, se
- * non ci stanno, «Altro». Un tocco apre la pagina d'area.
+ * Smartphone: barra in basso con «Oggi» e tutte le aree del ruolo, a portata di pollice. Se non ci stanno si scorre
+ * a destra e a sinistra (scelta dell'utente del 06/12/2026, al posto del menu «Altro»): le sfumature ai lati dicono
+ * che c'è altro, l'area aperta si porta da sola in vista. Un tocco apre la pagina d'area.
  */
 export function BarraAree() {
   const aree = useAree();
   const posizione = useLocation();
-  const navigate = useNavigate();
   const corrente = posizione.pathname === '/' ? 'oggi' : areaDiIndirizzo(posizione.pathname)?.id;
   const { segnalazioni } = useSegnalazioni();
   const perChiave = (chiave: string) => (chiave === 'oggi' ? diPagina(segnalazioni, '/') : diArea(segnalazioni, aree.find((a) => a.id === chiave)));
-  const posti = aree.length <= 4 ? aree : aree.slice(0, 3);
-  const altre = aree.length <= 4 ? [] : aree.slice(3);
+  const barra = useRef<HTMLDivElement>(null);
+  const [lati, setLati] = useState({ sinistra: false, destra: false });
 
-  const contenuto = (icona: string, nome: string, attivo: boolean, chiavi: string[]) => (
-    <Stack gap={0} align="center" style={{ color: attivo ? 'var(--mantine-primary-color-filled)' : undefined, fontWeight: attivo ? 700 : 400 }}>
-      <span style={{ fontSize: 20, lineHeight: 1.1, position: 'relative' }}>
-        {icona}
-        <span style={{ position: 'absolute', top: -4, left: '70%' }}><PallinoDi s={chiavi.flatMap(perChiave)} piccolo /></span>
-      </span>
-      <Text size="11px" lh={1.2} inherit>{nome}</Text>
-    </Stack>
-  );
-  const collegamento = (chiave: string, icona: string, nome: string, to: string) => (
-    <UnstyledButton key={chiave} component={Link} to={to} className="tasto-barra-aree" aria-label={nome} aria-current={corrente === chiave ? 'page' : undefined}>
-      {contenuto(icona, nome, corrente === chiave, [chiave])}
-    </UnstyledButton>
-  );
+  const misura = useCallback(() => {
+    const el = barra.current;
+    if (!el) return;
+    const sinistra = el.scrollLeft > 4;
+    const destra = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setLati((x) => (x.sinistra === sinistra && x.destra === destra ? x : { sinistra, destra }));
+  }, []);
+  useEffect(() => {
+    misura();
+    window.addEventListener('resize', misura);
+    return () => window.removeEventListener('resize', misura);
+  }, [misura, aree.length]);
+  useEffect(() => {
+    // l'area aperta si porta in vista (per esempio arrivando da un link)
+    barra.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+    misura();
+  }, [corrente, misura]);
+
+  const collegamento = (chiave: string, icona: string, nome: string, to: string) => {
+    const attivo = corrente === chiave;
+    return (
+      <UnstyledButton key={chiave} component={Link} to={to} className="tasto-barra-aree" aria-label={nome} aria-current={attivo ? 'page' : undefined}>
+        <Stack gap={0} align="center" style={{ color: attivo ? 'var(--mantine-primary-color-filled)' : undefined, fontWeight: attivo ? 700 : 400 }}>
+          <span style={{ fontSize: 20, lineHeight: 1.1, position: 'relative' }}>
+            {icona}
+            <span style={{ position: 'absolute', top: -4, left: '70%' }}><PallinoDi s={perChiave(chiave)} piccolo /></span>
+          </span>
+          <Text size="11px" lh={1.2} inherit style={{ whiteSpace: 'nowrap' }}>{nome}</Text>
+        </Stack>
+      </UnstyledButton>
+    );
+  };
 
   return (
-    <div className="barra-aree" data-testid="barra-aree" data-aiuto="barra-aree">
-      {collegamento('oggi', '☀️', 'Oggi', '/')}
-      {posti.map((a) => collegamento(a.id, a.icona, a.corto, `/area/${a.id}`))}
-      {altre.length > 0 && (
-        <Menu position="top-end" shadow="md" width={260} withinPortal>
-          <Menu.Target>
-            <UnstyledButton className="tasto-barra-aree" aria-label="Altro" aria-current={altre.some((a) => a.id === corrente) ? 'page' : undefined}>
-              {contenuto('⋯', 'Altro', altre.some((a) => a.id === corrente), altre.map((a) => a.id))}
-            </UnstyledButton>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {altre.map((a) => (
-              <Menu.Item key={a.id} onClick={() => navigate(`/area/${a.id}`)} rightSection={<PallinoDi s={diArea(segnalazioni, a)} piccolo />}>{a.icona} {a.titolo}</Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
-      )}
+    <div className="barra-aree-cornice" data-testid="barra-aree" data-aiuto="barra-aree">
+      <div className="barra-aree" ref={barra} onScroll={misura}>
+        {collegamento('oggi', '☀️', 'Oggi', '/')}
+        {aree.map((a) => collegamento(a.id, a.icona, a.corto, `/area/${a.id}`))}
+      </div>
+      {lati.sinistra && <span className="barra-aree-sfumatura sinistra" aria-hidden />}
+      {lati.destra && <span className="barra-aree-sfumatura destra" aria-hidden data-testid="barra-aree-altro" />}
     </div>
   );
 }

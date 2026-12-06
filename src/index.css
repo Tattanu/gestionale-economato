@@ -183,19 +183,48 @@ th:last-child > .divisore-colonna {
 }
 
 /* prototipo del menu in aree (05/12/2026): barra delle aree in basso sullo smartphone */
+.barra-aree-cornice {
+  position: relative;
+  height: 100%;
+}
 .barra-aree {
   display: flex;
   height: 100%;
   align-items: stretch;
-  justify-content: space-around;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   padding-bottom: env(safe-area-inset-bottom);
 }
+.barra-aree::-webkit-scrollbar {
+  display: none;
+}
 .tasto-barra-aree {
-  flex: 1 1 0;
+  /* circa 4 tasti e mezzo sullo schermo del telefono: quello tagliato a metà dice che si può scorrere; se sono meno si allargano fino a riempire la barra */
+  flex: 1 0 auto;
+  min-width: max(68px, 22%);
+  padding: 0 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  scroll-snap-align: start;
+}
+.barra-aree-sfumatura {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  pointer-events: none;
+}
+.barra-aree-sfumatura.sinistra {
+  left: 0;
+  background: linear-gradient(to right, var(--mantine-color-body), transparent);
+}
+.barra-aree-sfumatura.destra {
+  right: 0;
+  background: linear-gradient(to left, var(--mantine-color-body), transparent);
 }
 .tasto-barra-aree[aria-current='page'] {
   background: var(--mantine-primary-color-light);

@@ -4,6 +4,8 @@ import { useQuery } from '@powersync/react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CercaArticolo, type ArticoloScelto } from '../../components/CercaArticolo';
+import { ModuloInventario } from '../../components/ModuloInventario';
+import { apriInventarioCompilato, registraConteggi } from '../../lib/dati/conteggi';
 import { TabellaDati, type Colonna } from '../../components/TabellaDati';
 import { consumoReparto, type ConsumoArticolo, type ConteggioReparto, type MovimentoReparto } from '../../lib/calcoli/consumoReparto';
 import { perCampoDataOra } from '../../lib/calcoli/inventario';
@@ -86,6 +88,26 @@ function NuovoInventarioReparto() {
     'SELECT id, nome FROM reparti WHERE struttura_id = ? AND attivo = 1 ORDER BY nome', [struttura?.id ?? ''],
   );
   const puo = gestisceStruttura || ruolo === 'magazziniere';
+  // modulo Excel (06/12/2026): la merce arrivata al reparto dall'ultimo inventario chiuso (il primo: 30 giorni) e
+  // quella contata la volta prima
+  const { data: proposti } = useQuery<{ id: string; codice: string; descrizione: string; categoria: string | null; um_uscita: string; arrivati: string | null }>(
+    `WITH prec AS (SELECT id, data, ora_riferimento FROM documenti
+                    WHERE tipo = 'inventario_reparto' AND reparto_id = ?1 AND stato = 'chiuso' AND annullato = 0
+                    ORDER BY data DESC, julianday(ora_riferimento) DESC LIMIT 1),
+          mov AS (SELECT rd.articolo_id, sum(CASE WHEN d.tipo = 'spostamento' THEN rd.quantita_uscita ELSE -rd.quantita_uscita END) AS arrivati
+                    FROM righe_documento rd JOIN documenti d ON d.id = rd.documento_id
+                   WHERE d.reparto_id = ?1 AND d.tipo IN ('spostamento', 'reso_reparto') AND d.annullato = 0 AND rd.annullata = 0
+                     AND (CASE WHEN (SELECT id FROM prec) IS NULL THEN d.data >= date('now', '-30 days')
+                               ELSE julianday(coalesce(d.ora_riferimento, d.creato_il)) > julianday((SELECT ora_riferimento FROM prec)) END)
+                   GROUP BY rd.articolo_id)
+     SELECT a.id, a.codice, a.descrizione, c.nome AS categoria, a.um_uscita, round(mov.arrivati, 3) AS arrivati
+       FROM articoli a LEFT JOIN categorie c ON c.id = a.categoria_id LEFT JOIN mov ON mov.articolo_id = a.id
+      WHERE a.id IN (SELECT articolo_id FROM mov)
+         OR a.id IN (SELECT articolo_id FROM righe_documento WHERE documento_id = (SELECT id FROM prec) AND annullata = 0)
+      ORDER BY c.nome, a.descrizione`,
+    [repartoId ?? ''],
+  );
+  const reparto = reparti.find((r) => r.id === repartoId) ?? null;
 
   const apri = async () => {
     setErrore(null);
@@ -141,6 +163,34 @@ function NuovoInventarioReparto() {
           <Group>
             <Button size="md" onClick={apri} disabled={!puo} data-aiuto="inventario-reparto.apri">Apri inventario di reparto</Button>
           </Group>
+          {puo && struttura && (
+            <Stack gap={4}>
+              <Text size="sm" c="dimmed">Oppure con Excel: scarica il modulo del reparto, fallo compilare e ricaricalo; l'inventario si apre già compilato.</Text>
+              <ModuloInventario
+                testId="modulo-reparto"
+                chiediOra
+                disabled={!reparto}
+                prepara={() => ({
+                  dati: {
+                    tipo: 'reparto', struttura: { id: struttura.id, nome: struttura.nome ?? '' }, reparto: reparto!, ora: new Date().toISOString(),
+                    titolo: `Inventario reparto ${reparto!.nome}`,
+                  },
+                  colonneInfo: ['Arrivati al reparto'],
+                  righe: proposti.map((a) => ({
+                    articoloId: a.id, codice: a.codice, descrizione: a.descrizione, categoria: a.categoria, um: a.um_uscita, info: [daDatabase(a.arrivati)],
+                  })),
+                })}
+                usa={async (conteggi, oraFile) => {
+                  const id = await apriInventarioCompilato(
+                    { tipo: 'inventario_reparto', strutturaId: struttura.id, repartoId, ora: oraFile ?? new Date().toISOString(), note: note.trim() || 'Da modulo Excel', chi: chi.trim() || null },
+                    conteggi, utenteId,
+                  );
+                  notifications.show({ color: 'green', message: `Inventario di reparto aperto con ${conteggi.length} articoli contati.` });
+                  navigate(`/magazzino/${id}`, { replace: true });
+                }}
+              />
+            </Stack>
+          )}
         </Stack>
       </Paper>
     </Stack>
@@ -151,7 +201,7 @@ function NuovoInventarioReparto() {
 function SchedaInventarioReparto({ doc }: { doc: DocReparto }) {
   const navigate = useNavigate();
   const telefono = useTelefono();
-  const { utenteId, ruolo, gestisceStruttura, profilo } = useSessione();
+  const { utenteId, ruolo, gestisceStruttura, profilo, struttura } = useSessione();
   const chiuso = doc.stato === 'chiuso';
   const puoScrivere = gestisceStruttura || ruolo === 'magazziniere';
   const sola = !puoScrivere || Boolean(doc.annullato) || chiuso;
@@ -184,8 +234,8 @@ function SchedaInventarioReparto({ doc }: { doc: DocReparto }) {
        LEFT JOIN giacenze g ON g.id = d.struttura_id || ':' || rd.articolo_id
       WHERE d.struttura_id = ?1 AND d.reparto_id = ?2 AND d.tipo IN ('spostamento', 'reso_reparto') AND d.annullato = 0 AND rd.annullata = 0
         AND (CASE WHEN ?3 = '' THEN d.data >= ?7
-                  ELSE (d.data > ?3 OR (d.data = ?3 AND julianday(d.creato_il) > julianday(?4))) END)
-        AND (d.data < ?5 OR (d.data = ?5 AND julianday(d.creato_il) <= julianday(?6)))`,
+                  ELSE (d.data > ?3 OR (d.data = ?3 AND julianday(coalesce(d.ora_riferimento, d.creato_il)) > julianday(?4))) END)
+        AND (d.data < ?5 OR (d.data = ?5 AND julianday(coalesce(d.ora_riferimento, d.creato_il)) <= julianday(?6)))`,
     [doc.struttura_id, doc.reparto_id, prec?.data ?? '', prec?.ora_riferimento ?? '', doc.data, doc.ora_riferimento, dal30],
   );
   const { data: conteggi } = useQuery<RigaConteggio>(
@@ -412,6 +462,28 @@ function SchedaInventarioReparto({ doc }: { doc: DocReparto }) {
           {chiuso && <Button variant="light" color="orange" onClick={() => setConferma('riapri')}>Riapri per correggere</Button>}
           <Button color="red" variant="subtle" onClick={() => setAnnullo('')}>Annulla inventario</Button>
         </Group>
+      )}
+
+      {!sola && (
+        <ModuloInventario
+          testId="modulo-reparto"
+          documentoId={doc.id}
+          prepara={() => ({
+            dati: {
+              tipo: 'reparto', struttura: { id: doc.struttura_id, nome: struttura?.nome ?? '' }, reparto: { id: doc.reparto_id, nome: doc.reparto ?? '' },
+              documentoId: doc.id, ora: doc.ora_riferimento, titolo: `Inventario reparto ${doc.reparto ?? ''} ${fData(doc.data)}`,
+            },
+            colonneInfo: prec ? ['Inventario precedente', 'Arrivati'] : ['Arrivati (30 giorni)'],
+            righe: righe.map((r) => ({
+              articoloId: r.id, codice: r.codice, descrizione: r.descrizione, categoria: r.categoria, um: r.um_uscita,
+              info: prec ? [r.calcolo.iniziale.q, r.arrivati] : [r.arrivati], contata: r.contata,
+            })),
+          })}
+          usa={async (conteggi) => {
+            const n = await registraConteggi({ id: doc.id, struttura_id: doc.struttura_id, tipo: 'inventario_reparto' }, conteggi, utenteId);
+            notifications.show({ color: 'green', message: `Quantità dal file: ${n} ${n === 1 ? 'articolo cambiato' : 'articoli cambiati'}.` });
+          }}
+        />
       )}
 
       {!sola && (

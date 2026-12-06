@@ -40,7 +40,7 @@ test('giacenze: ordinamento, filtro, Excel e PDF con le sole righe filtrate', as
   expect(filtrati.every((c) => c.includes('PAS'))).toBe(true);
 
   // Excel
-  const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Excel' }).click()]);
+  const [xlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '⤓ Excel', exact: true }).click()]);
   expect(xlsx.suggestedFilename()).toMatch(/^Giacenze magazzino centrale .*\.xlsx$/);
   const percorso = info.outputPath('giacenze.xlsx');
   await xlsx.saveAs(percorso);

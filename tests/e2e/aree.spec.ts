@@ -63,9 +63,15 @@ test.describe('smartphone', () => {
     await barra.getByRole('link', { name: 'Costi' }).click();
     await expect(page).toHaveURL(/\/area\/costi$/);
     await expect(barra.getByRole('link', { name: 'Costi' })).toHaveAttribute('aria-current', 'page');
-    await barra.getByRole('button', { name: 'Altro' }).click();
-    await page.getByRole('menuitem', { name: /Impostazioni/ }).click();
+    // le aree che non ci stanno si raggiungono scorrendo la barra (06/12/2026): niente menu «Altro»
+    await expect(barra.getByRole('button', { name: 'Altro' })).toHaveCount(0);
+    await expect(barra.getByTestId('barra-aree-altro')).toBeVisible();
+    const impostazioni = barra.getByRole('link', { name: 'Impost.' });
+    await impostazioni.scrollIntoViewIfNeeded();
+    await impostazioni.click();
     await expect(page).toHaveURL(/\/area\/impostazioni$/);
+    await expect(impostazioni).toBeInViewport();
+    await expect(barra.getByTestId('barra-aree-altro')).toHaveCount(0);
     await barra.getByRole('link', { name: 'Oggi' }).click();
     await expect(page).toHaveURL(/\/$/);
   });

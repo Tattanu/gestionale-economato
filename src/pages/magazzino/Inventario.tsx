@@ -6,7 +6,9 @@ import {
   Modal,
   MultiSelect,
   Paper,
+  Radio,
   SegmentedControl,
+  Select,
   SimpleGrid,
   Stack,
   Text,
@@ -19,11 +21,14 @@ import { useQuery } from '@powersync/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CercaArticolo, type ArticoloScelto } from '../../components/CercaArticolo';
+import { ModuloInventario } from '../../components/ModuloInventario';
+import { nellIntervallo, togliEccedenza } from '../../lib/calcoli/sistemazione';
+import { aggiungiARiga, aggiungiAScaricoNuovo, applicaRiduzioni, registraConteggi } from '../../lib/dati/conteggi';
 import { TabellaDati, type Colonna } from '../../components/TabellaDati';
 import { calcolaRiga, leggiAmbito, perCampoDataOra, riepiloga, type Ambito, type Calcolo, type ConteggioDb } from '../../lib/calcoli/inventario';
 import { Big, daDatabase, leggiInput } from '../../lib/decimale';
-import { TIPI_DOCUMENTO } from '../../lib/dominio';
-import { dataOra, euro, quantita as fQuantita } from '../../lib/formato';
+import { TIPI_DOCUMENTO, VENDITA_DIRETTA } from '../../lib/dominio';
+import { data as fData, dataOra, euro, quantita as fQuantita } from '../../lib/formato';
 import { db } from '../../lib/powersync/db';
 import { useTelefono } from '../../lib/schermo';
 import { useSessione } from '../../lib/sessione';
@@ -59,6 +64,27 @@ interface ArticoloInv {
 }
 
 type Vista = 'tutti' | 'da_contare' | 'contati' | 'differenze';
+
+/** Riga di uno spostamento verso un reparto, candidata per sistemare le differenze. */
+interface RigaSpost {
+  id: string;
+  articolo_id: string;
+  quantita_uscita: string;
+  destinazione: string | null;
+  documento_id: string;
+  numero: number | null;
+  anno: number | null;
+  data: string;
+  ora: string;
+  reparto_id: string;
+  reparto: string | null;
+}
+
+/** Ammanco da assegnare: scelta fatta nella finestra. */
+interface Assegna {
+  articolo: ArticoloInv;
+  quantita: Big;
+}
 
 const testoQuantita = (q: Big | null) => (q ? q.toString().replace('.', ',') : '');
 const segno = (v: Big) => (v.gt(0) ? '+' : '');
@@ -173,7 +199,7 @@ function NuovoInventario() {
 function SchedaInventario({ doc }: { doc: DocInventario }) {
   const navigate = useNavigate();
   const telefono = useTelefono();
-  const { utenteId, ruolo, gestisceStruttura, profilo } = useSessione();
+  const { utenteId, ruolo, gestisceStruttura, profilo, struttura } = useSessione();
   const chiuso = doc.stato === 'chiuso';
   const ambito = leggiAmbito(doc.ambito);
   const ids = JSON.stringify(ambito.tipo === 'tutto' ? [] : ambito.ids);
@@ -208,6 +234,45 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       GROUP BY rd.articolo_id`,
     [doc.struttura_id, doc.id, doc.data, doc.ora_riferimento],
   );
+  // spostamenti già inviati corretti sul dispositivo (sistemazione delle differenze) e non ancora ricalcolati dal
+  // server: la giacenza di oggi non li comprende ancora, si aggiunge la differenza con la quantità valorizzata
+  const { data: inSospeso } = useQuery<{ articolo_id: string; correzione: string }>(
+    `SELECT rd.articolo_id,
+            round(-sum((CASE WHEN rd.annullata = 1 THEN 0 ELSE rd.quantita_uscita END) - coalesce(v.quantita_uscita, 0)), 3) AS correzione
+       FROM righe_documento rd JOIN documenti d ON d.id = rd.documento_id
+       LEFT JOIN valorizzazioni v ON v.id = rd.id
+      WHERE d.struttura_id = ?1 AND d.tipo = 'spostamento' AND d.numero IS NOT NULL AND d.annullato = 0
+        AND NOT (d.data > ?2 OR (d.data = ?2 AND julianday(coalesce(d.ora_riferimento, d.creato_il)) > julianday(?3)))
+      GROUP BY rd.articolo_id
+     HAVING abs(correzione) > 0.0005`,
+    [doc.struttura_id, doc.data, doc.ora_riferimento],
+  );
+  // per sistemare le differenze: righe degli spostamenti verso i reparti prima di questo inventario, dalla più recente
+  const { data: spostamenti } = useQuery<RigaSpost>(
+    `SELECT rd.id, rd.articolo_id, rd.quantita_uscita, rd.destinazione, d.id AS documento_id, d.numero, d.anno, d.data,
+            coalesce(d.ora_riferimento, d.creato_il) AS ora, d.reparto_id, r.nome AS reparto
+       FROM righe_documento rd JOIN documenti d ON d.id = rd.documento_id LEFT JOIN reparti r ON r.id = d.reparto_id
+      WHERE d.struttura_id = ?1 AND d.tipo = 'spostamento' AND d.annullato = 0 AND rd.annullata = 0
+        AND rd.articolo_id IN (SELECT articolo_id FROM righe_documento WHERE documento_id = ?4 AND annullata = 0)
+        AND NOT (d.data > ?2 OR (d.data = ?2 AND julianday(coalesce(d.ora_riferimento, d.creato_il)) > julianday(?3)))
+      ORDER BY d.data DESC, julianday(coalesce(d.ora_riferimento, d.creato_il)) DESC, rd.creato_il DESC`,
+    [doc.struttura_id, doc.data, doc.ora_riferimento, doc.id],
+  );
+  // inventario chiuso precedente di ogni articolo: le eccedenze non risalgono oltre
+  const { data: precedenti } = useQuery<{ articolo_id: string; data: string; ora: string }>(
+    `SELECT ri.articolo_id, di.data, max(di.ora_riferimento) AS ora
+       FROM righe_documento ri JOIN documenti di ON di.id = ri.documento_id
+      WHERE di.struttura_id = ?1 AND di.tipo = 'inventario' AND di.stato = 'chiuso' AND di.annullato = 0 AND ri.annullata = 0 AND di.id <> ?4
+        AND (di.data < ?2 OR (di.data = ?2 AND julianday(di.ora_riferimento) < julianday(?3)))
+      GROUP BY ri.articolo_id`,
+    [doc.struttura_id, doc.data, doc.ora_riferimento, doc.id],
+  );
+  const { data: reparti } = useQuery<{ id: string; nome: string }>(
+    'SELECT id, nome FROM reparti WHERE struttura_id = ? AND attivo = 1 ORDER BY nome', [doc.struttura_id],
+  );
+  const { data: tipiBudget } = useQuery<{ codice: string; nome: string }>(
+    "SELECT codice, nome FROM tipi_budget WHERE attivo = 1 AND codice <> 'materiale_consumo' ORDER BY ordine",
+  );
   const { data: conteggi } = useQuery<ConteggioDb & { articolo_id: string }>(
     `SELECT rd.id, rd.articolo_id, rd.quantita, rd.annullata, v.quantita_uscita AS vq, v.importo AS vimp
        FROM righe_documento rd LEFT JOIN valorizzazioni v ON v.id = rd.id
@@ -225,7 +290,23 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
   const campi = useRef(new Map<string, HTMLInputElement>());
   const [daFuoco, setDaFuoco] = useState<string | null>(null);
 
-  const correzione = useMemo(() => new Map(correzioni.map((c) => [c.articolo_id, c.correzione])), [correzioni]);
+  const correzione = useMemo(() => {
+    const m = new Map(correzioni.map((c) => [c.articolo_id, c.correzione]));
+    for (const c of inSospeso) m.set(c.articolo_id, new Big(daDatabase(m.get(c.articolo_id) ?? '0') ?? 0).plus(daDatabase(c.correzione) ?? 0).toString());
+    return m;
+  }, [correzioni, inSospeso]);
+  // sistemazione delle differenze: economo e magazziniere, a inventario aperto
+  const sistema = !sola && !chiuso;
+  const [assegna, setAssegna] = useState<Assegna | null>(null);
+  const candidati = useMemo(() => {
+    const prec = new Map(precedenti.map((p) => [p.articolo_id, { data: p.data, ora: p.ora }]));
+    const m = new Map<string, RigaSpost[]>();
+    for (const r of spostamenti) {
+      if (!nellIntervallo({ data: r.data, ora: r.ora }, { data: doc.data, ora: doc.ora_riferimento }, prec.get(r.articolo_id) ?? null)) continue;
+      m.set(r.articolo_id, [...(m.get(r.articolo_id) ?? []), r]);
+    }
+    return m;
+  }, [spostamenti, precedenti, doc.data, doc.ora_riferimento]);
   const perArticolo = useMemo(() => {
     const m = new Map<string, ConteggioDb[]>();
     for (const c of conteggi) m.set(c.articolo_id, [...(m.get(c.articolo_id) ?? []), c]);
@@ -303,6 +384,29 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
     } catch (e) {
       notifications.show({ color: 'red', message: (e as Error).message });
     }
+  };
+
+  /** Eccedenza: cala gli spostamenti verso i reparti, dall'ultimo al primo. */
+  const togli = async (a: ArticoloInv, silenzioso = false) => {
+    const c = calcoli.get(a.id);
+    if (!c?.differenza || c.differenza.lte(0)) return false;
+    const righe = (candidati.get(a.id) ?? []).map((r) => ({ id: r.id, quantita_uscita: daDatabase(r.quantita_uscita) ?? new Big(0) }));
+    const { riduzioni, resto } = togliEccedenza(c.differenza, righe);
+    if (riduzioni.length === 0) return false;
+    await applicaRiduzioni(riduzioni, a.um_uscita, utenteId);
+    if (!silenzioso) {
+      notifications.show({
+        color: 'green',
+        message: `${a.codice}: tolti ${fQuantita(c.differenza.minus(resto))} ${a.um_uscita} da ${riduzioni.length === 1 ? 'uno spostamento' : `${riduzioni.length} spostamenti`}`
+          + (resto.gt(0) ? `; ${fQuantita(resto)} ${a.um_uscita} restano come eccedenza.` : '.'),
+      });
+    }
+    return true;
+  };
+  const togliTutte = async () => {
+    let n = 0;
+    for (const a of elenco) if (await togli(a, true)) n++;
+    notifications.show({ color: 'green', message: n ? `Eccedenze tolte dagli spostamenti per ${n} ${n === 1 ? 'articolo' : 'articoli'}.` : 'Nessuna eccedenza da togliere dagli spostamenti.' });
   };
 
   const cambiaStato = async (stato: 'aperto' | 'chiuso') => {
@@ -385,6 +489,26 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       chiave: 'differenza', titolo: 'Differenza', tipo: 'quantita', valore: (a) => calcoli.get(a.id)!.differenza?.toString() ?? null,
       mostra: (a) => <span data-testid={`differenza-${a.codice}`}><ColoreDifferenza c={calcoli.get(a.id)!} um={a.um_uscita} /></span>,
     },
+    ...(sistema ? [{
+      chiave: 'sistema', titolo: 'Sistema', sempre: true, valore: () => null,
+      mostra: (a: ArticoloInv) => {
+        const c = calcoli.get(a.id)!;
+        if (!c.differenza || c.differenza.eq(0)) return null;
+        const ci = (candidati.get(a.id) ?? []).length > 0;
+        return c.differenza.gt(0) ? (
+          <Button size="compact-sm" variant="light" color="blue" disabled={!ci} data-testid={`togli-${a.codice}`}
+            title={ci ? 'Cala gli ultimi spostamenti verso i reparti' : 'Nessuno spostamento da calare: entra all\'ultimo costo'}
+            onClick={(e) => { e.stopPropagation(); void togli(a); }}>
+            {ci ? 'Togli dagli spostamenti' : 'Nessuno spostamento'}
+          </Button>
+        ) : (
+          <Button size="compact-sm" variant="light" color="red" data-testid={`assegna-${a.codice}`}
+            onClick={(e) => { e.stopPropagation(); setAssegna({ articolo: a, quantita: c.differenza!.abs() }); }}>
+            Assegna…
+          </Button>
+        );
+      },
+    }] : []),
     {
       chiave: 'valore', titolo: 'Valore differenza', tipo: 'euro', valore: (a) => calcoli.get(a.id)!.valore?.toFixed(2) ?? null, nascosta: true,
       aiuto: 'Negativo = ammanco. Da aperto è una stima all’ultimo costo.',
@@ -447,6 +571,39 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
       )}
 
       {!sola && (
+        <ModuloInventario
+          documentoId={doc.id}
+          prepara={() => ({
+            dati: { tipo: 'magazzino', struttura: { id: doc.struttura_id, nome: struttura?.nome ?? '' }, documentoId: doc.id, ora: doc.ora_riferimento, titolo: `Inventario magazzino ${fData(doc.data)}` },
+            colonneInfo: ['Giacenza teorica'],
+            righe: elenco.map((a) => ({
+              articoloId: a.id, codice: a.codice, descrizione: a.descrizione, categoria: a.categoria, um: a.um_uscita,
+              info: [calcoli.get(a.id)!.teorica], contata: calcoli.get(a.id)!.contata,
+            })),
+          })}
+          usa={async (conteggi) => {
+            const n = await registraConteggi({ id: doc.id, struttura_id: doc.struttura_id, tipo: 'inventario' }, conteggi, utenteId);
+            notifications.show({ color: 'green', message: `Quantità dal file: ${n} ${n === 1 ? 'articolo cambiato' : 'articoli cambiati'}.` });
+            setVista('differenze');
+          }}
+        />
+      )}
+
+      {sistema && riepilogo.contati > 0 && (
+        <Alert color="orange" variant="light" title="Sistema le differenze" data-aiuto="inventario.sistema">
+          <Text size="sm">
+            <b>In blu</b> c'è più merce del previsto: «Togli dagli spostamenti» cala l'ultimo spostamento dell'articolo verso un reparto
+            (se non basta, quelli prima, fino all'inventario precedente) e lo speso del reparto cala nel giorno dello spostamento.
+            {' '}<b>In rosso</b> manca merce: con «Assegna…» scegli lo spostamento o il reparto a cui aggiungerla, oppure lasciala sulle
+            «Perdite e distruzioni». Le differenze rimaste vanno sulle perdite quando l'economo chiude l'inventario.
+          </Text>
+          <Button mt="xs" size="xs" variant="light" color="blue" onClick={() => void togliTutte()} data-testid="togli-tutte">
+            Togli tutte le eccedenze dagli spostamenti
+          </Button>
+        </Alert>
+      )}
+
+      {!sola && (
         <Paper withBorder p="sm" bg="var(--mantine-color-blue-light)" data-aiuto="inventario.aggiungi">
           <Text size="sm" fw={600} mb={4}>＋ Articolo trovato in magazzino ma non nell'elenco</Text>
           <CercaArticolo
@@ -485,6 +642,27 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
         vuoto="Nessun articolo da mostrare."
       />
 
+      {assegna && (
+        <FinestraAssegna
+          key={assegna.articolo.id}
+          assegna={assegna}
+          candidati={candidati.get(assegna.articolo.id) ?? []}
+          reparti={reparti}
+          destinazioni={[...tipiBudget.map((t) => ({ value: t.codice, label: t.nome })), { value: VENDITA_DIRETTA.valore, label: VENDITA_DIRETTA.etichetta }]}
+          onChiudi={() => setAssegna(null)}
+          onRiga={async (r) => {
+            await aggiungiARiga(r.id, daDatabase(r.quantita_uscita) ?? new Big(0), assegna.quantita, assegna.articolo.um_uscita, utenteId);
+            notifications.show({ color: 'green', message: `${assegna.articolo.codice}: ${fQuantita(assegna.quantita)} ${assegna.articolo.um_uscita} aggiunti allo spostamento verso ${r.reparto ?? ''}.` });
+            setAssegna(null);
+          }}
+          onNuovo={async (repartoId, destinazione) => {
+            await aggiungiAScaricoNuovo(doc, repartoId, { id: assegna.articolo.id, um: assegna.articolo.um_uscita }, assegna.quantita, destinazione, utenteId);
+            notifications.show({ color: 'green', message: `${assegna.articolo.codice}: scarico verso ${reparti.find((x) => x.id === repartoId)?.nome ?? ''} registrato.` });
+            setAssegna(null);
+          }}
+        />
+      )}
+
       <Modal opened={conferma !== null} onClose={() => setConferma(null)} title={conferma === 'chiudi' ? 'Chiudere l\'inventario?' : 'Riaprire l\'inventario?'}>
         {conferma === 'chiudi' ? (
           <Stack>
@@ -522,6 +700,69 @@ function SchedaInventario({ doc }: { doc: DocInventario }) {
         </Stack>
       </Modal>
     </Stack>
+  );
+}
+
+const nomeDestinazione = (v: string | null, elenco: { value: string; label: string }[]) =>
+  (v ? elenco.find((d) => d.value === v)?.label ?? v : 'senza destinazione');
+
+/** Ammanco: a quale spostamento o reparto aggiungerlo, oppure lasciarlo sulle perdite. */
+function FinestraAssegna({ assegna, candidati, reparti, destinazioni, onChiudi, onRiga, onNuovo }: {
+  assegna: Assegna;
+  candidati: RigaSpost[];
+  reparti: { id: string; nome: string }[];
+  destinazioni: { value: string; label: string }[];
+  onChiudi: () => void;
+  onRiga: (r: RigaSpost) => Promise<void>;
+  onNuovo: (repartoId: string, destinazione: string | null) => Promise<void>;
+}) {
+  const a = assegna.articolo;
+  const ultimi = candidati.slice(0, 5);
+  const [scelta, setScelta] = useState<string>(ultimi[0] ? `riga:${ultimi[0].id}` : 'nuovo');
+  const [repartoId, setRepartoId] = useState<string | null>(ultimi[0]?.reparto_id ?? null);
+  const [destinazione, setDestinazione] = useState<string | null>(ultimi[0]?.destinazione ?? null);
+  const [lavoro, setLavoro] = useState(false);
+  const conferma = async () => {
+    setLavoro(true);
+    try {
+      if (scelta === 'perdite') onChiudi();
+      else if (scelta === 'nuovo') await onNuovo(repartoId!, destinazione);
+      else await onRiga(ultimi.find((r) => `riga:${r.id}` === scelta)!);
+    } catch (e) {
+      notifications.show({ color: 'red', message: (e as Error).message });
+    } finally {
+      setLavoro(false);
+    }
+  };
+  return (
+    <Modal opened onClose={onChiudi} title={`Ammanco di ${fQuantita(assegna.quantita)} ${a.um_uscita} · ${a.codice} ${a.descrizione}`} size="lg">
+      <Stack>
+        <Text size="sm">Dove è andata la merce che manca? Il valore è quello FIFO/FEFO e va sullo speso del reparto scelto.</Text>
+        <Radio.Group value={scelta} onChange={setScelta}>
+          <Stack gap="xs">
+            {ultimi.map((r) => (
+              <Radio key={r.id} value={`riga:${r.id}`} data-testid={`scelta-riga-${r.id}`}
+                label={`Aggiungi allo spostamento ${r.numero ? `n. ${r.anno}/${String(r.numero).padStart(4, '0')}` : 'non ancora numerato'} del ${fData(r.data)} verso ${r.reparto ?? ''} · ${nomeDestinazione(r.destinazione, destinazioni)} (ora ${fQuantita(daDatabase(r.quantita_uscita))} ${a.um_uscita})`} />
+            ))}
+            <Radio value="nuovo" label="Scarico nuovo verso un reparto, all'ora dell'inventario" data-testid="scelta-nuovo" />
+            <Radio value="perdite" label="Lascia su «Perdite e distruzioni»" data-testid="scelta-perdite" />
+          </Stack>
+        </Radio.Group>
+        {scelta === 'nuovo' && (
+          <Group grow align="end">
+            <Select label="Reparto" data={reparti.map((r) => ({ value: r.id, label: r.nome }))} value={repartoId} onChange={setRepartoId} searchable data-testid="nuovo-reparto" />
+            <Select label="Destinazione" placeholder="senza destinazione" data={destinazioni} value={destinazione} onChange={setDestinazione} clearable data-testid="nuovo-destinazione" />
+          </Group>
+        )}
+        {ultimi.length === 0 && <Text size="xs" c="dimmed">Nessuno spostamento di questo articolo dall'inventario precedente.</Text>}
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onChiudi}>Annulla</Button>
+          <Button color={scelta === 'perdite' ? 'gray' : 'green'} onClick={conferma} loading={lavoro} disabled={scelta === 'nuovo' && !repartoId} data-testid="conferma-assegna">
+            {scelta === 'perdite' ? 'Lascia sulle perdite' : 'Conferma'}
+          </Button>
+        </Group>
+      </Stack>
+    </Modal>
   );
 }
 

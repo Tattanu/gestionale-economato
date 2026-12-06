@@ -46,7 +46,7 @@ test('suggerimento approfondito dopo 3 secondi fermi (mouse e dito)', async ({ p
   await entra(page);
   await apriPagina(page, 'Giacenze');
   await expect(page.getByRole('heading', { name: /^Giacenze/ })).toBeVisible();
-  const excel = page.getByRole('button', { name: 'Excel' });
+  const excel = page.getByRole('button', { name: '⤓ Excel', exact: true });
   await excel.hover();
   await page.waitForTimeout(1500);
   await expect(page.getByTestId('aiuto-approfondito')).toHaveCount(0); // non prima dei 3 secondi
