@@ -13,6 +13,7 @@ import { RicercaGlobale } from './RicercaGlobale';
 import { StatoSincronizzazione } from './StatoSincronizzazione';
 import { BarraAree, PreferitiERecenti, TastoNuovo, VociAree } from './Navigazione';
 import { useRecenti } from '../lib/navigazione';
+import { SegnalazioniProvider } from '../lib/dati/segnalazioni';
 
 // Menu in aree (scelta dell'utente del 06/12/2026): ogni ruolo vede solo le aree, le pagine e le azioni del suo
 // lavoro (lib/aree.ts, lib/menu.ts); «＋ Nuovo» sempre in alto; sullo smartphone le aree anche nella barra in basso.
@@ -46,6 +47,7 @@ export function Layout() {
   };
 
   return (
+    <SegnalazioniProvider>
     <AppShell
       // la barra di ricerca (20/10/2026): su schermi stretti va su una riga sua
       header={{ height: telefono ? 52 : { base: 158, sm: 112, lg: 64 }, collapsed: scrive }}
@@ -171,5 +173,6 @@ export function Layout() {
         <AiutoProlungato />
       </AppShell.Main>
     </AppShell>
+    </SegnalazioniProvider>
   );
 }

@@ -132,6 +132,8 @@ test('chef: solo le sue pagine, nessun dato di costo, ingrediente con gli allerg
 
 test('economo: l’ingrediente dello chef è in «da rivedere»', async ({ page }) => {
   await accedi(page, 'economoAlfa');
+  // dal 06/12/2026 l'elenco «da rivedere» è chiuso: si apre con «Mostra l'elenco»
+  await page.getByTestId('apri-rivedere').click({ timeout: 30_000 });
   await expect(page.getByText(`Pasta secca prova ${codice}`).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Ingrediente nuovo dello chef').first()).toBeVisible();
 });
@@ -150,5 +152,6 @@ test('ricevimento: ingredienti e allergeni in sola lettura', async ({ page }) =>
 test('controllore: l’ingrediente dello chef è nel suo «da rivedere»', async ({ page }) => {
   await accedi(page, 'controlloreAlfa');
   await expect(page.getByText('Da rivedere: ingredienti dello chef')).toBeVisible();
+  await page.getByTestId('apri-rivedere').click({ timeout: 30_000 });
   await expect(page.getByText(`Pasta secca prova ${codice}`).first()).toBeVisible({ timeout: 30_000 });
 });

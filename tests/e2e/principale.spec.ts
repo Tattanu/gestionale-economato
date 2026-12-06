@@ -26,7 +26,8 @@ test('magazziniere: si apre la pagina principale con i tasti per lavorare da sol
   }
   await expect(page.getByRole('link', { name: /Carico manuale/ })).toHaveCount(0);
   await expect(page.getByText('Da rivedere: fatto da magazzinieri e chef')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Percorso: avvio della stagione' })).toBeVisible();
+  // i percorsi dipendono dal giorno e dai dati (06/12/2026): quello delle fatture c'è sempre
+  await expect(page.getByRole('heading', { name: 'Percorso: caricare le fatture' })).toBeVisible();
 
   // il maxi tasto porta al documento nuovo
   await page.getByRole('link', { name: /Nuovo spostamento/ }).first().click();
@@ -78,12 +79,17 @@ test('elemento indicato dal collegamento evidenziato; «Indietro» fisso nella b
   // le voci «da rivedere» si toccano per intero e portano al dato
   await page.getByRole('banner').getByRole('button', { name: 'Indietro' }).click();
   await expect(page).toHaveURL(/\/$/);
+  // dal 06/12/2026 l'elenco è chiuso: si apre con «Mostra l'elenco»
+  if (await page.getByTestId('apri-rivedere').isVisible()) await page.getByTestId('apri-rivedere').click();
   const voci = page.getByTestId('voce-rivedere');
   if ((await voci.count()) > 0) await expect(voci.first()).toHaveAttribute('href', /evidenzia=|\/magazzino\/|\/fatture\//);
 });
 
 test('economo: una voce di «da rivedere» si segna come vista da sola', async ({ page }) => {
   await entraDa(page, 'economoAlfa', '/');
+  const apri = page.getByTestId('apri-rivedere');
+  await apri.waitFor({ timeout: 15_000 }).catch(() => undefined);
+  if (await apri.isVisible()) await apri.click();
   const voci = page.getByRole('button', { name: /^Segna come visto:/ });
   await expect(voci.nth(1)).toBeVisible({ timeout: 15_000 }).catch(() => undefined); // voci lette
   test.skip((await voci.count()) < 2, 'Servono almeno due voci da rivedere');

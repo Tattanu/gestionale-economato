@@ -18,12 +18,17 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
     intro: 'Si apre dopo ogni accesso: mostra cosa c\'è da fare oggi e porta con un tocco al lavoro di tutti i giorni. È diversa per ogni ruolo.',
     sezioni: [
       { titolo: 'Da fare', punti: [
-        'Gli avvisi compaiono solo quando c\'è qualcosa da sistemare: presenze mancanti, fatture da caricare, DDT senza fattura, resi senza nota di credito, note di merce resa da abbinare, speso senza destinazione, valori provvisori, operazioni respinte.',
-        'Ogni avviso ha il pulsante che porta dove si risolve.',
+        'Una riga per ogni cosa da sistemare, solo quando c\'è: il pallino dice quante sono, il tasto porta alla pagina dove si risolve. Lì le voci da sistemare sono in evidenza (es. le fatture da caricare in arancione chiaro).',
+        'Colore del pallino: rosso = molto importante (operazioni respinte dal server, allergeni dei piatti cambiati, DDT senza fattura e resi senza nota di credito in ritardo); arancio = da fare (presenze mancanti, fatture da caricare, note di merce resa da abbinare, speso senza destinazione); giallo = da tenere d\'occhio (valori provvisori, inventario aperto, prodotti con allergeni da verificare, «Da rivedere»).',
+        'Gli stessi pallini sono sulle aree del menu, sulla barra in basso dello smartphone e sulle pagine dentro l\'area; nella pagina dell\'area ogni riga ha anche i particolari.',
       ] },
       { titolo: 'Percorsi a passi', punti: [
+        'Ogni passo si spunta da solo quando i dati ci sono; «Vai» porta al passo da fare. I passi facoltativi non bloccano il percorso.',
         '«Caricare le fatture»: per ogni fattura da caricare i tre passi (importata, articoli abbinati, carico in magazzino) e «Continua» per riprendere da dove eri.',
-        '«Avvio della stagione»: stagione e budget, reparti, giacenza iniziale, presenze, prime uscite. Ogni passo si spunta da solo quando i dati ci sono; «Vai» porta al passo da fare.',
+        '«Ogni giorno» (durante la stagione): presenze di ieri, fatture caricate, uscite di oggi verso i reparti, speso con la sua destinazione.',
+        '«Fine mese» (dal 25 al 10 del mese dopo): presenze, fatture, DDT e resi del mese, speso con la destinazione, nessun valore provvisorio; poi il Report del mese.',
+        '«Chiusura della stagione» (da 14 giorni prima a 30 dopo la chiusura): fatture, DDT e resi chiusi, inventari di reparto (facoltativi), inventario finale del magazzino, ricettario chiuso.',
+        '«Avvio della stagione» (finché non è completo): stagione e budget, reparti, giacenza iniziale, presenze, prime uscite.',
       ] },
       { titolo: 'Maxi tasti', punti: [
         'Raggruppati per area: uscite dal magazzino, merce in entrata, presenze, controllo merce, budget e report, gestione. I tasti blu pieni creano qualcosa di nuovo o hanno qualcosa in sospeso.',
@@ -31,12 +36,12 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       ] },
       { titolo: 'Economo', punti: [
         '«Le tue strutture»: se segui più strutture, un riquadro per ognuna con gli avvisi aperti e il costo pasto di ieri; «Lavora su questa» la sceglie.',
-        '«Da rivedere»: quello che magazzinieri e chef hanno fatto in autonomia (giacenze iniziali, fatture caricate, presenze, resi, distruzioni, note di credito, articoli, categorie, unità e motivi nuovi, ingredienti dello chef) dall\'ultimo «Segna tutto come visto». Non blocca nulla: serve a controllare.',
+        '«Da rivedere»: quello che magazzinieri e chef hanno fatto in autonomia (giacenze iniziali, fatture caricate, presenze, resi, distruzioni, note di credito, articoli, categorie, unità e motivi nuovi, ingredienti dello chef) dall\'ultimo «Segna tutto come visto». L\'elenco si apre con «Mostra l\'elenco». Non blocca nulla: serve a controllare.',
         'Costo pasto di ieri e della stagione fino a ieri, con il collegamento al Report.',
       ] },
       { titolo: 'Altri riquadri', punti: [
         'Durante la pre-apertura: la scheda del forfait (speso, residuo, disponibile al giorno, proiezione).',
-        '«Allergeni dei piatti cambiati»: il piatto, cosa è cambiato e perché; ognuno segna «Visto» per sé.',
+        '«Allergeni dei piatti cambiati»: in «Da fare» una riga con il pallino rosso; il dettaglio (piatto, cosa è cambiato e perché, «Visto» per sé) è in cima al Libro allergeni.',
         'Il controllore (anche l’F&B manager) ha un suo «Da rivedere» con i soli ingredienti dello chef.',
         'Chef e ricevimento hanno una pagina propria, senza costi: Ricettario, Libro allergeni, Ingredienti e Allergeni dei prodotti.',
       ] },
@@ -378,6 +383,9 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
     titolo: 'Libro allergeni',
     intro: 'I piatti con i 14 allergeni: una riga per piatto, un pallino dove l’allergene c’è (anche in tracce). «Completo»: tutto il ricettario della stagione; «Del giorno»: i piatti di un giorno e un servizio.',
     sezioni: [
+      { titolo: 'Allergeni dei piatti cambiati', punti: [
+        'In cima, quando c’è: i piatti i cui allergeni sono cambiati (+ in arancione, − in grigio) e perché (i primi 3; «Mostra tutti» per gli altri). Controlla il libro e i cartellini, poi «Visto» (vale solo per te) o «Tutto visto».',
+      ] },
       { titolo: 'Del giorno', punti: [
         'Scegli giorno e servizio (colazione, pranzo, cena; un servizio nuovo si aggiunge scrivendolo nel menu).',
         '«Tutto il giorno» lavora sull’intera giornata: libro diviso per servizio, una scheda per servizio in «Scegli i piatti», copia dell’intera giornata.',
@@ -443,6 +451,7 @@ export const GUIDA_PAGINE: Record<string, Guida> = {
       '«Da consultare»: le pagine dell’area, con una riga che dice a cosa servono.',
       'La stellina ☆ mette una pagina tra i Preferiti, in cima al menu; un altro tocco la toglie.',
       'Le stesse azioni sono anche in «＋ Nuovo», in alto, da qualsiasi pagina.',
+      '«Da fare» (in cima, solo quando c\'è qualcosa): le cose da sistemare nelle pagine dell\'area, con i particolari e il tasto che porta dove si risolvono. Il pallino sulle pagine dice quante sono (rosso = molto importante, arancio = da fare, giallo = da tenere d\'occhio).',
     ] }],
   },
   respinti: {
@@ -502,6 +511,7 @@ export const GUIDA_INTERFACCIA: Guida = {
     { titolo: 'Muoversi', punti: [
       'Menu a sinistra, diviso in aree per compito (sul tablet in verticale e sul telefono si apre con ☰): ogni area apre una pagina con i tasti delle azioni e le pagine da consultare. «← Indietro» in alto torna alla pagina precedente.',
       '«＋ Nuovo» in alto: tutto quello che puoi creare, diviso per area. La stellina ☆ mette una pagina tra i Preferiti, in cima al menu; sotto ci sono gli Usati di recente. Sullo smartphone le aree sono anche nella barra in basso.',
+      'Pallini con il numero su aree, pagine e barra in basso: quante cose aspettano un intervento. Rosso = molto importante, arancio = da fare, giallo = da tenere d\'occhio.',
       'In alto si sceglie la struttura su cui lavorare. Il pulsante «? Guida» apre questa guida, con la spiegazione della pagina in cui sei.',
       'Barra di ricerca in alto (anche con Ctrl+K): scrivi cosa vuoi fare o cosa cerchi. Trova le funzioni (es. «ddt», «spostamento», «nota di credito»), le pagine, le spiegazioni della Guida e i dati della struttura: articoli, fatture, documenti e DDT (anche per numero), reparti, categorie, listini. Frecce per scegliere, Invio per aprire, Esc per chiudere.',
     ] },
@@ -601,7 +611,8 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'preferito': { titolo: 'Preferiti', testo: 'La stellina aggiunge la pagina ai tuoi preferiti, in cima al menu; un altro tocco la toglie. I preferiti ti seguono su ogni tuo dispositivo.' },
   'preferiti': { titolo: 'Preferiti', testo: 'Le pagine che hai segnato con la stellina ☆.' },
   'recenti': { titolo: 'Usati di recente', testo: 'Le ultime pagine aperte su questo dispositivo.' },
-  'barra-aree': { titolo: 'Barra delle aree', testo: 'Sullo smartphone, le aree del tuo lavoro a portata di pollice: un tocco apre la pagina dell’area. Quelle che non ci stanno sono in «Altro».' },
+  'barra-aree': { titolo: 'Barra delle aree', testo: 'Sullo smartphone, le aree del tuo lavoro a portata di pollice: un tocco apre la pagina dell’area. Quelle che non ci stanno sono in «Altro». Il pallino con il numero dice quante cose aspettano in quell’area (rosso = molto importante, arancio = da fare, giallo = da tenere d’occhio).' },
+  'area.da-fare': { titolo: 'Da fare nell’area', testo: 'Le cose da sistemare nelle pagine di quest’area, con i particolari (il più vecchio, l’importo…). Il tasto porta alla pagina dove si risolvono, con le voci in evidenza. Il colore dice l’importanza: rosso = molto importante, arancio = da fare, giallo = da tenere d’occhio.' },
   'pagina-area': { titolo: 'Pagina dell’area', testo: 'In alto i tasti per fare le cose dell’area, sotto le pagine da consultare. Vedi solo quello che il tuo ruolo può fare.' },
   'area.entrata': { titolo: 'Merce in entrata', testo: 'È arrivata merce o una fattura: importa e carica fatture, DDT, note di credito, reso al fornitore, listini.' },
   'area.magazzino': { titolo: 'Magazzino e reparti', testo: 'Esce o si conta merce: spostamenti, scarichi, resi dai reparti, distruzioni, inventari, giacenze.' },
@@ -646,7 +657,7 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   // menu a sinistra
   'menu.principale': { titolo: 'Oggi (pagina principale)', testo: 'Cosa c\'è da fare oggi, i percorsi a passi e i maxi tasti del lavoro di tutti i giorni. Si apre dopo ogni accesso.' },
   'principale.riepilogo': { titolo: 'Le tue strutture', testo: 'Un riquadro per ogni struttura che segui: avvisi aperti e costo pasto di ieri. «Lavora su questa» la sceglie per tutte le pagine.' },
-  'principale.avvisi': { titolo: 'Da fare', testo: 'Compaiono solo quando c\'è qualcosa da sistemare nella struttura scelta. Il pulsante di ogni avviso porta dove si risolve.' },
+  'principale.avvisi': { titolo: 'Da fare', testo: 'Una riga per ogni cosa da sistemare nella struttura scelta, solo quando c\'è. Il pallino dice quante sono e quanto è importante (rosso = molto importante, arancio = da fare, giallo = da tenere d\'occhio); il tasto porta alla pagina dove si risolve, con le voci in evidenza. I particolari sono nella pagina dell\'area.' },
   'allergeni.vista': { titolo: 'Quali prodotti', testo: 'Da verificare: prodotti senza controllo della scheda tecnica. Verificati: già controllati. Tutti: l’elenco completo dei prodotti alimentari (il materiale di consumo non ha allergeni).' },
   'allergeni.scelta': { titolo: 'Allergeni', testo: 'Tocca gli allergeni presenti secondo la scheda tecnica, comprese le tracce. Tenendo il dito su un allergene leggi cosa comprende.' },
   'allergeni.salva': { titolo: 'Salva e conferma', testo: 'Salva gli allergeni e segna il prodotto come verificato, con il tuo nome e l’ora.' },
@@ -709,7 +720,10 @@ export const AIUTI: Record<string, { titolo: string; testo: string }> = {
   'principale.rivedere-voce': { titolo: 'Visto', testo: 'Toglie dall\'elenco solo questa voce. Se il magazziniere modifica di nuovo lo stesso dato, la voce ricompare.' },
   'principale.report': { titolo: 'Costo pasto', testo: 'Speso contro budget del costo pasto (colazione + pranzo + cena) di ieri e della stagione fino a ieri. Il dettaglio è nel Report.' },
   'principale.percorso-fatture': { titolo: 'Caricare le fatture', testo: 'Per ogni fattura da caricare: 1 importata, 2 articoli abbinati (quante righe mancano), 3 carico in magazzino. «Continua» apre la fattura al punto giusto.' },
-  'principale.percorso-avvio': { titolo: 'Avvio della stagione', testo: 'I passi per partire con la stagione. Si spuntano da soli quando i dati ci sono; i passi che spettano ad altri ruoli lo dicono tra parentesi.' },
+  'principale.percorso-giorno': { titolo: 'Ogni giorno', testo: 'Durante la stagione: presenze di ieri, fatture arrivate caricate, uscite di oggi verso i reparti, speso con la sua destinazione. I passi si spuntano da soli.' },
+  'principale.percorso-mese': { titolo: 'Fine mese', testo: 'Dal 25 del mese al 10 del mese dopo: i conti del mese a posto (presenze, fatture, DDT e resi, destinazioni, valori provvisori) prima di guardare il Report del mese. Il mese è nel titolo.' },
+  'principale.percorso-chiusura': { titolo: 'Chiusura della stagione', testo: 'Da 14 giorni prima a 30 giorni dopo la chiusura: fatture, DDT e resi chiusi, inventari di reparto (facoltativi), inventario finale del magazzino chiuso dall\'economo, ricettario chiuso. Valgono gli inventari chiusi da 14 giorni prima della chiusura in poi.' },
+  'principale.percorso-avvio': { titolo: 'Avvio della stagione', testo: 'I passi per partire con la stagione. Si spuntano da soli quando i dati ci sono; i passi che spettano ad altri ruoli lo dicono tra parentesi. Quando sono tutti fatti il percorso non si mostra più.' },
   'principale.area-uscite': { titolo: 'Uscite dal magazzino', testo: 'Lo spostamento è l\'unico modo per far uscire merce verso i reparti; lo scarico porta il materiale di consumo direttamente sul suo budget.' },
   'principale.area-entrata': { titolo: 'Merce in entrata', testo: 'Fatture da importare e caricare, carichi da DDT, giacenza iniziale di inizio stagione, (per l\'economo) carico manuale e listini.' },
   'principale.spostamento': { titolo: 'Nuovo spostamento', testo: 'Merce dal magazzino centrale a un reparto: è consumata nel giorno dello spostamento, sul budget della destinazione.' },

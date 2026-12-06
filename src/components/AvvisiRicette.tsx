@@ -1,6 +1,7 @@
 import { Alert, Badge, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { aggiungiGiorni } from '../lib/dati/report';
 import { nomeAllergene } from '../lib/dominio';
@@ -31,7 +32,8 @@ interface Avviso {
 const firma = (a: Avviso) => `${a.id}@${a.modificato_il}`;
 const codici = (t: string) => t.split(',').map((x) => x.trim()).filter(Boolean);
 
-export function RiquadroAvvisiAllergeni() {
+/** Avvisi di cambio degli allergeni non ancora visti da chi è collegato (anche per il pallino del menu). */
+export function useAvvisiAllergeni(): { voci: Avviso[]; segna: (a: Avviso) => void; segnaTutto: () => void } {
   const [valore, salva] = usePreferenza('Avvisi allergeni');
   // senza «visto»: dagli ultimi 7 giorni
   let visto = `${aggiungiGiorni(oggiRoma(), -7)}T00:00:00Z`;
@@ -53,22 +55,30 @@ export function RiquadroAvvisiAllergeni() {
   );
   const viste = new Set(singole);
   const voci = data.filter((a) => !viste.has(firma(a)));
-  if (!voci.length) return null;
   const segnaTutto = () => salva(JSON.stringify({ visto: new Date().toISOString(), singole: [] }));
   const segna = (a: Avviso) => {
     const ancora = new Set(data.map(firma));
     salva(JSON.stringify({ visto, singole: [...singole.filter((x) => ancora.has(x)), firma(a)] }));
   };
+  return { voci, segna, segnaTutto };
+}
+
+export function RiquadroAvvisiAllergeni() {
+  const { voci, segna, segnaTutto } = useAvvisiAllergeni();
+  // compatto (06/12/2026): i primi 3, gli altri con «Mostra tutti», per non spingere in basso il libro allergeni
+  const [tutti, setTutti] = useState(false);
+  if (!voci.length) return null;
+  const visibili = tutti ? voci : voci.slice(0, 3);
 
   return (
-    <Paper withBorder p="md" data-aiuto="principale.avvisi-allergeni" style={{ borderColor: 'var(--mantine-color-orange-6)' }}>
+    <Paper withBorder p="md" id="avvisi-allergeni" data-aiuto="principale.avvisi-allergeni" style={{ borderColor: 'var(--mantine-color-orange-6)' }}>
       <Stack gap="xs">
         <Group justify="space-between">
           <Title order={4}>Allergeni dei piatti cambiati</Title>
           <Button size="xs" variant="default" onClick={segnaTutto}>Tutto visto</Button>
         </Group>
         <Text size="sm" c="dimmed">Controlla il libro allergeni e i cartellini di questi piatti.</Text>
-        {voci.map((a) => (
+        {visibili.map((a) => (
           <Paper key={a.id} withBorder p="xs" data-testid="avviso-allergeni">
             <Group justify="space-between" wrap="nowrap" align="flex-start">
               <div>
@@ -86,6 +96,11 @@ export function RiquadroAvvisiAllergeni() {
             </Group>
           </Paper>
         ))}
+        {voci.length > 3 && (
+          <Button variant="subtle" size="xs" onClick={() => setTutti((x) => !x)} data-testid="tutti-avvisi-allergeni" style={{ alignSelf: 'flex-start' }}>
+            {tutti ? 'Mostra solo i primi 3' : `Mostra tutti (${voci.length})`}
+          </Button>
+        )}
       </Stack>
     </Paper>
   );

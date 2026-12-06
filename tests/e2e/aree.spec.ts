@@ -70,3 +70,47 @@ test.describe('smartphone', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 });
+
+// Segnalazioni con i pallini (scelte dell'utente del 06/12/2026): «Oggi» ha una riga generica per categoria, l'area ha il
+// pallino nel menu e la stessa segnalazione con il dettaglio, il tasto porta dove si risolve.
+test('segnalazioni: riga in «Oggi», pallino sull\'area, dettaglio nella pagina d\'area', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Email').fill(UTENTI_PROVA.find((u: { chiave: string }) => u.chiave === 'economoAlfa').email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(env!.PROVA_PASSWORD);
+  await page.getByRole('button', { name: 'Accedi' }).click();
+  await expect(page.getByTestId('stato-sync')).toHaveText('Sincronizzato', { timeout: 60_000 });
+  const AREA: Record<string, string> = {
+    fatture: 'Merce in entrata', 'note-reso': 'Merce in entrata', presenze: 'Costi e budget',
+    ddt: 'Magazzino e reparti', resi: 'Magazzino e reparti', 'non-attribuito': 'Magazzino e reparti', provvisori: 'Magazzino e reparti',
+    'allergeni-prodotti': 'Cucina e allergeni',
+  };
+  const righe = page.locator('[data-testid^="avviso-"]');
+  await righe.first().waitFor({ timeout: 20_000 }).catch(() => undefined);
+  let chiave = '';
+  for (const r of await righe.all()) {
+    const k = ((await r.getAttribute('data-testid')) ?? '').replace('avviso-', '');
+    if (AREA[k]) { chiave = k; break; }
+  }
+  test.skip(!chiave, 'Nessuna segnalazione delle aree nei dati di prova');
+  const riga = page.getByTestId(`avviso-${chiave}`);
+  const n = (await riga.getByTestId('pallino').innerText()).trim();
+  // in «Oggi» solo il titolo generico, nella pagina d'area anche il dettaglio
+  const titolo = (await riga.locator('p').first().innerText()).trim();
+  await expect(riga.locator('p')).toHaveCount(1);
+  await apriMenu(page);
+  const voce = vociMenu(page).getByRole('link', { name: new RegExp(AREA[chiave]) });
+  await expect(voce.getByTestId('pallino')).toBeVisible();
+  await voce.click();
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toContainText(AREA[chiave]);
+  const nellArea = page.getByTestId('da-fare-area').getByTestId(`avviso-${chiave}`);
+  await expect(nellArea).toContainText(titolo);
+  await expect(nellArea.locator('p')).toHaveCount(2);
+  await expect(nellArea.getByTestId('pallino')).toHaveText(n);
+  // anche la scheda della pagina ha il pallino
+  await expect(page.getByTestId('pagine-area').getByTestId('pallino').first()).toBeVisible();
+  if (chiave === 'fatture') {
+    await nellArea.getByRole('link').click();
+    await expect(page).toHaveURL(/\/fatture$/);
+    await expect(page.locator('tbody tr[data-evidenziata="true"]').first()).toBeVisible();
+  }
+});

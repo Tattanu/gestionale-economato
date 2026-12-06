@@ -54,6 +54,19 @@ export interface QuadroStruttura {
   stagioneFinoAIeri: CostoPasto | null;
   /** Fase 4d: forfait di pre-apertura a oggi (null se la stagione non ce l'ha) */
   forfait: StatoForfait | null;
+  // percorsi per momento della stagione (06/12/2026)
+  /** tutti i DDT senza fattura e i resi senza nota, anche non ancora in ritardo */
+  ddtAperti: { id: string; data: string }[];
+  resiAperti: { id: string; data: string }[];
+  /** date delle righe di speso senza destinazione e di quelle a valore provvisorio */
+  dateSenzaDestinazione: string[];
+  dateProvvisori: string[];
+  spostamentiOggi: number;
+  /** data dell'ultimo inventario chiuso, del magazzino e di reparto */
+  ultimoInventario: string | null;
+  ultimoInventarioReparto: string | null;
+  /** ricettario dell'anno della stagione: aperto sì/no, null se non c'è */
+  ricettarioAperto: boolean | null;
 }
 
 type RigaFatturaQ = Pick<RigaPerCarico, 'codice' | 'descrizione' | 'unita_misura' | 'tipo_cessione' | 'prezzo_totale'> & { fattura_id: string };
@@ -114,7 +127,20 @@ export function useQuadro(ids: string[], oggi: string): { quadri: QuadroStruttur
       WHERE f.stato = 'da_caricare' AND f.tipo_nota = 'merce_resa' ORDER BY f.data`,
   );
 
-  const pronto = ![c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16].some(Boolean);
+  // percorsi per momento della stagione (06/12/2026)
+  const { data: altri, isLoading: c17 } = useQuery<{ struttura_id: string; cosa: string; n: number; ultima: string | null }>(
+    `SELECT struttura_id, 'oggi' AS cosa, count(*) AS n, NULL AS ultima FROM documenti
+      WHERE annullato = 0 AND tipo = 'spostamento' AND data = ? GROUP BY struttura_id
+     UNION ALL
+     SELECT struttura_id, tipo AS cosa, count(*) AS n, max(data) AS ultima FROM documenti
+      WHERE annullato = 0 AND stato = 'chiuso' AND tipo IN ('inventario', 'inventario_reparto') GROUP BY struttura_id, tipo`,
+    [oggi],
+  );
+  const { data: ricettari, isLoading: c18 } = useQuery<{ struttura_id: string; anno: number; stato: string }>(
+    'SELECT struttura_id, anno, stato FROM ricettari',
+  );
+
+  const pronto = ![c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18].some(Boolean);
   const chiaveIds = ids.join(',');
   const quadri = useMemo(() => {
     const tipi = tipiRighe as TipoBudget[];
@@ -169,8 +195,19 @@ export function useQuadro(ids: string[], oggi: string): { quadri: QuadroStruttur
           const sf = stagioneConForfait(stagioni, id, oggi);
           return sf ? statoForfait(sf, speso.filter((s) => s.struttura_id === id), oggi) : null;
         })(),
+        ddtAperti: ddtAperti.filter((d) => d.struttura_id === id),
+        resiAperti: resiAperti.filter((d) => d.struttura_id === id),
+        dateSenzaDestinazione: senzaDest.map((s) => s.data),
+        dateProvvisori: spesoPeriodo.filter((s) => s.provvisorio).map((s) => s.data),
+        spostamentiOggi: altri.find((a) => a.struttura_id === id && a.cosa === 'oggi')?.n ?? 0,
+        ultimoInventario: altri.find((a) => a.struttura_id === id && a.cosa === 'inventario')?.ultima ?? null,
+        ultimoInventarioReparto: altri.find((a) => a.struttura_id === id && a.cosa === 'inventario_reparto')?.ultima ?? null,
+        ricettarioAperto: (() => {
+          const r = st ? ricettari.find((x) => x.struttura_id === id && x.anno === st.anno) : undefined;
+          return r ? r.stato === 'aperto' : null;
+        })(),
       };
     });
-  }, [chiaveIds, oggi, stagioni, importi, tipiRighe, presenze, presenzeAltre, tipiPresenza, ddtAperti, valorizzati, daStimare, fatture, righeFatture, corr, articoli, conteggi, resiAperti, noteReso]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chiaveIds, oggi, stagioni, importi, tipiRighe, presenze, presenzeAltre, tipiPresenza, ddtAperti, valorizzati, daStimare, fatture, righeFatture, corr, articoli, conteggi, resiAperti, noteReso, altri, ricettari]); // eslint-disable-line react-hooks/exhaustive-deps
   return { quadri, pronto };
 }

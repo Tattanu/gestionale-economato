@@ -87,6 +87,7 @@ export function Fatture() {
         righe={fatture}
         chiave={(f) => f.id}
         onRiga={(f) => navigate(`/fatture/${f.id}`)}
+        evidenzia={(f) => f.stato === 'da_caricare'}
         minWidth={900}
         ordine={{ chiave: 'data', verso: 'desc' }}
         vuoto={lavoraFatture ? 'Nessuna fattura: usa «Importa fatture».' : 'Nessuna fattura importata.'}

@@ -72,12 +72,18 @@ test('il server crea l\'avviso; lo chef lo vede e lo segna come visto (solo per 
   await expect.poll(async () => (await s.from('avvisi_allergeni').select('aggiunti, motivo').eq('ricetta_id', ricettaId)).data?.[0], { timeout: 30_000 })
     .toMatchObject({ aggiunti: 'soia' });
   await accedi(page, 'chefAlfa');
+  // dal 06/12/2026 «Oggi» ha una riga generica che porta al Libro allergeni, dove stanno gli avvisi
+  await page.getByTestId('avviso-allergeni-piatti').getByRole('link', { name: 'Controlla' }).click({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/libro-allergeni$/);
   const avviso = page.getByTestId('avviso-allergeni').filter({ hasText: piatto });
   await expect(avviso).toBeVisible({ timeout: 30_000 });
   await expect(avviso).toContainText('+ Soia');
   await expect(avviso).toContainText(`prodotti cambiati: Pasta avviso prova ${sigla}`);
   await avviso.getByRole('button', { name: 'Visto' }).click();
   await expect(avviso).toHaveCount(0);
+  // il «visto» deve essere salvato prima di ricaricare la pagina
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('stato-sync')).toHaveText('Sincronizzato', { timeout: 30_000 });
   await page.reload();
   await expect(page.getByTestId('stato-sync')).toHaveText('Sincronizzato', { timeout: 60_000 });
   await expect(page.getByTestId('avviso-allergeni').filter({ hasText: piatto })).toHaveCount(0);
@@ -85,6 +91,10 @@ test('il server crea l\'avviso; lo chef lo vede e lo segna come visto (solo per 
 
 test('l\'economo vede lo stesso avviso (il «visto» dello chef non vale per lui)', async ({ page }) => {
   await accedi(page, 'economoAlfa');
+  const riga = page.getByTestId('avviso-allergeni-piatti');
+  await expect(riga).toBeVisible({ timeout: 30_000 });
+  await expect(riga.getByTestId('pallino')).toHaveAttribute('data-livello', 'rosso');
+  await riga.getByRole('link', { name: 'Controlla' }).click();
   await expect(page.getByTestId('avviso-allergeni').filter({ hasText: piatto })).toBeVisible({ timeout: 30_000 });
 });
 
@@ -101,7 +111,7 @@ test('fine stagione: l\'economo può tenere aperto il ricettario, poi chiuderlo 
 
   await page.goto('/ricette?anno=2025');
   await page.getByRole('button', { name: 'Chiudi il ricettario' }).click();
-  await expect(page.getByText('chiuso: sola lettura')).toBeVisible();
+  await expect(page.getByText('chiuso: sola lettura', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: '＋ Nuova ricetta' })).toHaveCount(0);
   await expect.poll(async () => (await s.from('ricettari').select('stato, chiuso_il').eq('struttura_id', beta.id).eq('anno', 2025)).data?.[0]?.stato, { timeout: 60_000 }).toBe('chiuso');
   await page.getByRole('button', { name: 'Riapri il ricettario' }).click();

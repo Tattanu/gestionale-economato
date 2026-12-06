@@ -1,16 +1,18 @@
-import { Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title, UnstyledButton } from '@mantine/core';
+import { Badge, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title, UnstyledButton } from '@mantine/core';
 import { useQuery } from '@powersync/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SchedaForfait } from '../components/SchedaForfait';
 import { PrincipaleCucina } from './PrincipaleCucina';
 import { useCodaInvio } from '../components/StatoSincronizzazione';
-import { passiAvvioStagione, prossimoPasso, type Passo } from '../lib/calcoli/promemoria';
+import { inChiusura, meseDaChiudere, nomeMese, passiAvvioStagione, passiChiusura, passiFineMese, passiGiornata, prossimoPasso, type Passo } from '../lib/calcoli/promemoria';
 import { NESSUNA, linkDocumenti } from '../lib/dati/filtriDocumenti';
 import { aggiungiGiorni } from '../lib/dati/report';
-import { useQuadro, type CostoPasto, type QuadroStruttura } from '../lib/dati/principale';
+import type { CostoPasto, QuadroStruttura } from '../lib/dati/principale';
+import { useSegnalazioni } from '../lib/dati/segnalazioni';
+import { Pallino, RigaSegnalazione } from '../components/Pallino';
 import { useDaRivedere } from '../lib/dati/rivedere';
-import { DomandaChiusuraRicettari, RiquadroAvvisiAllergeni } from '../components/AvvisiRicette';
+import { DomandaChiusuraRicettari } from '../components/AvvisiRicette';
 import { etichettaRuolo } from '../lib/dominio';
 import { data as fData, dataOra, euro, oggiRoma } from '../lib/formato';
 import { useSessione } from '../lib/sessione';
@@ -109,10 +111,10 @@ function avvisiDi(q: QuadroStruttura): { testo: string; n: number }[] {
   ].filter((a) => a.n > 0);
 }
 
-function Percorso({ titolo, passi, aiuto, ruoloUtente, azione }: { titolo: string; passi: Passo[]; aiuto?: string; ruoloUtente: string | null; azione?: ReactNode }) {
+function Percorso({ titolo, passi, aiuto, ruoloUtente, azione, testId }: { titolo: string; passi: Passo[]; aiuto?: string; ruoloUtente: string | null; azione?: ReactNode; testId?: string }) {
   const prossimo = prossimoPasso(passi);
   return (
-    <Paper withBorder p="md" data-aiuto={aiuto}>
+    <Paper withBorder p="md" data-aiuto={aiuto} data-testid={testId}>
       <Stack gap="xs">
         <Group justify="space-between" wrap="wrap">
           <Title order={4}>{titolo}</Title>
@@ -128,7 +130,7 @@ function Percorso({ titolo, passi, aiuto, ruoloUtente, azione }: { titolo: strin
                 {p.fatto ? '✓' : i + 1}
               </ThemeIcon>
               <Stack gap={0} style={{ flex: 1 }}>
-                <Text fw={corrente ? 700 : 500}>{p.titolo}{p.chi && !tocca ? ` (lo fa ${p.chi === 'amministratore' ? 'l\'amministratore' : 'l\'economo'})` : ''}</Text>
+                <Text fw={corrente ? 700 : 500}>{p.titolo}{p.facoltativo ? ' (facoltativo)' : ''}{p.chi && !tocca ? ` (lo fa ${p.chi === 'amministratore' ? 'l\'amministratore' : 'l\'economo'})` : ''}</Text>
                 <Text fz="sm" c="dimmed">{p.dettaglio}</Text>
               </Stack>
               {!p.fatto && tocca && p.link && (
@@ -152,9 +154,10 @@ function PrincipaleGestione() {
   const { profilo, ruolo, struttura, strutture, scegliStruttura, gestisceStruttura, gestisceAnagrafica, lavoraFatture, scrivePresenze } = useSessione();
   const oggi = oggiRoma();
   const ieri = aggiungiGiorni(oggi, -1);
-  const { quadri, pronto } = useQuadro(strutture.map((s) => s.id), oggi);
+  // quadri e segnalazioni calcolati una volta sola in Layout (lib/dati/segnalazioni.tsx)
+  const { quadri, pronto, segnalazioni } = useSegnalazioni();
   const q = quadri.find((x) => x.strutturaId === struttura?.id) ?? null;
-  const { data: respinti } = useQuery<{ n: number }>('SELECT count(*) AS n FROM invii_respinti WHERE visto = 0');
+  const [apriRivedere, setApriRivedere] = useState(false);
   // Fase 4b: inventario aperto della struttura (il tasto porta lì per continuare a contare)
   const { data: inventariAperti } = useQuery<{ id: string }>(
     "SELECT id FROM documenti WHERE tipo = 'inventario' AND stato = 'aperto' AND annullato = 0 AND struttura_id = ? ORDER BY creato_il DESC",
@@ -167,83 +170,11 @@ function PrincipaleGestione() {
   const revisore = ruolo === 'controllore';
   const rivedere = useDaRivedere(economo || revisore, revisore);
   const nomeStruttura = (id: string | null) => strutture.find((s) => s.id === id)?.nome ?? '';
-  const nRespinti = respinti[0]?.n ?? 0;
 
   if (!struttura) return <Text>Nessuna struttura disponibile.</Text>;
 
-  // --- avvisi della struttura scelta (solo se c'è qualcosa da fare) ---
-  const avvisi: { chiave: string; testo: string; azione?: { etichetta: string; link: string } }[] = [];
-  if (q && scrive && pronto) {
-    const pm = q.presenzeMancanti;
-    if (pm.length) {
-      avvisi.push({
-        chiave: 'presenze',
-        testo: pm.length === 1 ? `Mancano le presenze del ${fData(pm[0])}.` : `Mancano le presenze di ${pm.length} giorni (l'ultimo: ${fData(pm[pm.length - 1])}).`,
-        azione: scrivePresenze ? { etichetta: 'Inserisci le presenze', link: `/presenze?mese=${pm[0].slice(0, 7)}` } : undefined,
-      });
-    }
-    for (const m of q.altreMancanti) {
-      const g = m.giorni;
-      avvisi.push({
-        chiave: `presenze-${m.tipo_presenza_id}`,
-        testo: g.length === 1 ? `Mancano le presenze ${m.nome} del ${fData(g[0])}.` : `Mancano le presenze ${m.nome} di ${g.length} giorni (l'ultimo: ${fData(g[g.length - 1])}).`,
-        azione: scrivePresenze ? { etichetta: 'Inserisci le presenze', link: `/presenze?mese=${g[0].slice(0, 7)}` } : undefined,
-      });
-    }
-    if (q.fatture.length) {
-      const f = q.fatture[0];
-      avvisi.push({
-        chiave: 'fatture',
-        testo: `${q.fatture.length === 1 ? '1 fattura da caricare' : `${q.fatture.length} fatture da caricare`} in magazzino (la più vecchia: ${f.fornitore}, ${fData(f.data)}).`,
-        azione: { etichetta: 'Vedi le fatture', link: '/fatture' },
-      });
-    }
-    if (q.ddtInRitardo.length) {
-      const d = q.ddtInRitardo[0];
-      avvisi.push({
-        chiave: 'ddt',
-        testo: `${q.ddtInRitardo.length === 1 ? '1 DDT' : `${q.ddtInRitardo.length} DDT`} senza fattura oltre la fine del mese successivo (il più vecchio: ${d.fornitore}, n. ${d.numero_ddt} del ${fData(d.data)}): sollecita la fattura al fornitore. La merce vale ancora l'ultimo costo noto (provvisorio).`,
-        azione: { etichetta: 'Vedi i DDT', link: linkDocumenti({ dal: d.data, al: oggi, tipo: 'carico_ddt' }) },
-      });
-    }
-    if (q.resiInRitardo.length) {
-      const r = q.resiInRitardo[0];
-      avvisi.push({
-        chiave: 'resi',
-        testo: `${q.resiInRitardo.length === 1 ? '1 reso' : `${q.resiInRitardo.length} resi`} al fornitore senza nota di credito oltre la fine del mese successivo (il più vecchio: ${r.fornitore}, del ${fData(r.data)}): sollecita la nota al fornitore.`,
-        azione: { etichetta: 'Vedi i resi', link: linkDocumenti({ dal: r.data, al: oggi, tipo: 'reso_fornitore' }) },
-      });
-    }
-    if (q.noteResoDaAbbinare.length) {
-      const n = q.noteResoDaAbbinare[0];
-      avvisi.push({
-        chiave: 'note-reso',
-        testo: `${q.noteResoDaAbbinare.length === 1 ? '1 nota di credito' : `${q.noteResoDaAbbinare.length} note di credito`} per merce resa da abbinare al DDT di reso (${n.fornitore}, n. ${n.numero} del ${fData(n.data)}).`,
-        azione: { etichetta: 'Apri la nota', link: `/fatture/${n.id}` },
-      });
-    }
-    if (q.nonAttribuite) {
-      avvisi.push({
-        chiave: 'non-attribuito',
-        testo: `${q.nonAttribuite === 1 ? '1 riga' : `${q.nonAttribuite} righe`} di speso senza destinazione (${euro(q.nonAttribuitoValore)}): non contano in nessun budget.`,
-        azione: gestisceStruttura ? { etichetta: 'Vedi e attribuisci', link: linkDocumenti({ dal: q.dal, al: oggi, dest: [NESSUNA] }) } : { etichetta: 'Vedi', link: linkDocumenti({ dal: q.dal, al: oggi, dest: [NESSUNA] }) },
-      });
-    }
-    if (q.provvisori) {
-      avvisi.push({
-        chiave: 'provvisori',
-        testo: `${q.provvisori === 1 ? '1 uscita' : `${q.provvisori} uscite`} con valore provvisorio: è uscita più merce di quella in giacenza. Il valore si ricalcola quando la merce viene caricata.`,
-        azione: { etichetta: 'Vedi', link: linkDocumenti({ dal: q.dal, al: oggi, provv: true }) },
-      });
-    }
-  }
-  if (nRespinti) {
-    avvisi.push({
-      chiave: 'respinti',
-      testo: `${nRespinti === 1 ? '1 operazione respinta' : `${nRespinti} operazioni respinte`} dal server su questo dispositivo: non sono perse, vanno sistemate.`,
-      azione: { etichetta: 'Risolvi', link: '/respinti' },
-    });
-  }
+  // --- segnalazioni (06/12/2026): una riga generica per categoria; «Da rivedere» ha il suo riquadro qui sotto ---
+  const avvisi = segnalazioni.filter((s) => s.chiave !== 'rivedere');
 
   // --- maxi tasti per area, secondo il ruolo ---
   const fattureBadge = q?.fatture.length ? `${q.fatture.length} da caricare` : null;
@@ -313,6 +244,47 @@ function PrincipaleGestione() {
         presenzeMancanti: q.presenzeMancanti.length, spostamenti: q.spostamenti,
       })
     : [];
+  // percorsi per momento della stagione (scelta dell'utente del 06/12/2026)
+  const st = q?.stagione ?? null;
+  const inStagione = !!st && st.apertura <= oggi && st.chiusura >= oggi;
+  const passiOggi = q && inStagione
+    ? passiGiornata({
+        ieriMancante: q.presenzeMancanti.includes(ieri), fatture: q.fatture.length, spostamentiOggi: q.spostamentiOggi,
+        senzaDestinazione: q.nonAttribuite, linkSenzaDestinazione: linkDocumenti({ dal: q.dal, al: oggi, dest: [NESSUNA] }),
+      })
+    : null;
+  const mese = q && st && !inChiusura(st, oggi) ? meseDaChiudere(oggi) : null;
+  const meseInStagione = mese && st && mese.al >= st.apertura && mese.dal <= st.chiusura;
+  const passiMese = q && mese && meseInStagione
+    ? (() => {
+        const nelMese = (d: string) => d >= mese.dal && d <= mese.al;
+        const finoA = (d: string) => d <= mese.al;
+        return passiFineMese({
+          presenze: q.presenzeMancanti.filter(nelMese).length,
+          fatture: q.fatture.filter((f) => finoA(f.data)).length,
+          ddt: q.ddtAperti.filter((d) => finoA(d.data)).length,
+          resi: q.resiAperti.filter((d) => finoA(d.data)).length,
+          senzaDestinazione: q.dateSenzaDestinazione.filter(nelMese).length,
+          provvisori: q.dateProvvisori.filter(nelMese).length,
+          link: {
+            presenze: `/presenze?mese=${mese.mese}`,
+            ddt: linkDocumenti({ dal: q.dal, al: mese.al, tipo: 'carico_ddt' }),
+            resi: linkDocumenti({ dal: q.dal, al: mese.al, tipo: 'reso_fornitore' }),
+            senzaDestinazione: linkDocumenti({ dal: mese.dal, al: mese.al, dest: [NESSUNA] }),
+            provvisori: linkDocumenti({ dal: mese.dal, al: mese.al, provv: true }),
+          },
+        });
+      })()
+    : null;
+  const passiFine = q && st && inChiusura(st, oggi)
+    ? passiChiusura({
+        stagione: st, fatture: q.fatture.length, ddt: q.ddtAperti.length, resi: q.resiAperti.length,
+        ultimoInventario: q.ultimoInventario, ultimoInventarioReparto: q.ultimoInventarioReparto, ricettarioAperto: q.ricettarioAperto,
+        link: { ddt: linkDocumenti({ dal: q.dal, al: oggi, tipo: 'carico_ddt' }), resi: linkDocumenti({ dal: q.dal, al: oggi, tipo: 'reso_fornitore' }) },
+      })
+    : null;
+  const avvioFatto = !prossimoPasso(passiAvvio);
+
   const ora = Number(new Intl.DateTimeFormat('it-IT', { hour: 'numeric', hour12: false, timeZone: 'Europe/Rome' }).format(new Date()));
   const saluto = ora < 13 ? 'Buongiorno' : ora < 18 ? 'Buon pomeriggio' : 'Buonasera';
 
@@ -359,14 +331,7 @@ function PrincipaleGestione() {
       {avvisi.length > 0 && (
         <Stack gap="xs" data-aiuto="principale.avvisi">
           <Title order={4}>Da fare</Title>
-          {avvisi.map((a) => (
-            <Alert key={a.chiave} color={a.chiave === 'respinti' ? 'red' : 'orange'} p="sm" data-testid={`avviso-${a.chiave}`}>
-              <Group justify="space-between" wrap="wrap" gap="xs">
-                <Text fz="sm">{a.testo}</Text>
-                {a.azione && <Button component={Link} to={a.azione.link} size="sm" color={a.chiave === 'respinti' ? 'red' : 'orange'}>{a.azione.etichetta}</Button>}
-              </Group>
-            </Alert>
-          ))}
+          {avvisi.map((s) => <RigaSegnalazione key={s.chiave} s={s} />)}
         </Stack>
       )}
       {coda > 0 && (
@@ -376,19 +341,28 @@ function PrincipaleGestione() {
       {/* Fase 4d: durante la pre-apertura, a tutti (anche il magazziniere sceglie la destinazione «Pre-apertura») */}
       {q?.forfait?.fase === 'in_corso' && <SchedaForfait f={q.forfait} compatta />}
 
-      {/* Fase 5b-3: domanda di fine stagione (economo) e avvisi di cambio degli allergeni dei piatti */}
+      {/* Fase 5b-3: domanda di fine stagione (economo); gli avvisi sugli allergeni dei piatti sono nel Libro allergeni (06/12/2026) */}
       {economo && <DomandaChiusuraRicettari />}
-      {(economo || revisore || ruolo === 'direzione') && <RiquadroAvvisiAllergeni />}
       {(economo || revisore) && (
-        <Paper withBorder p="md" data-aiuto="principale.rivedere">
+        <Paper withBorder p="md" id="rivedere" data-aiuto="principale.rivedere">
           <Stack gap="xs">
             <Group justify="space-between" wrap="wrap">
-              <Title order={4}>{revisore ? 'Da rivedere: ingredienti dello chef' : 'Da rivedere: fatto da magazzinieri e chef'}</Title>
-              {rivedere.voci.length > 0 && <Button size="sm" color="green" onClick={rivedere.segnaVisto}>✓ Segna tutto come visto</Button>}
+              <Group gap="xs">
+                {rivedere.voci.length > 0 && <Pallino n={rivedere.voci.length} livello="giallo" />}
+                <Title order={4}>{revisore ? 'Da rivedere: ingredienti dello chef' : 'Da rivedere: fatto da magazzinieri e chef'}</Title>
+              </Group>
+              {rivedere.voci.length > 0 && (
+                <Group gap="xs">
+                  <Button size="sm" variant="light" onClick={() => setApriRivedere((x) => !x)} data-testid="apri-rivedere">
+                    {apriRivedere ? 'Nascondi l\'elenco' : 'Mostra l\'elenco'}
+                  </Button>
+                  <Button size="sm" color="green" onClick={rivedere.segnaVisto}>✓ Segna tutto come visto</Button>
+                </Group>
+              )}
             </Group>
             {rivedere.voci.length === 0 ? (
               <Text fz="sm" c="dimmed">Niente di nuovo dal {dataOra(rivedere.visto)}.</Text>
-            ) : (
+            ) : !apriRivedere ? null : (
               rivedere.voci.slice(0, 30).map((v) => {
                 const testo = (
                   <Text fz="sm" style={{ flex: '1 1 300px' }}>
@@ -420,7 +394,7 @@ function PrincipaleGestione() {
                 );
               })
             )}
-            {rivedere.voci.length > 30 && <Text fz="sm" c="dimmed">e altre {rivedere.voci.length - 30}.</Text>}
+            {apriRivedere && rivedere.voci.length > 30 && <Text fz="sm" c="dimmed">e altre {rivedere.voci.length - 30}.</Text>}
           </Stack>
         </Paper>
       )}
@@ -484,7 +458,17 @@ function PrincipaleGestione() {
               {q.fatture.length > 5 && <Text fz="sm" c="dimmed">e altre {q.fatture.length - 5} nella pagina Fatture.</Text>}
             </Stack>
           </Paper>
-          <Percorso titolo="Percorso: avvio della stagione" passi={passiAvvio} ruoloUtente={ruolo} aiuto="principale.percorso-avvio" />
+          {passiOggi && <Percorso titolo="Percorso: ogni giorno" passi={passiOggi} ruoloUtente={ruolo} aiuto="principale.percorso-giorno" testId="percorso-giorno" />}
+          {passiMese && mese && (
+            <Percorso titolo={`Percorso: fine mese · ${nomeMese(mese.mese)}`} passi={passiMese} ruoloUtente={ruolo} aiuto="principale.percorso-mese" testId="percorso-mese"
+              azione={ruolo !== 'magazziniere' ? <Button component={Link} to="/report" size="sm" variant="light">Apri il Report</Button> : undefined} />
+          )}
+          {passiFine && (
+            <Percorso titolo="Percorso: chiusura della stagione" passi={passiFine} ruoloUtente={ruolo} aiuto="principale.percorso-chiusura" testId="percorso-chiusura"
+              azione={ruolo !== 'magazziniere' ? <Button component={Link} to="/report" size="sm" variant="light">Report della stagione</Button> : undefined} />
+          )}
+          {/* l'avvio si mostra finché non è completo (06/12/2026) */}
+          {!avvioFatto && <Percorso titolo="Percorso: avvio della stagione" passi={passiAvvio} ruoloUtente={ruolo} aiuto="principale.percorso-avvio" testId="percorso-avvio" />}
         </SimpleGrid>
       )}
 

@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { Link, NavLink as RouterLink, useLocation, useNavigate } from 'react-router';
 import { areaDiIndirizzo, areeDelRuolo, titoloIndirizzo, type Area } from '../lib/aree';
 import { usePreferiti } from '../lib/navigazione';
+import { diArea, diPagina, useSegnalazioni } from '../lib/dati/segnalazioni';
+import { PallinoDi } from './Pallino';
 import { useSessione } from '../lib/sessione';
 
 // Menu in aree (scelta dell'utente del 06/12/2026, modo A): pezzi usati da Layout e dalla pagina d'area. Vedi lib/aree.ts.
@@ -68,10 +70,10 @@ export function Stella({ link, etichetta }: { link: string; etichetta: string })
   );
 }
 
-function VoceMenu({ link, etichetta, telefono, onClick, stella = true, aiuto }: { link: string; etichetta: string; telefono: boolean; onClick: () => void; stella?: boolean; aiuto?: string }) {
+function VoceMenu({ link, etichetta, telefono, onClick, stella = true, aiuto, destra }: { link: string; etichetta: string; telefono: boolean; onClick: () => void; stella?: boolean; aiuto?: string; destra?: React.ReactNode }) {
   const posizione = useLocation();
   const attiva = link === '/' ? posizione.pathname === '/' : posizione.pathname + posizione.search === link || posizione.pathname.startsWith(link + '/') || posizione.pathname === link;
-  const voce = <NavLink component={RouterLink} to={link} label={etichetta} active={attiva} onClick={onClick} py={telefono ? 6 : 'sm'} style={{ flex: 1 }} data-aiuto={aiuto} />;
+  const voce = <NavLink component={RouterLink} to={link} label={etichetta} active={attiva} onClick={onClick} py={telefono ? 6 : 'sm'} style={{ flex: 1 }} data-aiuto={aiuto} rightSection={destra} />;
   if (!stella) return voce;
   // la stellina sta accanto alla voce, non dentro il collegamento (un pulsante dentro un collegamento confonde i lettori di schermo)
   return (
@@ -109,9 +111,11 @@ export function VociAree({ telefono, onClick }: { telefono: boolean; onClick: ()
   const aree = useAree();
   const posizione = useLocation();
   const corrente = areaDiIndirizzo(posizione.pathname)?.id;
+  const { segnalazioni } = useSegnalazioni();
   return (
     <>
-      <VoceMenu link="/" etichetta="☀️ Oggi" telefono={telefono} onClick={onClick} stella={false} aiuto="menu.principale" />
+      <VoceMenu link="/" etichetta="☀️ Oggi" telefono={telefono} onClick={onClick} stella={false} aiuto="menu.principale"
+        destra={<PallinoDi s={diPagina(segnalazioni, '/')} />} />
       {aree.map((a) => (
         <NavLink
           key={a.id}
@@ -123,6 +127,7 @@ export function VociAree({ telefono, onClick }: { telefono: boolean; onClick: ()
           onClick={onClick}
           py={telefono ? 6 : 'sm'}
           data-aiuto={`area.${a.id}`}
+          rightSection={<PallinoDi s={diArea(segnalazioni, a)} />}
         />
       ))}
       <VoceMenu link="/manuale" etichetta="📖 Manuale" telefono={telefono} onClick={onClick} stella={false} aiuto="menu.manuale" />
@@ -139,18 +144,23 @@ export function BarraAree() {
   const posizione = useLocation();
   const navigate = useNavigate();
   const corrente = posizione.pathname === '/' ? 'oggi' : areaDiIndirizzo(posizione.pathname)?.id;
+  const { segnalazioni } = useSegnalazioni();
+  const perChiave = (chiave: string) => (chiave === 'oggi' ? diPagina(segnalazioni, '/') : diArea(segnalazioni, aree.find((a) => a.id === chiave)));
   const posti = aree.length <= 4 ? aree : aree.slice(0, 3);
   const altre = aree.length <= 4 ? [] : aree.slice(3);
 
-  const contenuto = (icona: string, nome: string, attivo: boolean) => (
+  const contenuto = (icona: string, nome: string, attivo: boolean, chiavi: string[]) => (
     <Stack gap={0} align="center" style={{ color: attivo ? 'var(--mantine-primary-color-filled)' : undefined, fontWeight: attivo ? 700 : 400 }}>
-      <span style={{ fontSize: 20, lineHeight: 1.1 }}>{icona}</span>
+      <span style={{ fontSize: 20, lineHeight: 1.1, position: 'relative' }}>
+        {icona}
+        <span style={{ position: 'absolute', top: -4, left: '70%' }}><PallinoDi s={chiavi.flatMap(perChiave)} piccolo /></span>
+      </span>
       <Text size="11px" lh={1.2} inherit>{nome}</Text>
     </Stack>
   );
   const collegamento = (chiave: string, icona: string, nome: string, to: string) => (
     <UnstyledButton key={chiave} component={Link} to={to} className="tasto-barra-aree" aria-label={nome} aria-current={corrente === chiave ? 'page' : undefined}>
-      {contenuto(icona, nome, corrente === chiave)}
+      {contenuto(icona, nome, corrente === chiave, [chiave])}
     </UnstyledButton>
   );
 
@@ -162,12 +172,12 @@ export function BarraAree() {
         <Menu position="top-end" shadow="md" width={260} withinPortal>
           <Menu.Target>
             <UnstyledButton className="tasto-barra-aree" aria-label="Altro" aria-current={altre.some((a) => a.id === corrente) ? 'page' : undefined}>
-              {contenuto('⋯', 'Altro', altre.some((a) => a.id === corrente))}
+              {contenuto('⋯', 'Altro', altre.some((a) => a.id === corrente), altre.map((a) => a.id))}
             </UnstyledButton>
           </Menu.Target>
           <Menu.Dropdown>
             {altre.map((a) => (
-              <Menu.Item key={a.id} onClick={() => navigate(`/area/${a.id}`)}>{a.icona} {a.titolo}</Menu.Item>
+              <Menu.Item key={a.id} onClick={() => navigate(`/area/${a.id}`)} rightSection={<PallinoDi s={diArea(segnalazioni, a)} piccolo />}>{a.icona} {a.titolo}</Menu.Item>
             ))}
           </Menu.Dropdown>
         </Menu>

@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { useQuery } from '@powersync/react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { RiquadroAvvisiAllergeni } from '../components/AvvisiRicette';
 import { CopiaPiatti, ScegliPiatti, TUTTO_IL_GIORNO, type RigaGiorno } from '../components/PiattiDelGiorno';
 import { SelectConNuovo } from '../components/SelectConNuovo';
 import { StampaCartellini } from '../components/StampaCartellini';
@@ -132,6 +133,8 @@ export function LibroAllergeni() {
           />
         </Group>
       </Group>
+      {/* avvisi di cambio degli allergeni dei piatti (spostati qui da «Oggi» il 06/12/2026) */}
+      <RiquadroAvvisiAllergeni />
 
       {vista === 'completo' ? (
         anni.length > 0 && (

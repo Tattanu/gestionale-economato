@@ -152,6 +152,7 @@ export const CAPITOLI: Capitolo[] = [
             'La **stellina ☆** accanto a una pagina la mette tra i **★ Preferiti**, in cima al menu: le pagine che usi spesso le apri con un tocco. I preferiti ti seguono su ogni tuo dispositivo; un altro tocco sulla stellina li toglie.',
             'Sotto i preferiti, gli **🕘 Usati di recente**: le ultime pagine aperte su questo dispositivo.',
             'Sullo **smartphone** le aree sono anche nella **barra in basso**, a portata di pollice; quelle che non ci stanno sono in «Altro». La barra si nasconde mentre scrivi.',
+            'Un **pallino con il numero** su un’area, su una pagina o sulla barra in basso dice quante cose aspettano lì (rosso = molto importante, arancio = da fare, giallo = da tenere d’occhio). Nella pagina dell’area, in cima, **«Da fare»** le elenca con i particolari: vedi «La pagina principale → Da fare: avvisi e pallini».',
             'Chef, ricevimento, direzione e controllori non hanno l’area Impostazioni: le «Operazioni respinte», se ce ne sono, si aprono dall’avviso in «Oggi» o dalla barra di ricerca.',
           ] },
         ],
@@ -330,20 +331,18 @@ export const CAPITOLI: Capitolo[] = [
     sezioni: [
       {
         id: 'avvisi',
-        titolo: 'Avvisi: cosa c\'è da fare',
+        titolo: 'Da fare: avvisi e pallini',
         blocchi: [
-          { tipo: 'p', testo: 'Gli avvisi compaiono **solo quando c\'è qualcosa da sistemare**, ognuno con il pulsante che porta dove si risolve:' },
-          { tipo: 'elenco', voci: [
-            'giorni di stagione fino a ieri **senza presenze** (anche dei tipi nuovi, secondo l\'avviso scelto sul loro budget);',
-            '**fatture da caricare** in magazzino;',
-            '**DDT senza fattura** oltre la fine del mese successivo alla data del DDT;',
-            '**resi al fornitore senza nota di credito** oltre la fine del mese successivo;',
-            '**note di credito per merce resa** da abbinare al DDT di reso;',
-            'righe di speso **senza destinazione**;',
-            'uscite con **valore provvisorio**;',
-            '**operazioni respinte** dal server su questo dispositivo.',
+          { tipo: 'p', testo: 'In «Da fare» c\'è **una riga per ogni cosa da sistemare**, solo quando c\'è: un **pallino con il numero** (quante sono), il nome e il tasto che porta alla **pagina dove si risolve**. Lì le voci da sistemare sono **in evidenza** (es. le fatture da caricare con lo sfondo arancione chiaro) o già filtrate (es. i DDT senza fattura). I particolari (il più vecchio, l\'importo…) sono nella **pagina dell\'area**, in cima.' },
+          { tipo: 'p', testo: 'Il **colore del pallino** dice l\'importanza; il rosso è solo per le cose molto importanti, per non allarmare:' },
+          { tipo: 'tabella', intestazioni: ['Colore', 'Cosa', 'Chi lo vede'], righe: [
+            ['🔴 Rosso: molto importante', '**Operazioni respinte** dal server su questo dispositivo; **allergeni dei piatti cambiati**; **DDT senza fattura** e **resi al fornitore senza nota di credito** oltre la fine del mese successivo', 'Respinte: tutti. Allergeni: economo, chef, ricevimento, controllori, direzione. DDT e resi: chi lavora in magazzino'],
+            ['🟠 Arancio: da fare', 'Giorni di stagione fino a ieri **senza presenze** (anche dei tipi nuovi, secondo l\'avviso scelto sul loro budget); **fatture da caricare**; **note di credito per merce resa** da abbinare al DDT di reso; righe di speso **senza destinazione**', 'Chi lavora in magazzino (amministratore, economo, magazziniere)'],
+            ['🟡 Giallo: da tenere d\'occhio', 'Uscite con **valore provvisorio**; **inventario del magazzino aperto**; **prodotti con allergeni da verificare**; **«Da rivedere»**', 'Valori e inventario: chi lavora in magazzino. Allergeni dei prodotti: economo e amministratore. Da rivedere: economo e controllori'],
           ] },
-          { tipo: 'p', testo: 'Sotto gli avvisi, secondo il ruolo: la scheda del **forfait di pre-apertura** (finché dura la pre-apertura), **«Allergeni dei piatti cambiati»** (economo, controllori, direzione), la domanda **«Chiudere il ricettario?»** a fine stagione (economo) e il riquadro **«Costo pasto»** di ieri e della stagione fino a ieri, con «Apri il Report» (tutti tranne il magazziniere).' },
+          { tipo: 'p', testo: 'Gli stessi pallini sono sulle **aree del menu**, sulla **barra in basso** dello smartphone (anche su «Altro») e sulle **pagine dentro l\'area**: un pallino somma le cose di quel posto e prende il colore della più importante. Su «☀️ Oggi» c\'è il pallino di «Da rivedere», che si sistema lì.' },
+          { tipo: 'esempio', titolo: 'Fatture da caricare', testo: 'In «Oggi» compare «🟠 3 Fatture da caricare». Il menu mostra 3 anche su «📥 Merce in entrata»; nella pagina dell\'area la riga dice qual è la più vecchia e la scheda «Fatture» ha il pallino. «Vedi le fatture» apre l\'elenco con le tre fatture in arancione chiaro.' },
+          { tipo: 'p', testo: 'Sotto «Da fare», secondo il ruolo: la scheda del **forfait di pre-apertura** (finché dura la pre-apertura), la domanda **«Chiudere il ricettario?»** a fine stagione (economo) e il riquadro **«Costo pasto»** di ieri e della stagione fino a ieri, con «Apri il Report» (tutti tranne il magazziniere). Il dettaglio di **«Allergeni dei piatti cambiati»** è in cima al **Libro allergeni**.' },
         ],
       },
       {
@@ -351,7 +350,15 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Maxi tasti e percorsi a passi',
         blocchi: [
           { tipo: 'p', testo: 'I tasti grandi sono raggruppati per area (uscite dal magazzino, merce in entrata, presenze, controllo merce, budget e report, gestione) e cambiano secondo il ruolo. Quelli pieni creano qualcosa o hanno qualcosa in sospeso (es. «3 da caricare»).' },
-          { tipo: 'p', testo: '**Percorsi a passi**: «Caricare le fatture» (per ogni fattura: importata, articoli abbinati, carico in magazzino, con «Continua») e «Avvio della stagione» (stagione e budget, reparti, giacenza iniziale, presenze, prime uscite). Ogni passo si spunta da solo quando i dati ci sono.' },
+          { tipo: 'p', testo: '**Percorsi a passi** (per chi lavora in magazzino): ogni passo si spunta da solo quando i dati ci sono; «Vai» porta al passo da fare; un passo **facoltativo** non blocca il percorso; i passi che spettano a un altro ruolo lo dicono tra parentesi. Ogni percorso compare solo nel suo momento:' },
+          { tipo: 'tabella', intestazioni: ['Percorso', 'Quando', 'Passi'], righe: [
+            ['Caricare le fatture', 'Sempre', 'Per ogni fattura da caricare: importata, articoli abbinati, carico in magazzino, con «Continua»'],
+            ['Ogni giorno', 'Durante la stagione', 'Presenze di ieri; fatture arrivate caricate; uscite di oggi verso i reparti; speso con la sua destinazione'],
+            ['Fine mese', 'Dal 25 del mese (mese in corso) al 10 del mese dopo (mese appena finito)', 'Presenze di tutti i giorni del mese; fatture del mese caricate; DDT del mese con la fattura; resi con la nota di credito; speso del mese con la destinazione; nessun valore provvisorio. Poi «Apri il Report»'],
+            ['Chiusura della stagione', 'Da 14 giorni prima a 30 giorni dopo la chiusura', 'Tutte le fatture caricate; nessun DDT senza fattura; nessun reso senza nota; inventari di reparto (facoltativi); inventario finale del magazzino chiuso (economo); ricettario chiuso (economo). Valgono gli inventari chiusi da 14 giorni prima della chiusura in poi'],
+            ['Avvio della stagione', 'Finché non è completo', 'Stagione e budget; reparti; giacenza iniziale; presenze dal primo giorno; prime uscite verso i reparti'],
+          ] },
+          { tipo: 'nota', testo: 'Durante la chiusura il percorso «Fine mese» non compare: i suoi passi sono già nella chiusura.' },
         ],
       },
       {
@@ -361,6 +368,7 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'L\'economo che segue più strutture vede un riquadro per ognuna, con gli avvisi aperti e il costo pasto di ieri; «Lavora su questa» la sceglie in alto.' },
           { tipo: 'p', testo: '**Da rivedere** elenca quello che magazzinieri e chef hanno fatto in autonomia, con il dato esatto: giacenze iniziali, fatture caricate, presenze inserite o corrette (anche dei tipi nuovi), articoli, categorie, unità e motivi di distruzione nuovi, prezzi fuori listino visti, articoli aggiunti a un listino, quantità diverse tra DDT e fattura, merce dei DDT non fatturata, note di credito applicate o abbinate al reso, resi dal reparto, resi al fornitore, distruzioni, ingredienti creati, cambiati o disattivati dallo chef. Il **controllore** (anche l’F&B manager) ha un suo «Da rivedere» con i soli ingredienti dello chef.' },
           { tipo: 'elenco', voci: [
+            'L\'elenco è chiuso, con il pallino giallo e il numero: **«Mostra l\'elenco»** lo apre.',
             'Tocca una voce: si apre la pagina giusta con l\'elemento **evidenziato** (lampeggia qualche secondo).',
             '«✓ Visto» su una voce la toglie; ricompare se il dato viene modificato di nuovo. «Segna tutto come visto» le toglie tutte.',
             'Non blocca nulla: il lavoro del magazziniere vale subito, l\'elenco serve a controllarlo.',
@@ -371,7 +379,7 @@ export const CAPITOLI: Capitolo[] = [
         id: 'principale-cucina',
         titolo: 'Per chef e ricevimento',
         blocchi: [
-          { tipo: 'p', testo: 'Chef e ricevimento hanno una pagina principale propria, senza costi: gli avvisi **«Allergeni dei piatti cambiati»**, il **Ricettario** della stagione con «Apri il ricettario» e «Libro allergeni», gli **Ingredienti** e gli **Allergeni dei prodotti** con quanti sono ancora da verificare (li verifica l’economo). Se ci sono operazioni respinte, in alto compare «Vedi».' },
+          { tipo: 'p', testo: 'Chef e ricevimento hanno una pagina principale propria, senza costi: in «Da fare» le righe **«Allergeni dei piatti cambiati»** (porta al Libro allergeni) e **«Operazioni respinte»**, se ci sono; poi il **Ricettario** della stagione con «Apri il ricettario» e «Libro allergeni», gli **Ingredienti** e gli **Allergeni dei prodotti** con quanti sono ancora da verificare (li verifica l’economo).' },
         ],
       },
     ],
@@ -1120,7 +1128,7 @@ export const CAPITOLI: Capitolo[] = [
           ] },
           { tipo: 'p', testo: 'Ogni ricetta importata è una **copia indipendente**: cambiarla non tocca l’originale, e nella scheda è scritto da dove viene. I **semilavorati** arrivano da soli (il ragù dentro le lasagne); se nel ricettario c’è già un piatto con lo stesso nome, si usa quello.' },
           { tipo: 'esempio', titolo: 'Lo chef cambia struttura', testo: 'Lo chef che nel 2026 era alla Struttura A passa alla Struttura B nel 2027: apre «Struttura B 2027», «Importa ricette», sceglie «Struttura A 2026» e importa tutto il suo ricettario in un colpo.' },
-          { tipo: 'p', testo: '**Avvisi di cambio degli allergeni**: il programma ricalcola da solo gli allergeni dei piatti dei ricettari aperti quando una marca entra o finisce in magazzino, arriva un nuovo carico, viene corretta la scheda allergeni di un prodotto, cambiano i prodotti di un ingrediente o cambia la ricetta (anche un suo semilavorato). Se l’elenco cambia, nella pagina principale di economo, chef, controllore, ricevimento e direzione compare **«Allergeni dei piatti cambiati»**: il piatto, cosa è cambiato (+ in arancione, − in grigio) e perché. Ognuno tocca «Visto» per conto suo; «Apri» porta alla ricetta.' },
+          { tipo: 'p', testo: '**Avvisi di cambio degli allergeni**: il programma ricalcola da solo gli allergeni dei piatti dei ricettari aperti quando una marca entra o finisce in magazzino, arriva un nuovo carico, viene corretta la scheda allergeni di un prodotto, cambiano i prodotti di un ingrediente o cambia la ricetta (anche un suo semilavorato). Se l’elenco cambia, economo, chef, controllore, ricevimento e direzione trovano in «Oggi» la riga **«Allergeni dei piatti cambiati»** con il pallino rosso; «Controlla» apre il **Libro allergeni**, in cima al quale c’è il riquadro con il piatto, cosa è cambiato (+ in arancione, − in grigio) e perché. Ognuno tocca «Visto» per conto suo; «Apri» porta alla ricetta.' },
           { tipo: 'esempio', titolo: 'Marca di pasta con la soia', testo: 'In magazzino finisce la pasta A (glutine, uova) e arriva la pasta B (glutine, uova, soia). Appena la pasta B è caricata, «Lasagne» mostra «+ Soia — in magazzino: Pasta B». Lo chef aggiorna il cartellino, il ricevimento il libro allergeni, e ognuno segna «Visto».' },
           { tipo: 'nota', testo: 'Mentre una ricetta nuova si sta scrivendo (primi 10 minuti) non nascono avvisi; più cambi ravvicinati sullo stesso piatto danno un avviso solo.' },
           { tipo: 'p', testo: '**Chiusura a fine stagione**: dalla data di chiusura della stagione (Budget e stagione) la pagina principale dell’economo chiede «Chiudere il ricettario?». «Chiudi il ricettario» lo mette in sola lettura; «Tienilo aperto» lo lascia com’è e la domanda torna dopo 30 giorni. Economo e amministratore possono anche chiuderlo o riaprirlo quando vogliono dalla pagina Ricettario.' },
@@ -1405,6 +1413,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
             ['06/12/2026', 'Menu in aree definitivo: una voce per compito (Oggi, Merce in entrata, Magazzino e reparti, Costi e budget, Cucina e allergeni, Impostazioni); ogni area apre una pagina con i tasti delle azioni e le pagine da consultare. Restano «＋ Nuovo» in alto, i preferiti con la stellina ☆, gli usati di recente e, sullo smartphone, la barra delle aree in basso'],
+            ['06/12/2026', 'Pallini con il numero su aree, pagine e barra in basso (rosso = molto importante, arancio = da fare, giallo = da tenere d’occhio); in «Oggi» una riga per categoria che porta dove si risolve, con le voci in evidenza; «Da fare» con i particolari nelle pagine d’area; avvisi sugli allergeni dei piatti nel Libro allergeni; «Da rivedere» a tendina; percorsi «Ogni giorno», «Fine mese» e «Chiusura della stagione»'],
             ['06/12/2026', 'Manuale e Guida ricontrollati da cima a fondo e allineati al programma di oggi (ruoli, avvisi, pagina principale, glossario); Guida propria per le pagine delle aree'],
             ['05/12/2026', 'Cartellini del buffet stampati: «Stampa i cartellini» dal libro allergeni (piatti e copie, PDF con i segni di taglio); modelli con anteprima dal vivo, logo e colori del gruppo nella pagina «Modelli dei cartellini» (amministratore): un lato, a tenda o fronte e retro, allergeni con numero e nome'],
             ['04/12/2026', 'File per i cartellini elettronici (CSV ed Excel) dal libro allergeni, con il codice fisso del piatto, nomi in tutte le lingue e Sì/No per ogni allergene'],
@@ -1443,7 +1452,6 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'elenco', voci: [
             'Collegamento automatico con i cartellini elettronici, quando sarà scelta la marca (ora si passa dal file CSV o Excel).',
             'Costo dei piatti calcolato dalle ricette.',
-            'Percorsi guidati per i momenti della stagione (pre-apertura, ogni giorno, fine mese, chiusura) nella pagina «Oggi».',
             'Messa in produzione, copie di sicurezza automatiche ed esportazione completa dei dati.',
           ] },
         ],
