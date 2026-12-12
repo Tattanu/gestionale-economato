@@ -187,7 +187,7 @@ export const TIPI_DOCUMENTO: Record<TipoDocumento, {
     breve: 'Giacenza iniziale',
     carico: true,
     soloEconomo: false,
-    descrizione: 'Rimanenze a inizio stagione, con il loro costo.',
+    descrizione: 'Merce già in magazzino quando si comincia a usare il programma, con il suo costo. Nelle stagioni successive la merce rimasta prosegue da sola: si controlla con un inventario.',
   },
 };
 

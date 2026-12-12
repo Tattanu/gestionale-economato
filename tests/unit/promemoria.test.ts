@@ -35,14 +35,23 @@ describe('promemoria della pagina principale', () => {
     expect(statoFattura(righe, 'MAR', new Map(), new Map([[art.codice, art]]))).toEqual({ merce: 2, daAbbinare: 1 });
   });
 
+  const nuova = { merceAnniPassati: false, inventarioAnno: false };
   it('avvio stagione: i passi si spuntano dai dati e si riparte dal primo mancante', () => {
-    const passi = passiAvvioStagione({ stagione, importiBudget: 7, reparti: 3, giacenzeIniziali: 0, presenzeMancanti: 2, spostamenti: 0 });
+    const passi = passiAvvioStagione({ stagione, importiBudget: 7, reparti: 3, giacenzeIniziali: 0, presenzeMancanti: 2, spostamenti: 0, ...nuova });
     expect(passi.map((p) => p.fatto)).toEqual([true, true, false, false, false]);
     expect(prossimoPasso(passi)?.chiave).toBe('giacenza');
-    const senza = passiAvvioStagione({ stagione: null, importiBudget: 0, reparti: 0, giacenzeIniziali: 0, presenzeMancanti: 0, spostamenti: 0 });
+    const senza = passiAvvioStagione({ stagione: null, importiBudget: 0, reparti: 0, giacenzeIniziali: 0, presenzeMancanti: 0, spostamenti: 0, ...nuova });
     expect(senza[0].dettaglio).toContain('amministratore');
     expect(senza[3].fatto).toBe(false);
-    const tutto = passiAvvioStagione({ stagione, importiBudget: 7, reparti: 3, giacenzeIniziali: 1, presenzeMancanti: 0, spostamenti: 5 });
+    const tutto = passiAvvioStagione({ stagione, importiBudget: 7, reparti: 3, giacenzeIniziali: 1, presenzeMancanti: 0, spostamenti: 5, ...nuova });
     expect(prossimoPasso(tutto)).toBeNull();
+  });
+
+  it('seconda stagione: al posto della giacenza iniziale si propone l\'inventario di apertura, facoltativo', () => {
+    const dati = { stagione, importiBudget: 7, reparti: 3, giacenzeIniziali: 0, presenzeMancanti: 0, spostamenti: 5, merceAnniPassati: true };
+    const p = passiAvvioStagione({ ...dati, inventarioAnno: false });
+    expect(p[2]).toMatchObject({ titolo: 'Inventario di apertura', fatto: false, facoltativo: true, link: '/magazzino/nuovo/inventario' });
+    expect(prossimoPasso(p)).toBeNull();
+    expect(passiAvvioStagione({ ...dati, inventarioAnno: true })[2].fatto).toBe(true);
   });
 });

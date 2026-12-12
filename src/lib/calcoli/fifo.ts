@@ -33,6 +33,9 @@ interface Lotto {
   scadenza: string | null;
 }
 
+/** Un'uscita non vale mai più del residuo del lotto: con costi sotto il centesimo il residuo andrebbe in negativo. */
+const alMassimo = (v: Big, residuo: Big) => (v.gt(residuo) ? residuo : v);
+
 export function valorizza(movimenti: Movimento[], op: Opzioni) {
   const ordinati = [...movimenti].sort(
     (a, b) =>
@@ -54,14 +57,14 @@ export function valorizza(movimenti: Movimento[], op: Opzioni) {
         continue;
       }
       const costo = importo.div(q0);
-      ultimoCosto = costo;
+      if (costo.gt(0)) ultimoCosto = costo; // un omaggio non cambia l'ultimo costo (12/12/2026)
       let q = q0;
       let val = importo;
       for (const d of debiti) {
         if (q.lte(0)) break;
         if (d.q.lte(0)) continue;
         const take = d.q.lt(q) ? d.q : q;
-        const sv = take.eq(q) ? val : take.times(costo).round(2, Big.roundHalfUp);
+        const sv = take.eq(q) ? val : alMassimo(take.times(costo).round(2, Big.roundHalfUp), val);
         const a = acc.get(d.id)!;
         a.s = a.s.plus(sv);
         a.p = a.p.minus(take);
@@ -86,7 +89,7 @@ export function valorizza(movimenti: Movimento[], op: Opzioni) {
         }
         if (!best) break;
         const take = q.lt(best.q) ? q : best.q;
-        const val = take.eq(best.q) ? best.v : take.times(best.c).round(2, Big.roundHalfUp);
+        const val = take.eq(best.q) ? best.v : alMassimo(take.times(best.c).round(2, Big.roundHalfUp), best.v);
         best.q = best.q.minus(take);
         best.v = best.v.minus(val);
         sv = sv.plus(val);

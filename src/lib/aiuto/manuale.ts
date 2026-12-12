@@ -28,7 +28,7 @@ export interface Capitolo {
   sezioni: Sezione[];
 }
 
-export const AGGIORNATO_IL = '06/12/2026';
+export const AGGIORNATO_IL = '12/12/2026';
 
 export const CAPITOLI: Capitolo[] = [
   // ---------------------------------------------------------------------------------------------
@@ -229,7 +229,7 @@ export const CAPITOLI: Capitolo[] = [
         blocchi: [
           { tipo: 'p', testo: 'Ogni struttura ha **un solo magazzino centrale** (senza scaffali o locazioni). La merce:' },
           { tipo: 'passi', voci: [
-            '**Entra** nel magazzino centrale: con la fattura del fornitore, con il DDT quando la fattura non è ancora arrivata, con la giacenza iniziale a inizio stagione o con un carico manuale dell\'economo. Ogni entrata crea un **lotto** con quantità, costo, data ed eventuale scadenza.',
+            '**Entra** nel magazzino centrale: con la fattura del fornitore, con il DDT quando la fattura non è ancora arrivata, con la giacenza iniziale al primo avvio del programma o con un carico manuale dell\'economo. Ogni entrata crea un **lotto** con quantità, costo, data ed eventuale scadenza.',
             '**Esce** verso un reparto (cucina, bar, sala…) **solo** con il documento di **spostamento**, oppure va direttamente sul budget con lo **scarico di materiale di consumo**. Esce anche, senza essere consumo dei reparti, con il **reso al fornitore**, la **distruzione** e gli ammanchi dell\'**inventario** (sulle perdite); un reparto può riportarla con il **reso dal reparto**.',
             'Nel momento in cui esce è **consumata**: il suo valore conta quel giorno sul budget della **destinazione** scelta (colazione, pranzo, cena, AI bar, frigobar…).',
           ] },
@@ -254,7 +254,7 @@ export const CAPITOLI: Capitolo[] = [
           { tipo: 'p', testo: 'Un valore è **provvisorio** (segnato «provvisorio» o con *) quando non è ancora definitivo. Capita in tre casi:' },
           { tipo: 'elenco', voci: [
             '**Documento non ancora sincronizzato**: il dispositivo stima il valore all\'ultimo costo noto; arriva quello vero quando il documento raggiunge il server.',
-            '**Uscita oltre la giacenza**: si può far uscire più merce di quella registrata (succede se il carico non è ancora stato inserito). La parte scoperta vale l\'ultimo costo noto finché non arriva il carico, poi si ricalcola. La giacenza «dopo» si vede in rosso.',
+            '**Uscita oltre la giacenza**: si può far uscire più merce di quella registrata (succede se il carico non è ancora stato inserito). La parte scoperta vale l\'ultimo costo noto (quello dell\'ultimo acquisto: gli omaggi non contano) finché non arriva il carico, poi si ricalcola. La giacenza «dopo» si vede in rosso.',
             '**DDT senza prezzo**: la merce entrata con un DDT senza prezzo vale l\'ultimo costo noto dell\'articolo (zero se è un articolo nuovo) finché non arriva la fattura.',
           ] },
           { tipo: 'nota', testo: 'La pagina principale e il Report avvisano quando ci sono valori provvisori, con «Vedi» per trovare i documenti.' },
@@ -356,7 +356,7 @@ export const CAPITOLI: Capitolo[] = [
             ['Ogni giorno', 'Durante la stagione', 'Presenze di ieri; fatture arrivate caricate; uscite di oggi verso i reparti; speso con la sua destinazione'],
             ['Fine mese', 'Dal 25 del mese (mese in corso) al 10 del mese dopo (mese appena finito)', 'Presenze di tutti i giorni del mese; fatture del mese caricate; DDT del mese con la fattura; resi con la nota di credito; speso del mese con la destinazione; nessun valore provvisorio. Poi «Apri il Report»'],
             ['Chiusura della stagione', 'Da 14 giorni prima a 30 giorni dopo la chiusura', 'Tutte le fatture caricate; nessun DDT senza fattura; nessun reso senza nota; inventari di reparto (facoltativi); inventario finale del magazzino chiuso (economo); ricettario chiuso (economo). Valgono gli inventari chiusi da 14 giorni prima della chiusura in poi'],
-            ['Avvio della stagione', 'Finché non è completo', 'Stagione e budget; reparti; giacenza iniziale; presenze dal primo giorno; prime uscite verso i reparti'],
+            ['Avvio della stagione', 'Finché non è completo', 'Stagione e budget; reparti; giacenza iniziale (dalla seconda stagione: inventario di apertura, facoltativo); presenze dal primo giorno; prime uscite verso i reparti'],
           ] },
           { tipo: 'nota', testo: 'Durante la chiusura il percorso «Fine mese» non compare: i suoi passi sono già nella chiusura.' },
         ],
@@ -539,7 +539,7 @@ export const CAPITOLI: Capitolo[] = [
             ['Scarico materiale di consumo', 'Uscita diretta sul budget materiale di consumo', 'Magazziniere, economo'],
             ['Carico da DDT', 'Merce arrivata con il documento di trasporto, prima della fattura (prezzo facoltativo)', 'Magazziniere, economo'],
             ['Carico da fattura', 'Creato dalla pagina della fattura, uno per data di arrivo; qui si consulta', 'Magazziniere, economo (dalla fattura)'],
-            ['Giacenza iniziale', 'Rimanenze di inizio stagione, con il costo', 'Magazziniere, economo'],
+            ['Giacenza iniziale', 'Merce già in magazzino al primo avvio, con il costo', 'Magazziniere, economo'],
             ['Carico manuale', 'Merce entrata senza fattura da importare', 'Economo'],
             ['Inventario di reparto', 'Merce rimasta in un reparto, solo informativa: serve al consumo reale', 'Economo e magazziniere'],
             ['Inventario del magazzino', 'Conteggio della merce, completo o parziale, riferito a data e ora: le differenze vanno sulle perdite', 'Magazziniere ed economo contano; chiude l\'economo'],
@@ -571,7 +571,8 @@ export const CAPITOLI: Capitolo[] = [
         id: 'carichi',
         titolo: 'Giacenza iniziale e carico manuale',
         blocchi: [
-          { tipo: 'p', testo: 'Come lo spostamento, ma senza reparto: per ogni riga quantità, **prezzo** per l\'unità scelta, e se servono scadenza e lotto. Il prezzo diventa il costo del lotto. Si usa la giacenza iniziale per le rimanenze di inizio stagione; il carico manuale (solo economo) per la merce entrata senza una fattura da importare.' },
+          { tipo: 'p', testo: 'Come lo spostamento, ma senza reparto: per ogni riga quantità, **prezzo** per l\'unità scelta, e se servono scadenza e lotto. Il prezzo diventa il costo del lotto. La giacenza iniziale si usa **una volta sola**, per la merce già in magazzino quando si comincia con il programma; il carico manuale (solo economo) per la merce entrata senza una fattura da importare.' },
+          { tipo: 'attenzione', testo: '**Stagione nuova**: la merce rimasta prosegue da sola, con i suoi lotti e i suoi costi. Non riscriverla come giacenza iniziale: risulterebbe doppia (il programma avvisa). Prima dell\'apertura fai un **inventario del magazzino**, che corregge le differenze.' },
         ],
       },
       {
@@ -779,7 +780,7 @@ export const CAPITOLI: Capitolo[] = [
           ] },
           { tipo: 'elenco', voci: [
             'I costi in magazzino sono **senza IVA** (l\'imponibile delle righe).',
-            'Righe a **prezzo zero** (omaggi) entrano in giacenza a costo zero.',
+            'Righe a **prezzo zero** (omaggi) entrano in giacenza a costo zero e non cambiano l\'ultimo costo dell\'articolo.',
             'Unità della fattura diversa da quella dell\'articolo: nella finestra di abbinamento indichi la conversione (es. 1 CT = 6 LT).',
           ] },
           { tipo: 'nota', testo: 'Se «Carica in magazzino» è grigio, il riquadro arancione sotto elenca esattamente cosa manca.' },
@@ -1423,6 +1424,7 @@ export const CAPITOLI: Capitolo[] = [
         titolo: 'Novità',
         blocchi: [
           { tipo: 'tabella', intestazioni: ['Data', 'Novità'], righe: [
+            ['12/12/2026', 'Magazzino: gli omaggi non cambiano più l\'ultimo costo noto; le uscite di articoli che costano meno di un centesimo al pezzo non danno più valori negativi; stagione nuova: la merce rimasta prosegue da sola, la giacenza iniziale avvisa se la merce c\'è già e l\'«Avvio della stagione» propone l\'inventario di apertura'],
             ['06/12/2026', 'Inventario con Excel: «Scarica modulo Excel» e «Carica Excel compilato» nelle Giacenze («Rettifica da Excel»), nell\'inventario del magazzino e in quello di reparto, anche all\'apertura; si compila solo la colonna gialla delle quantità. Differenze dell\'inventario sistemate sugli spostamenti verso i reparti (eccedenze tolte dagli ultimi spostamenti, ammanchi assegnati a uno spostamento, a uno scarico nuovo o alle perdite), da economo e magazziniere'],
             ['06/12/2026', 'Smartphone: la barra delle aree in basso si scorre a destra e a sinistra al posto del menu «Altro»'],
             ['06/12/2026', 'Menu in aree definitivo: una voce per compito (Oggi, Merce in entrata, Magazzino e reparti, Costi e budget, Cucina e allergeni, Impostazioni); ogni area apre una pagina con i tasti delle azioni e le pagine da consultare. Restano «＋ Nuovo» in alto, i preferiti con la stellina ☆, gli usati di recente e, sullo smartphone, la barra delle aree in basso'],

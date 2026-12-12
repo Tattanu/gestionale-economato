@@ -200,7 +200,7 @@ function PrincipaleGestione() {
     ? [
         { etichetta: 'Fatture', descrizione: 'Importa le fatture e caricale in magazzino', link: '/fatture', badge: fattureBadge, crea: Boolean(fattureBadge), aiuto: 'principale.fatture' },
         { etichetta: '＋ Carico da DDT', descrizione: 'Merce arrivata prima della fattura', link: '/magazzino/nuovo/carico_ddt', aiuto: 'principale.carico-ddt' },
-        { etichetta: '＋ Giacenza iniziale', descrizione: 'Rimanenze di inizio stagione, con il costo', link: '/magazzino/nuovo/giacenza_iniziale', aiuto: 'principale.giacenza' },
+        { etichetta: '＋ Giacenza iniziale', descrizione: 'Solo al primo avvio: merce già in magazzino, con il costo', link: '/magazzino/nuovo/giacenza_iniziale', aiuto: 'principale.giacenza' },
         ...(gestisceStruttura ? [{ etichetta: '＋ Carico manuale', descrizione: 'Merce entrata senza fattura', link: '/magazzino/nuovo/carico_manuale', aiuto: 'principale.carico-manuale' }] : []),
         { etichetta: 'Listini', descrizione: gestisceStruttura ? 'Prezzi dei fornitori: importa e aggiorna' : 'Prezzi dei fornitori', link: '/listini', aiuto: 'menu.listini' },
       ]
@@ -241,7 +241,8 @@ function PrincipaleGestione() {
   const passiAvvio = q
     ? passiAvvioStagione({
         stagione: q.stagione, importiBudget: q.importiBudget, reparti: q.reparti, giacenzeIniziali: q.giacenzeIniziali,
-        presenzeMancanti: q.presenzeMancanti.length, spostamenti: q.spostamenti,
+        presenzeMancanti: q.presenzeMancanti.length, spostamenti: q.spostamenti, merceAnniPassati: q.merceAnniPassati,
+        inventarioAnno: (q.ultimoInventario ?? '') >= `${oggi.slice(0, 4)}-01-01`,
       })
     : [];
   // percorsi per momento della stagione (scelta dell'utente del 06/12/2026)

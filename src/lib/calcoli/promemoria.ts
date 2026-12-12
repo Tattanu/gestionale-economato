@@ -117,6 +117,10 @@ export interface DatiAvvio {
   importiBudget: number;
   reparti: number;
   giacenzeIniziali: number;
+  /** la struttura ha carichi degli anni passati: la merce rimasta prosegue, non si riscrive (12/12/2026) */
+  merceAnniPassati: boolean;
+  /** inventario del magazzino chiuso quest'anno */
+  inventarioAnno: boolean;
   presenzeMancanti: number;
   spostamenti: number;
 }
@@ -138,10 +142,16 @@ export function passiAvvioStagione(d: DatiAvvio): Passo[] {
       dettaglio: d.reparti > 0 ? `${d.reparti} ${d.reparti === 1 ? 'reparto' : 'reparti'}.` : 'Nessun reparto: crea i reparti che ricevono la merce.',
       link: '/reparti',
     },
-    {
+    d.merceAnniPassati && d.giacenzeIniziali === 0 ? {
+      chiave: 'giacenza', titolo: 'Inventario di apertura', facoltativo: true,
+      fatto: d.inventarioAnno,
+      dettaglio: d.inventarioAnno ? 'Inventario del magazzino chiuso quest\'anno.'
+        : 'La merce rimasta dalla stagione scorsa è già in giacenza, con i suoi costi: conta il magazzino e correggi le differenze.',
+      link: '/magazzino/nuovo/inventario',
+    } : {
       chiave: 'giacenza', titolo: 'Giacenza iniziale',
       fatto: d.giacenzeIniziali > 0,
-      dettaglio: d.giacenzeIniziali > 0 ? 'Rimanenze di inizio stagione caricate.' : 'Carica le rimanenze di inizio stagione, con il loro costo.',
+      dettaglio: d.giacenzeIniziali > 0 ? 'Merce già in magazzino caricata.' : 'Prima volta con il programma: carica la merce già in magazzino, con il suo costo.',
       link: '/magazzino/nuovo/giacenza_iniziale',
     },
     {

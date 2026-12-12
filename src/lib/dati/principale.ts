@@ -49,6 +49,8 @@ export interface QuadroStruttura {
   importiBudget: number;
   reparti: number;
   giacenzeIniziali: number;
+  /** carichi con data degli anni passati: il magazzino prosegue dalla stagione precedente */
+  merceAnniPassati: boolean;
   spostamenti: number;
   ieri: CostoPasto | null;
   stagioneFinoAIeri: CostoPasto | null;
@@ -106,8 +108,11 @@ export function useQuadro(ids: string[], oggi: string): { quadri: QuadroStruttur
     `SELECT struttura_id, 'reparti' AS cosa, count(*) AS n FROM reparti WHERE attivo = 1 GROUP BY struttura_id
      UNION ALL
      SELECT struttura_id, tipo AS cosa, count(*) AS n FROM documenti
-      WHERE annullato = 0 AND tipo IN ('giacenza_iniziale', 'spostamento') AND data >= ? GROUP BY struttura_id, tipo`,
-    [dal],
+      WHERE annullato = 0 AND tipo IN ('giacenza_iniziale', 'spostamento') AND data >= ? GROUP BY struttura_id, tipo
+     UNION ALL
+     SELECT struttura_id, 'anni_passati' AS cosa, count(*) AS n FROM documenti
+      WHERE annullato = 0 AND tipo IN ('giacenza_iniziale', 'carico_manuale', 'carico_fattura', 'carico_ddt') AND data < ? GROUP BY struttura_id`,
+    [dal, `${anno}-01-01`],
   );
 
   const { data: ddtAperti, isLoading: c14 } = useQuery<{ id: string; struttura_id: string; numero_ddt: string; data: string; fornitore: string }>(
@@ -188,6 +193,7 @@ export function useQuadro(ids: string[], oggi: string): { quadri: QuadroStruttur
         importiBudget: st ? importi.filter((i) => i.stagione_id === st.id).length : 0,
         reparti: conta(id, 'reparti'),
         giacenzeIniziali: conta(id, 'giacenza_iniziale'),
+        merceAnniPassati: conta(id, 'anni_passati') > 0,
         spostamenti: conta(id, 'spostamento'),
         ieri: st && st.apertura <= ieri && st.chiusura >= ieri ? costo(ieri, ieri) : null,
         stagioneFinoAIeri: st ? costo(st.apertura, fine) : null,

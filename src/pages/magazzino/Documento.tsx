@@ -521,6 +521,10 @@ function DocumentoMovimento() {
     Boolean(doc?.numero) && !doc?.annullato,
   );
   const attive = righe.filter((r) => !r.annullata);
+  // giacenza iniziale di merce che c'è già (es. rimasta dalla stagione scorsa): risulterebbe doppia (12/12/2026)
+  const giaInGiacenza = tipo === 'giacenza_iniziale' && !sola
+    ? [...new Set(attive.filter((r) => giacenze.get(r.id)?.attuale.gt(0)).map((r) => r.codice))]
+    : [];
   const testataCambiata = (d: DocDb) =>
     d.data !== data || d.reparto_id !== repartoId || (d.ricevuto_da ?? '') !== ricevutoDa.trim() || (d.note ?? '') !== note.trim() ||
     ((ddt || reso) && d.fornitore_id !== fornitoreId) || (ddt && (d.numero_ddt ?? '') !== numeroDdt.trim()) ||
@@ -829,6 +833,13 @@ function DocumentoMovimento() {
       )}
       {!nuovo && doc && !doc.annullato && sola && !daFattura && !ddtAbbinato && !resoChiuso && (
         <Alert color="gray" variant="light">Sola consultazione: il tuo ruolo non può modificare questo tipo di documento.</Alert>
+      )}
+      {giaInGiacenza.length > 0 && (
+        <Alert color="orange" title="Merce già in giacenza" data-testid="giacenza-doppia">
+          {giaInGiacenza.slice(0, 5).join(', ')}{giaInGiacenza.length > 5 ? ` e altri ${giaInGiacenza.length - 5}` : ''}: la quantità
+          scritta qui si <b>aggiunge</b> a quella già in magazzino. La merce rimasta dalla stagione scorsa prosegue da sola, con i
+          suoi costi: per correggere le quantità usa l'<Link to="/magazzino/nuovo/inventario">inventario del magazzino</Link>.
+        </Alert>
       )}
       {tipo === 'scarico_consumo' && consumoAlCarico && (
         <Alert color="yellow">

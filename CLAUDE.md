@@ -93,11 +93,12 @@ Visibilità = tabella `utenti_strutture`. `tutte_le_strutture = true` (sempre pe
 
 ### Magazzino e valorizzazione
 - Magazzino centrale unico per struttura, senza locazioni. Il documento di spostamento interno è l'unico modo per far uscire merce verso i reparti; numerato per struttura e anno; quantità realmente uscite.
-- Ogni carico crea un lotto (quantità, costo unitario da fattura, data, scadenza se nota). Ogni lotto conserva il **valore residuo in centesimi**: l'ultimo scarico prende il residuo esatto.
+- Ogni carico crea un lotto (quantità, costo unitario da fattura, data, scadenza se nota). Ogni lotto conserva il **valore residuo in centesimi**: l'ultimo scarico prende il residuo esatto. Un'uscita non vale mai più del residuo (niente valori negativi).
 - **FIFO di base, FEFO attivabile per articolo**.
 - Unità di acquisto e di uscita con fattore di conversione; quantità fino a 3 decimali.
 - Correzioni dei documenti di spostamento: **sempre possibili**, da economo e magazzinieri, con registro; i report si ricalcolano.
-- **D1**: scarico oltre la giacenza consentito con avviso; valore provvisorio all'ultimo costo noto, ricalcolato al carico.
+- **D1**: scarico oltre la giacenza consentito con avviso; valore provvisorio all'ultimo costo noto, ricalcolato al carico. Ultimo costo noto = ultimo acquisto a valore maggiore di zero: gli omaggi non contano.
+- **Stagione nuova**: la merce rimasta prosegue con i suoi lotti; la giacenza iniziale si scrive solo al primo avvio (avviso se la merce c'è già), poi si fa un inventario di apertura.
 - **D2**: carico da DDT senza prezzo poi fattura: si ricalcola lo speso dei giorni passati e si segnalano le differenze.
 - Resi solo dall'economato (reparto → centrale; centrale → fornitore, con nota di credito attesa in evidenza).
 - **Reso dal reparto** (economo e magazziniere): rientra **al costo con cui era uscito** (riga dello spostamento d'origine; senza origine: ultimo costo, segnalato); lo speso cala **nel giorno del reso**, sulla destinazione della riga d'origine (modificabile).

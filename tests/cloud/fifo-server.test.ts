@@ -248,6 +248,30 @@ describe.skipIf(!attivo)('FIFO/FEFO sul server (database di prova)', () => {
     expect(await giacenza('TSTB', a)).toMatchObject({ quantita: 7, valore: 35 });
   });
 
+  // 12/12/2026 (migrazione 30)
+  it('un omaggio non diventa l\'ultimo costo noto: scoperto e DDT senza prezzo restano al costo vero', async () => {
+    const a = await articolo('OMAG');
+    const { data: forn } = await db.from('fornitori').select('id').limit(1).single();
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 1, unita: 'KG', importo: 2 }]);
+    await documento('TSTB', 'spostamento', '2026-06-02', [{ articolo_id: a, quantita: 1, unita: 'KG', destinazione: 'pranzo' }]);
+    await documento('TSTB', 'carico_manuale', '2026-06-03', [{ articolo_id: a, quantita: 1, unita: 'KG', importo: 0 }]);
+    const s = await documento('TSTB', 'spostamento', '2026-06-04', [{ articolo_id: a, quantita: 4, unita: 'KG', destinazione: 'pranzo' }]);
+    expect(await valore(s.righe[0])).toMatchObject({ importo: 6, provvisorio: true });
+    await documento('TSTB', 'carico_ddt', '2026-06-05', [{ articolo_id: a, quantita: 5, unita: 'KG', importo: null }],
+      { fornitore_id: forn!.id, numero_ddt: `O${giro}` });
+    expect(await valore(s.righe[0])).toMatchObject({ importo: 6, provvisorio: true });
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 2, valore: 4 });
+  });
+
+  it('costo sotto il centesimo: nessuna uscita negativa, la somma torna', async () => {
+    const a = await articolo('MILL', { um_acquisto: 'PZ', um_uscita: 'PZ' });
+    await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 10, unita: 'PZ', importo: 0.06 }]);
+    const s = await documento('TSTB', 'spostamento', '2026-06-02', Array.from({ length: 10 }, () => ({ articolo_id: a, quantita: 1, unita: 'PZ', destinazione: 'pranzo' })));
+    const v = (await Promise.all(s.righe.map(valore))).map((x) => x.importo);
+    expect(v).toEqual([0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0, 0, 0, 0]);
+    expect(await giacenza('TSTB', a)).toEqual({ quantita: 0, valore: 0 });
+  });
+
   it('reso dal reparto: rientra al costo con cui era uscito, speso negativo nel giorno del reso', async () => {
     const a = await articolo('RR');
     await documento('TSTB', 'carico_manuale', '2026-06-01', [{ articolo_id: a, quantita: 10, unita: 'KG', importo: 50 }]);

@@ -10,7 +10,7 @@ import { Big } from '../../src/lib/decimale';
 const quadro = (x: Partial<QuadroStruttura> = {}): QuadroStruttura => ({
   strutturaId: 'A', stagione: null, dal: '2026-05-01', al: '2026-06-09', presenzeMancanti: [], altreMancanti: [], fatture: [],
   ddtInRitardo: [], resiInRitardo: [], noteResoDaAbbinare: [], nonAttribuite: 0, nonAttribuitoValore: new Big(0), provvisori: 0,
-  importiBudget: 0, reparti: 0, giacenzeIniziali: 0, spostamenti: 0, ieri: null, stagioneFinoAIeri: null, forfait: null,
+  importiBudget: 0, reparti: 0, giacenzeIniziali: 0, merceAnniPassati: false, spostamenti: 0, ieri: null, stagioneFinoAIeri: null, forfait: null,
   ddtAperti: [], resiAperti: [], dateSenzaDestinazione: [], dateProvvisori: [], spostamentiOggi: 0, ultimoInventario: null,
   ultimoInventarioReparto: null, ricettarioAperto: null, ...x,
 });

@@ -41,7 +41,7 @@ const COLONNE: Colonna<Riga>[] = [
     aiuto: 'Valore diviso quantità: il costo medio per unità della merce ancora in magazzino.',
     valore: (r) => (q(r)?.gt(0) ? new Big(r.valore).div(q(r)!) : null),
   },
-  { chiave: 'ultimo', titolo: 'Ultimo costo €', tipo: 'numero', decimali: 4, valore: (r) => r.ultimo_costo, aiuto: 'Costo unitario dell\'ultimo carico: si usa per stimare il valore delle uscite oltre la giacenza.' },
+  { chiave: 'ultimo', titolo: 'Ultimo costo €', tipo: 'numero', decimali: 4, valore: (r) => r.ultimo_costo, aiuto: 'Costo unitario dell\'ultimo acquisto (gli omaggi non contano): si usa per stimare il valore delle uscite oltre la giacenza.' },
   {
     chiave: 'stato', titolo: 'Stato', valore: (r) => (r.articolo_id === '' ? '' : scoperto(r) ? 'scoperto' : 'ok'),
     mostra: (r) => (scoperto(r) ? <Badge color="red" variant="light">scoperto</Badge> : null),

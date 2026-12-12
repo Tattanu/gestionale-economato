@@ -242,3 +242,27 @@ describe('T10 — mensa del personale', () => {
     expect(p1.presenze).toBe(200);
   });
 });
+
+describe('valorizzazione: omaggi e costi sotto il centesimo (12/12/2026)', () => {
+  const op = { fefo: false, consumoAlCarico: false };
+  it('un omaggio non diventa l\'ultimo costo: 1 kg gratis + 3 kg scoperti a 2,00 = 6,00 €', () => {
+    const r = valorizza([
+      { id: 'C1', tipo: 'carico', data: '2026-06-01', ordine: 1, quantita: '1', importo: '2.00' },
+      { id: 'S1', tipo: 'scarico', data: '2026-06-02', ordine: 1, quantita: '1' },
+      { id: 'C2', tipo: 'carico', data: '2026-06-03', ordine: 1, quantita: '1', importo: '0' },
+      { id: 'S2', tipo: 'scarico', data: '2026-06-04', ordine: 1, quantita: '4' },
+    ], op);
+    expect(r.valori.get('S2')!.importo.toFixed(2)).toBe('6.00');
+    expect(r.valori.get('S2')!.provvisorio).toBe(true);
+  });
+  it('100 pezzi da 0,60 € in tutto, usciti uno alla volta: mai negativi, totale 0,60 €', () => {
+    const r = valorizza([
+      { id: 'C', tipo: 'carico', data: '2026-06-01', ordine: 1, quantita: '100', importo: '0.60' },
+      ...Array.from({ length: 100 }, (_, i) => ({ id: `S${i}`, tipo: 'scarico' as const, data: '2026-06-02', ordine: i, quantita: '1' })),
+    ], op);
+    const v = Array.from({ length: 100 }, (_, i) => r.valori.get(`S${i}`)!.importo);
+    expect(v.some((x) => x.lt(0))).toBe(false);
+    expect(v.reduce((t, x) => t.plus(x), new Big(0)).toFixed(2)).toBe('0.60');
+    expect(r.giacenza.valore.toFixed(2)).toBe('0.00');
+  });
+});
